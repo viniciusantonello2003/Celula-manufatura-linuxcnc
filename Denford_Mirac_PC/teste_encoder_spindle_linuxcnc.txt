@@ -1,0 +1,171 @@
+# ============================================================
+# TESTE DE ENCODER DO SPINDLE - DENFORD MIRAC PC / LINUXCNC
+# Objetivo:
+#   Verificar se o encoder do spindle esta lendo corretamente RPM
+#   e se existe erro de escala ou ruido eletrico.
+#
+# ATENCAO:
+#   Faca os testes com a maquina em condicao segura.
+#   Deixe botao de emergencia acessivel.
+#   Comece sempre com baixa rotacao.
+# ============================================================
+
+
+# ============================================================
+# 1. COMANDOS DE MONITORAMENTO NO TERMINAL
+# ============================================================
+
+# Ver RPM, posicao e sinais principais do encoder:
+watch -n 0.1 "halcmd show pin encoder.0.velocity-rpm; halcmd show pin encoder.0.position; halcmd show pin encoder.0.phase-A; halcmd show pin encoder.0.phase-Z"
+
+# Alternativa mais completa:
+watch -n 0.1 "halcmd show pin encoder.0.velocity-rpm; halcmd show pin encoder.0.position; halcmd show sig spindle-rpm-real; halcmd show pin parport.0.pin-15-in; halcmd show pin parport.0.pin-10-in"
+
+
+# ============================================================
+# 2. TESTE COM SPINDLE PARADO
+# ============================================================
+
+# Com o spindle parado, observe:
+#   encoder.0.velocity-rpm deve ficar proximo de 0
+#   encoder.0.position nao deve ficar contando sozinho
+#
+# Se position ou RPM mudar parado:
+#   provavel ruido eletrico, aterramento ruim ou entrada flutuando.
+
+
+# ============================================================
+# 3. TESTE GIRANDO MANUALMENTE
+# ============================================================
+
+# Com spindle desligado, gire o eixo manualmente 1 volta completa.
+# Observe encoder.0.position.
+#
+# Esperado:
+#   Se ENCODER_SCALE estiver correto, 1 volta deve alterar position em aproximadamente 1.0.
+#
+# Se alterar muito mais ou muito menos:
+#   ENCODER_SCALE precisa ser ajustado.
+
+
+# ============================================================
+# 4. TESTE EM BAIXA ROTACAO PELO MDI
+# ============================================================
+
+# No LinuxCNC / MDI, execute:
+# M3 S300
+# G4 P5
+# M5
+
+# Observe encoder.0.velocity-rpm.
+# Se o RPM lido estiver muito diferente, anote:
+#   RPM comandado
+#   RPM lido no encoder
+#   ENCODER_SCALE atual
+
+
+# ============================================================
+# 5. TESTE EM 1000 RPM PELO MDI
+# ============================================================
+
+# No LinuxCNC / MDI, execute:
+# M3 S1000
+# G4 P5
+# M5
+
+# Anote:
+#   RPM comandado = 1000
+#   RPM lido = _______
+#   ENCODER_SCALE atual = _______
+
+
+# ============================================================
+# 6. CALCULO DO NOVO ENCODER_SCALE
+# ============================================================
+
+# Formula:
+#   novo_scale = scale_atual * RPM_lido / RPM_real
+#
+# Exemplo:
+#   scale_atual = 2
+#   RPM_lido = 10000
+#   RPM_real = 1000
+#
+#   novo_scale = 2 * 10000 / 1000
+#   novo_scale = 20
+#
+# Entao no arquivo .ini:
+#
+# [SPINDLE_0]
+# ENCODER_SCALE = 20
+
+
+# ============================================================
+# 7. ONDE ALTERAR O ENCODER_SCALE
+# ============================================================
+
+# Abra o arquivo .ini:
+# cd ~/linuxcnc/configs/Denford_Mirac_PC
+# mousepad Denford_Mirac_PC.ini
+
+# Procure:
+# [SPINDLE_0]
+# ENCODER_SCALE = ...
+
+# Altere o valor, salve e reinicie o LinuxCNC.
+
+
+# ============================================================
+# 8. CHECKLIST SE O VALOR VARIAR MUITO
+# ============================================================
+
+# Se o RPM oscilar muito, por exemplo:
+#   8000, 9000, 11000, 7500...
+#
+# Isso provavelmente NAO e apenas escala.
+# Verifique:
+#
+# [ ] GND do encoder ligado ao GND da interface
+# [ ] Alimentacao 5 V estavel
+# [ ] Cabo do encoder longe dos cabos do motor/spindle
+# [ ] Cabo do encoder longe do inversor KEB
+# [ ] Blindagem aterrada em apenas um lado
+# [ ] Sinal A nao esta flutuando
+# [ ] Entrada da porta paralela tem pull-up/pull-down adequado
+# [ ] Encoder esta com counter-mode correto
+
+
+# ============================================================
+# 9. CONFIGURACAO HAL ESPERADA PARA ENCODER A + INDEX
+# ============================================================
+
+# No HAL, conferir:
+#
+# setp encoder.0.counter-mode 1
+# setp encoder.0.position-scale [SPINDLE_0]ENCODER_SCALE
+#
+# net spindle-phase-a <= parport.0.pin-15-in
+# net spindle-phase-a => encoder.0.phase-A
+#
+# net spindle-index <= parport.0.pin-10-in
+# net spindle-index => encoder.0.phase-Z
+
+
+# ============================================================
+# 10. RESULTADO ESPERADO
+# ============================================================
+
+# Com spindle parado:
+#   RPM = 0
+#   position parado
+#
+# Com S1000:
+#   RPM lido proximo de 1000
+#   variacao pequena e estavel
+#
+# Se o valor ficar proximo, mas nao exato:
+#   ajuste ENCODER_SCALE.
+#
+# Se o valor variar absurdamente:
+#   resolva ruido/aterramento antes de calibrar.
+# ============================================================

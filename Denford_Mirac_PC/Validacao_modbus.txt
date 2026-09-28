@@ -1,0 +1,108 @@
+===============================
+TESTE MODBUS - LINUXCNC + CLP
+===============================
+0.Compactar/Extrair pasta
+--------------------------------
+cd 'Desktop'
+tar -h -czvf Denford_Mirac_PC_backup.tar.gz Denford_Mirac_PC
+
+tar -xzvf Denford_Mirac_PC_backup.tar.gz
+
+
+1. ATIVAR SIMULADOR MODBUS
+--------------------------------
+source ~/modbus_sim/bin/activate
+python3 ~/Desktop/Denford_Mirac_PC/simulador_clp_modbus.py
+
+
+2. VERIFICAR CONEXÃO MODBUS
+--------------------------------
+halcmd show pin mb2hal.*num_errors
+
+Esperado:
+num_errors = 0
+
+
+3. VER VALORES DE ENTRADA (MW8)
+--------------------------------
+halcmd show pin mb2hal.clp_in.00.int
+
+OU monitorar em tempo real:
+watch -n 0.1 "halcmd show pin mb2hal.clp_in.00.int"
+
+
+4. TESTAR LEITURA MW8 (BITS)
+--------------------------------
+No simulador digitar:
+
+8 2   → porta aberta
+8 4   → porta fechada
+8 8   → outro bit
+8 16  → modbus ok
+8 20  → porta fechada + modbus ok
+
+Ver no HAL:
+
+halcmd show sig porta-aberta
+halcmd show sig porta-fechada
+halcmd show sig status-modbus-ok
+
+
+ver tudo que é Modbus:
+watch -n 0.1 "halcmd show pin | grep mb2hal"
+
+
+5. VER SAÍDAS DO BITSLICE
+--------------------------------
+halcmd show pin bitslice.*
+
+OU em tempo real:
+
+watch -n 0.1 "halcmd show pin bitslice.*"
+
+
+6. TESTAR BOTÃO PORTA
+--------------------------------
+watch -n 0.1 "halcmd show sig cmd-porta; halcmd show sig cmd-abrir-porta; halcmd show sig cmd-fechar-porta"
+
+Apertar botão no painel.
+
+
+7. VER VALOR FINAL ENVIADO AO CLP (MW0)
+--------------------------------
+watch -n 0.1 "halcmd show pin wsum.0.sum; halcmd show pin mb2hal.clp_out.00"
+
+Valores esperados:
+
+1  → troca ferramenta
+2  → abrir porta
+4  → fechar porta
+8  → abrir castanha
+16 → fechar castanha
+32 → iluminação
+
+
+8. TESTAR CASTANHA
+--------------------------------
+watch -n 0.1 "halcmd show sig cmd-abrir-castanha; halcmd show sig cmd-fechar-castanha"
+
+
+9. TESTAR FERRAMENTA ALVO (MW4)
+--------------------------------
+halcmd show pin mb2hal.clp_out.04
+
+Mudar valor no painel e verificar.
+
+
+10. MONITORAMENTO GERAL
+--------------------------------
+watch -n 0.1 "halcmd show sig | grep cmd"
+
+OU
+
+watch -n 0.1 "halcmd show pin | grep mb2hal"
+
+
+===============================
+FIM DO TESTE
+===============================

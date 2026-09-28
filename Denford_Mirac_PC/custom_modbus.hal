@@ -1,0 +1,594 @@
+# ============================================================
+# CUSTOM_MODBUS.HAL
+# Integração LinuxCNC ↔ CLP via Modbus TCP
+#
+# LinuxCNC = mestre
+# CLP/simulador = escravo
+#
+# mb2hal.ini:
+#
+# Escritas LinuxCNC -> CLP:
+#   clp_out.00 = MW0  -> palavra de comandos
+#   clp_out.01 = MW1  -> palavra de operação contínua
+#   clp_out.04 = MW4  -> ferramenta desejada via G-code
+#   clp_out.06 = MW6  -> ferramenta desejada via painel/manual
+#
+# Leituras CLP -> LinuxCNC:
+#   clp_in.00 = MW8   -> leituras booleanas/status
+#   clp_in.01 = MW9   -> falhas
+#   clp_in.02 = MW10  -> ferramenta atual
+#   clp_in.03 = MW11  -> etapa da troca
+# ============================================================
+
+
+# ============================================================
+# 1. MW8 - LEITURAS BOOLEANAS DO CLP
+# ============================================================
+#
+# MW8 é a palavra de status geral enviada pelo CLP.
+#
+# Mapa atual:
+#
+# MW8:0 -> estado da iluminação
+# MW8:1 -> porta aberta
+# MW8:2 -> porta fechada
+# MW8:3 -> usinagem finalizada
+# MW8:4 -> CLP OK
+# MW8:5 -> troca de ferramenta (torre girando)
+# MW8:6 -> ferramenta encaixada
+# MW8:7 -> castanha aberta
+# MW8:8 -> castanha fechada
+# MW8:9 -> CNC começa usinar (dispara o play do LinuxCNC)
+# MW8:10-15 -> livres
+#
+# Exemplo:
+#
+# MW8 = 68
+#
+# 68 = 64 + 4
+#
+# Significa:
+#   MW8:6 = ferramenta encaixada
+#   MW8:2 = porta fechada
+# ============================================================
+
+
+# ------------------------------------------------------------
+# Conversão da word MW8
+# ------------------------------------------------------------
+# mb2hal.clp_in.00.int vem como s32.
+# bitslice.0.in espera u32.
+#
+# Fluxo:
+#   mb2hal.clp_in.00.int
+#       -> conv-s32-u32.0
+#       -> bitslice.0
+#       -> sinais booleanos
+# ------------------------------------------------------------
+
+net mw8-leituras-s32 <= mb2hal.clp_in.00.int
+net mw8-leituras-s32 => conv-s32-u32.0.in
+
+net mw8-leituras-u32 <= conv-s32-u32.0.out
+net mw8-leituras-u32 => bitslice.0.in
+
+
+# ------------------------------------------------------------
+# Extração dos bits de MW8
+# ------------------------------------------------------------
+
+# MW8:0 -> estado da iluminação (ainda sem consumidor definido)
+net estado-iluminacao <= bitslice.0.out-00
+
+# MW8:1 -> porta aberta
+net porta-aberta <= bitslice.0.out-01
+
+# MW8:2 -> porta fechada
+net porta-fechada <= bitslice.0.out-02
+
+# MW8:3 -> usinagem finalizada (ainda sem consumidor definido)
+net usinagem-finalizada <= bitslice.0.out-03
+
+# MW8:4 -> CLP OK / comunicação Modbus OK
+net clp-ok <= bitslice.0.out-04
+
+# MW8:5 -> torre ocupada / girando
+net troca-ferramenta-girando <= bitslice.0.out-05
+
+# MW8:6 -> ferramenta encaixada
+# (antes chamado "troca-finalizada"; libera o M6 no LinuxCNC)
+net ferramenta-encaixada <= bitslice.0.out-06
+
+# MW8:7 -> castanha aberta
+net castanha-aberta <= bitslice.0.out-07
+
+# MW8:8 -> castanha fechada
+net castanha-fechada <= bitslice.0.out-08
+
+# MW8:9 -> CNC começa usinar (comando do CLP para o LinuxCNC)
+net cnc-comeca-usinar <= bitslice.0.out-09
+
+
+# ============================================================
+# 2. MW9 - FALHAS DO CLP
+# ============================================================
+#
+# MW9 é a word de falhas enviada pelo CLP ao LinuxCNC.
+#
+# Mapa atual:
+#
+# MW9:0 = falha geral
+# MW9:1 = falha torre
+# MW9:2 = falha porta
+# MW9:4 = falha pneumática
+# MW9:6 = falha comunicação
+#
+# Bits 3, 5 e 7 (falha castanha, falha robô, falha sequência/
+# timeout) foram removidos definitivamente do mapa - CLP não vai
+# mais reportar essas falhas. LEDs correspondentes removidos do
+# postgui.hal e do custompanel.xml.
+#
+# Fluxo:
+#   mb2hal.clp_in.01.int
+#       -> conv-s32-u32.1
+#       -> bitslice.1
+#       -> sinais de falha
+# ============================================================
+
+# Valor bruto de MW9 vindo do CLP
+net mw9-leituras-s32 <= mb2hal.clp_in.01.int
+
+# Conversão s32 -> u32
+net mw9-leituras-s32 => conv-s32-u32.1.in
+
+# Saída convertida
+net mw9-leituras-u32 <= conv-s32-u32.1.out
+
+# Entrada do bitslice das falhas
+net mw9-leituras-u32 => bitslice.1.in
+
+
+# ============================================================
+# EXTRAÇÃO DOS BITS DE FALHA
+# ============================================================
+
+# MW9:0 = falha geral
+net falha-geral <= bitslice.1.out-00
+
+# MW9:1 = falha da torre
+net falha-torre <= bitslice.1.out-01
+
+# MW9:2 = falha da porta
+net falha-porta <= bitslice.1.out-02
+
+# MW9:4 = falha pneumática / pressão
+net falha-pneumatica <= bitslice.1.out-04
+
+# MW9:6 = falha de comunicação
+net falha-comunicacao <= bitslice.1.out-06
+
+# MW9:3, MW9:5, MW9:7 - sem sinal conectado (removidos do mapa)
+
+
+# ============================================================
+# 3. LEITURAS NUMÉRICAS DO CLP
+# ============================================================
+
+# MW10 - ferramenta atual
+net ferramenta-atual <= mb2hal.clp_in.02.float
+
+# MW11 - etapa atual da troca
+net etapa-troca <= mb2hal.clp_in.03.float
+
+
+# ============================================================
+# 4. MODOS DE OPERAÇÃO - PERMISSIVOS MANUAIS
+# ============================================================
+#
+# Regras desejadas:
+#
+# Manual:
+#   libera comandos manuais.
+#
+# Semiauto:
+#   porta/troca manual liberadas somente com porta fechada.
+#   castanha liberada somente com porta aberta.
+#
+# Automático:
+#   não entra nos permissivos, então bloqueia comandos do painel.
+#
+# Observação:
+#   O G-code Tn M6 continua liberado em automático,
+#   pois ele vem de iocontrol.0.tool-change pelo HAL principal.
+# ============================================================
+
+
+# ------------------------------------------------------------
+# Permissivo para porta e troca manual
+# ------------------------------------------------------------
+# Semiauto libera porta/troca manual somente se porta fechada.
+# Manual libera sempre.
+# Automático bloqueia porque não entra no OR.
+# ------------------------------------------------------------
+
+# semiauto + porta-fechada
+net modo-semiauto => and2.2.in0
+net porta-fechada => and2.2.in1
+net semiauto-porta-liberado <= and2.2.out
+
+# manual OU semiauto-porta-liberado
+net modo-manual => or2.1.in0
+net semiauto-porta-liberado => or2.1.in1
+net permissivo-porta-troca <= or2.1.out
+
+
+# ------------------------------------------------------------
+# Permissivo para castanha
+# ------------------------------------------------------------
+# Semiauto libera castanha somente com porta aberta,
+# para permitir colocar/remover peça.
+# Manual libera sempre.
+# Automático bloqueia.
+# ------------------------------------------------------------
+
+# semiauto + porta-aberta
+net modo-semiauto => and2.4.in0
+net porta-aberta  => and2.4.in1
+net semiauto-castanha-liberado <= and2.4.out
+
+# manual OU semiauto-castanha-liberado
+net modo-manual => or2.2.in0
+net semiauto-castanha-liberado => or2.2.in1
+net permissivo-castanha <= or2.2.out
+
+
+# ============================================================
+# 5. COMANDOS MANUAIS DO PAINEL COM PERMISSIVO
+# ============================================================
+#
+# Os sinais abaixo vêm do postgui.hal:
+#
+#   cmd-porta-painel
+#   cmd-abrir-castanha-painel
+#   cmd-fechar-castanha-painel
+#   cmd-troca-manual
+#
+# Eles passam pelos permissivos antes de virarem comandos reais.
+# ============================================================
+
+
+# ------------------------------------------------------------
+# Porta manual habilitada
+# ------------------------------------------------------------
+
+net cmd-porta-painel => and2.3.in0
+net permissivo-porta-troca => and2.3.in1
+net cmd-porta <= and2.3.out
+
+
+# ------------------------------------------------------------
+# Castanha manual habilitada - dois botões dedicados
+# ------------------------------------------------------------
+# Diferente da porta, a castanha agora tem um botão físico
+# para abrir e outro para fechar (decisão do Oliver), então
+# não precisa da lógica de "decidir pelo sensor" - só aplica
+# o mesmo permissivo em cada botão separadamente.
+# ------------------------------------------------------------
+
+# Abrir castanha
+net cmd-abrir-castanha-painel => and2.5.in0
+net permissivo-castanha       => and2.5.in1
+net cmd-abrir-castanha        <= and2.5.out
+
+# Fechar castanha
+net cmd-fechar-castanha-painel => and2.8.in0
+net permissivo-castanha        => and2.8.in1
+net cmd-fechar-castanha        <= and2.8.out
+
+
+# ------------------------------------------------------------
+# Iluminação manual habilitada - dois botões dedicados
+# ------------------------------------------------------------
+# Mesmo padrão da castanha (decisão do Oliver). Diferente da
+# castanha, iluminação não depende do estado da porta, então o
+# permissivo aqui é só "não bloquear em modo Automático":
+# manual OU semiauto libera; automático bloqueia (mesma regra
+# de bloqueio de comando manual do painel usada nos outros).
+# ------------------------------------------------------------
+
+# Permissivo: manual OU semiauto
+net modo-manual   => or2.4.in0
+net modo-semiauto => or2.4.in1
+net permissivo-iluminacao <= or2.4.out
+
+# Ligar iluminação
+net cmd-ligar-iluminacao-painel => and2.11.in0
+net permissivo-iluminacao       => and2.11.in1
+net cmd-ligar-iluminacao        <= and2.11.out
+
+# Desligar iluminação
+net cmd-desligar-iluminacao-painel => and2.12.in0
+net permissivo-iluminacao          => and2.12.in1
+net cmd-desligar-iluminacao        <= and2.12.out
+
+
+# ------------------------------------------------------------
+# Troca manual habilitada pelo painel
+# ------------------------------------------------------------
+# O botão manual de troca entra no OR junto com o comando M6.
+#
+# or2.0.in0 vem do HAL principal:
+#   cmd-troca-gcode => or2.0.in0
+#
+# Aqui entra o botão manual liberado:
+#   cmd-troca-manual-liberada => or2.0.in1
+#
+# A saída final também fica no HAL principal:
+#   cmd-trocar-ferramenta <= or2.0.out
+# ------------------------------------------------------------
+
+net cmd-troca-manual => and2.6.in0
+net permissivo-porta-troca => and2.6.in1
+net cmd-troca-manual-liberada <= and2.6.out
+
+net cmd-troca-manual-liberada => or2.0.in1
+
+
+# ============================================================
+# 6. LÓGICA DO BOTÃO ÚNICO DA PORTA
+# ============================================================
+#
+# O painel possui um único botão de porta (mantido assim
+# por decisão do Oliver - diferente da castanha).
+#
+# Se botão pressionado + porta fechada:
+#   gera comando abrir porta.
+#
+# Se botão pressionado + porta aberta:
+#   gera comando fechar porta.
+#
+# Se porta aberta = 0 e porta fechada = 0:
+#   não envia comando.
+#
+# Se porta aberta = 1 e porta fechada = 1:
+#   estado inválido; a lógica pode gerar conflito.
+#   Isso deve ser tratado como falha no CLP.
+# ============================================================
+
+# Porta fechada + botão = abrir porta
+net cmd-porta     => and2.0.in0
+net porta-fechada => and2.0.in1
+net cmd-abrir-porta <= and2.0.out
+
+# Porta aberta + botão = fechar porta
+net cmd-porta    => and2.1.in0
+net porta-aberta => and2.1.in1
+net cmd-fechar-porta <= and2.1.out
+
+
+# ============================================================
+# 7. PULSO DE INÍCIO DE USINAGEM (MW0:7)
+# ============================================================
+#
+# "Iniciar usinagem" é só um AVISO para o supervisório saber
+# que a usinagem começou - não é o que dispara o play do
+# LinuxCNC (isso é feito pela MW8:9, ver seção 9).
+#
+# programa-rodando (halui.program.is-running) fica em 1 o
+# tempo todo que roda; aqui filtramos por modo Auto e
+# convertemos em um PULSO único na borda de subida, com o
+# componente "edge".
+# ============================================================
+
+# Filtra jog/MDI: só considera "rodando" de fato em modo Auto
+# (sinal "modo-auto-halui" é reaproveitado mais abaixo, na
+# seção 9, pro play remoto - por isso o nome genérico)
+net modo-auto-halui <= halui.mode.is-auto
+net modo-auto-halui => and2.9.in1
+net programa-rodando => and2.9.in0
+net programa-rodando-auto <= and2.9.out
+
+# Detector de borda de subida -> pulso único
+setp edge.0.in-edge FALSE
+setp edge.0.out-width-ns 200000000
+net programa-rodando-auto => edge.0.in
+net inicio-usinagem-pulso <= edge.0.out
+
+
+# ------------------------------------------------------------
+# Fim de usinagem / G-Code acabou (MW0:8)
+# ------------------------------------------------------------
+# Confirmado com o Oliver: não precisa de trava (latch) - é só
+# um sinal informativo do LinuxCNC avisando o CLP que o G-code
+# terminou, mesmo padrão de pulso usado no MW0:7.
+#
+# edge.1 detecta a borda de DESCIDA de programa-rodando-auto
+# (quando o programa para de rodar) e gera um pulso de 200ms -
+# largo o suficiente pro ciclo de leitura do Modbus não perder
+# o sinal, mesmo que o LinuxCNC já tenha "passado a página".
+#
+# Atenção: esse sinal dispara em qualquer parada do programa
+# (M30, Stop, Abort), não só em fim normal por M30. Como você
+# confirmou que não precisa distinguir os casos, deixei assim -
+# mas se um dia precisar diferenciar, é só avisar.
+# ------------------------------------------------------------
+
+setp edge.1.in-edge TRUE
+setp edge.1.out-width-ns 200000000
+net programa-rodando-auto => edge.1.in
+net fim-usinagem-pulso <= edge.1.out
+
+
+# ============================================================
+# 8. MW0 - PALAVRA DE COMANDO PARA O CLP
+# ============================================================
+#
+# MW0 é montado pelo weighted_sum (wsum.0, agora com 16 bits).
+#
+# Mapa atual:
+#
+# MW0:0  = escolher/trocar ferramenta       -> valor 1
+# MW0:1  = abrir porta                      -> valor 2
+# MW0:2  = fechar porta                     -> valor 4
+# MW0:3  = abrir castanha                   -> valor 8
+# MW0:4  = fechar castanha                  -> valor 16
+# MW0:5  = ligar iluminação                 -> valor 32
+# MW0:6  = desligar iluminação              -> valor 64
+# MW0:7  = iniciar usinagem (pulso status)  -> valor 128
+# MW0:8  = G-Code acabou (pulso status)     -> valor 256
+# MW0:9-14 = livres
+# MW0:15 = reset                            -> valor 32768
+# ============================================================
+
+net cmd-trocar-ferramenta   => wsum.0.bit.0.in
+net cmd-abrir-porta         => wsum.0.bit.1.in
+net cmd-fechar-porta        => wsum.0.bit.2.in
+net cmd-abrir-castanha      => wsum.0.bit.3.in
+net cmd-fechar-castanha     => wsum.0.bit.4.in
+net cmd-ligar-iluminacao    => wsum.0.bit.5.in
+net cmd-desligar-iluminacao => wsum.0.bit.6.in
+net inicio-usinagem-pulso   => wsum.0.bit.7.in
+net fim-usinagem-pulso      => wsum.0.bit.8.in
+net cmd-reset-falha-painel  => wsum.0.bit.15.in
+
+
+# ============================================================
+# 9. MW8:9 -> PLAY REMOTO DO LINUXCNC
+# ============================================================
+#
+# Diferente do MW0:7 (que só avisa o supervisório), este é o
+# bit que efetivamente dispara o ciclo de usinagem: o CLP seta
+# MW8:9 e o LinuxCNC entende isso como "aperta o play".
+#
+# halui.program.run reage à mudança do pino (não precisa de
+# pulso/edge aqui - o próprio halui trata isso como evento).
+# Só é preciso garantir que a máquina está em modo Auto antes.
+#
+# ATENÇÃO: halui.program.run também é comandado pelo
+# ClassicLadder via linuxcnc_slave_modbus.hal (sinal
+# "ext-cycle-start", vindo do Modbus escravo/supervisório).
+# Um pino só aceita UM sinal, então os dois comandos de play
+# (CLP mestre e ClassicLadder escravo) precisam se juntar antes,
+# por um or2 - ver a ponta final em or2.5 logo abaixo.
+# ============================================================
+
+net cnc-comeca-usinar => and2.10.in0
+net modo-auto-halui => and2.10.in1
+net cnc-comeca-usinar-liberado <= and2.10.out
+
+# Junta com o comando do ClassicLadder (or2.5.in0, ligado em
+# linuxcnc_slave_modbus.hal) antes de ir pro halui.program.run
+net cnc-comeca-usinar-liberado => or2.5.in1
+net play-liberado <= or2.5.out
+net play-liberado => halui.program.run
+
+
+# ============================================================
+# MW1 - COMANDOS CONTÍNUOS / ESTADO OPERACIONAL
+# ============================================================
+#
+# MW1 mantém estados contínuos enviados ao CLP.
+#
+# Mapa:
+#
+# MW1:0 = Manual                    -> valor 1
+# MW1:1 = Semiauto                  -> valor 2
+# MW1:2 = Automático                -> valor 4
+# MW1:3 = LinuxCNC habilitado       -> valor 8
+# MW1:4 = Programa G-code rodando   -> valor 16
+#
+# Exemplos:
+# MW1 = 9  -> Manual + LinuxCNC habilitado
+# MW1 = 12 -> Automático + LinuxCNC habilitado
+# MW1 = 28 -> Automático + LinuxCNC habilitado + programa rodando
+#
+# Nota: MW1:3 reflete iocontrol.0.user-enable-out (máquina fora
+# de estop/habilitada). Isso NÃO é um heartbeat - se o processo
+# LinuxCNC cair, o bit fica congelado no último valor escrito.
+# Se precisar detectar queda de comunicação/processo de verdade,
+# um heartbeat alternante seria necessário (ainda não implementado,
+# pendente de decisão).
+# ============================================================
+
+# Modo Manual
+net modo-manual => wsum.1.bit.0.in
+
+# Modo Semiauto
+net modo-semiauto => wsum.1.bit.1.in
+
+# Modo Automático
+net modo-auto => wsum.1.bit.2.in
+
+# LinuxCNC habilitado / máquina logicamente ligada
+net estop-out => wsum.1.bit.3.in
+
+# Programa G-code em execução
+net programa-rodando <= halui.program.is-running
+net programa-rodando => wsum.1.bit.4.in
+
+# weighted_sum gera s32
+net mw1-operacao <= wsum.1.sum
+
+# mb2hal.clp_out.01 espera float
+net mw1-operacao => conv-s32-float.2.in
+net mw1-operacao-float <= conv-s32-float.2.out
+net mw1-operacao-float => mb2hal.clp_out.01
+
+# ------------------------------------------------------------
+# Conversão da soma MW0 para mb2hal
+# ------------------------------------------------------------
+# weighted_sum gera s32.
+# mb2hal.clp_out.00 espera float.
+#
+# Fluxo:
+#   wsum.0.sum
+#       -> conv-s32-float.0
+#       -> mb2hal.clp_out.00
+# ------------------------------------------------------------
+
+net mw0-comandos <= wsum.0.sum
+net mw0-comandos => conv-s32-float.0.in
+
+net mw0-comandos-float <= conv-s32-float.0.out
+net mw0-comandos-float => mb2hal.clp_out.00
+
+
+# ============================================================
+# 10. MW4 - FERRAMENTA DESEJADA VIA G-CODE
+# ============================================================
+#
+# Vem do HAL principal:
+#
+#   Tn M6
+#     -> iocontrol.0.tool-prep-number
+#     -> conv-s32-float.1
+#     -> ferramenta-alvo-auto
+#
+# Enviado ao CLP em MW4.
+# ============================================================
+
+net ferramenta-alvo-auto => mb2hal.clp_out.04
+
+
+# ============================================================
+# 11. MW6 - FERRAMENTA DESEJADA VIA PAINEL/MANUAL
+# ============================================================
+#
+# Vem do postgui.hal:
+#
+#   pyvcp.ferramenta-alvo
+#     -> ferramenta-alvo-manual
+#
+# Enviado ao CLP em MW6.
+#
+# O CLP decide:
+#   modo automático -> usa MW4
+#   modo manual     -> usa MW6
+# ============================================================
+
+net ferramenta-alvo-manual => mb2hal.clp_out.06
+
+
+# ============================================================
+# FIM DO CUSTOM_MODBUS.HAL
+# ============================================================

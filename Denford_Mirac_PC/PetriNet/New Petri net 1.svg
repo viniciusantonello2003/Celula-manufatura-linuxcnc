@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 20 450 300" width="800" height="530" style="background:#ffffff; font-family: 'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <!-- Seta para os arcos -->
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#334155" />
+    </marker>
+    <!-- Grade sutil de fundo estilo PIPE -->
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.8" fill="#cbd5e1" />
+    </pattern>
+  </defs>
+
+  <!-- Fundo com grid sutil -->
+  <rect x="100" y="20" width="450" height="300" fill="url(#grid)" />
+
+  <!-- Etiqueta do Usuário: "Teste" -->
+  <g id="label-teste">
+    <rect x="267" y="38" width="104" height="20" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" />
+    <text x="319" y="52" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b" dominant-baseline="middle">Teste</text>
+  </g>
+
+  <!-- Arcos Direcionados (Trajetórias idênticas ao arquivo XML) -->
+  <g id="arcs" stroke="#334155" stroke-width="1.8">
+    <!-- P0 para T0 -->
+    <line x1="159" y1="170" x2="231" y2="222" marker-end="url(#arrow)" />
+    <!-- P0 para T3 -->
+    <line x1="161" y1="162" x2="231" y2="162" marker-end="url(#arrow)" />
+    <!-- T0 para P1 -->
+    <line x1="242" y1="217" x2="357" y2="222" marker-end="url(#arrow)" />
+    <!-- T0 para P4 -->
+    <line x1="241" y1="227" x2="342" y2="262" marker-end="url(#arrow)" />
+    <!-- P1 para T1 -->
+    <line x1="386" y1="222" x2="457" y2="217" marker-end="url(#arrow)" />
+    <!-- P4 para T1 -->
+    <line x1="370" y1="261" x2="456" y2="227" marker-end="url(#arrow)" />
+    <!-- T1 para P2 -->
+    <line x1="466" y1="222" x2="498" y2="174" marker-end="url(#arrow)" />
+    <!-- T3 para P3 -->
+    <line x1="241" y1="162" x2="297" y2="150" marker-end="url(#arrow)" />
+    <!-- P3 para T4 -->
+    <line x1="326" y1="151" x2="366" y2="162" marker-end="url(#arrow)" />
+    <!-- T4 para P2 -->
+    <line x1="376" y1="162" x2="492" y2="162" marker-end="url(#arrow)" />
+    <!-- P2 para T2 -->
+    <line x1="493" y1="155" x2="316" y2="72" marker-end="url(#arrow)" />
+    <!-- T2 para P0 -->
+    <line x1="306" y1="72" x2="160" y2="154" marker-end="url(#arrow)" />
+  </g>
+
+  <!-- Lugares (Places) -->
+  <g id="places">
+    <!-- P0 (com 1 ficha) -->
+    <g id="P0">
+      <circle cx="150" cy="165" r="15" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
+      <circle cx="150" cy="165" r="5" fill="#0f172a" />
+      <text x="145" y="196" font-size="12" font-weight="bold" fill="#1e293b">P0</text>
+    </g>
+
+    <!-- P1 -->
+    <g id="P1">
+      <circle cx="375" cy="225" r="15" fill="#ffffff" stroke="#475569" stroke-width="2.2" />
+      <text x="370" y="256" font-size="12" font-weight="bold" fill="#1e293b">P1</text>
+    </g>
+
+    <!-- P2 -->
+    <g id="P2">
+      <circle cx="510" cy="165" r="15" fill="#ffffff" stroke="#475569" stroke-width="2.2" />
+      <text x="505" y="196" font-size="12" font-weight="bold" fill="#1e293b">P2</text>
+    </g>
+
+    <!-- P3 -->
+    <g id="P3">
+      <circle cx="315" cy="150" r="15" fill="#ffffff" stroke="#475569" stroke-width="2.2" />
+      <text x="310" y="181" font-size="12" font-weight="bold" fill="#1e293b">P3</text>
+    </g>
+
+    <!-- P4 -->
+    <g id="P4">
+      <circle cx="360" cy="270" r="15" fill="#ffffff" stroke="#475569" stroke-width="2.2" />
+      <text x="355" y="301" font-size="12" font-weight="bold" fill="#1e293b">P4</text>
+    </g>
+  </g>
+
+  <!-- Transições (Transitions) -->
+  <g id="transitions">
+    <!-- T0 -->
+    <g id="T0">
+      <rect x="231" y="210" width="10" height="30" rx="1.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+      <text x="236" y="204" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b">T0</text>
+    </g>
+
+    <!-- T1 -->
+    <g id="T1">
+      <rect x="456" y="210" width="10" height="30" rx="1.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+      <text x="461" y="204" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b">T1</text>
+    </g>
+
+    <!-- T2 (horizontal) -->
+    <g id="T2">
+      <rect x="301" y="67" width="28" height="10" rx="1.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+      <text x="315" y="62" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b">T2</text>
+    </g>
+
+    <!-- T3 -->
+    <g id="T3">
+      <rect x="231" y="150" width="10" height="30" rx="1.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+      <text x="236" y="144" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b">T3</text>
+    </g>
+
+    <!-- T4 -->
+    <g id="T4">
+      <rect x="366" y="150" width="10" height="30" rx="1.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+      <text x="371" y="144" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b">T4</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+# SIMULAÇÃO MODBUS - SEM CLP
+
+newsig porta-aberta bit
+newsig porta-fechada bit
+newsig pressostato-ok bit
+newsig castanha-ok bit
+newsig torre-busy bit
+newsig torre-fault bit
+newsig ferramenta-atual float
+newsig etapa-troca float
+
+sets porta-aberta false
+sets porta-fechada true
+sets pressostato-ok true
+sets castanha-ok true
+sets torre-busy false
+sets torre-fault false
+sets ferramenta-atual 1
+sets etapa-troca 0

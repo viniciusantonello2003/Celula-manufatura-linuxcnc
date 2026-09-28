@@ -1,0 +1,225 @@
+===============================
+TESTE MODBUS - LINUXCNC + CLP
+===============================
+Atualizado para refletir os novos mapas de bit (MW0 até o bit 15,
+MW8 até o bit 9, MW9 com bits 0/1/2/4/6). Itens novos desde a
+última versão estão marcados com [NOVO].
+
+--------------------------------
+0. Compactar/Extrair pasta
+--------------------------------
+cd 'Desktop'
+tar -h -czvf Denford_Mirac_PC_backup.tar.gz Denford_Mirac_PC
+tar -xzvf Denford_Mirac_PC_backup.tar.gz
+
+--------------------------------
+1. ATIVAR SIMULADOR MODBUS
+--------------------------------
+source ~/modbus_sim/bin/activate
+python3 ~/Desktop/Denford_Mirac_PC/simulador_clp_modbus.py
+
+--------------------------------
+2. VERIFICAR CONEXÃO MODBUS
+--------------------------------
+halcmd show pin mb2hal.*num_errors
+Esperado:
+num_errors = 0
+
+--------------------------------
+3. VER VALORES DE ENTRADA (MW8)
+--------------------------------
+halcmd show pin mb2hal.clp_in.00.int
+OU monitorar em tempo real:
+watch -n 0.1 "halcmd show pin mb2hal.clp_in.00.int"
+
+--------------------------------
+4. TESTAR LEITURA MW8 (BITS) - mapa atualizado
+--------------------------------
+Peso de cada bit (pra montar o valor decimal no simulador):
+
+bit 0 = 1    estado da iluminação        [NOVO]
+bit 1 = 2    porta aberta
+bit 2 = 4    porta fechada
+bit 3 = 8    usinagem finalizada         [NOVO]
+bit 4 = 16   CLP OK (comunicação)
+bit 5 = 32   torre girando
+bit 6 = 64   ferramenta encaixada        [NOVO - antes só existia a
+                                          lógica interna, sem teste]
+bit 7 = 128  castanha aberta             [NOVO]
+bit 8 = 256  castanha fechada            [NOVO]
+bit 9 = 512  CNC começa usinar           [NOVO - ver AVISO abaixo]
+
+No simulador digitar (exemplos):
+8 2    → porta aberta
+8 4    → porta fechada
+8 16   → CLP OK
+8 20   → porta fechada + CLP OK          (4+16)
+8 64   → ferramenta encaixada            [NOVO]
+8 128  → castanha aberta                 [NOVO]
+8 256  → castanha fechada                [NOVO]
+8 384  → castanha aberta + fechada       (só pra confirmar que os
+         dois LEDs acendem juntos - fisicamente inválido, é só
+         teste de bit, não precisa fazer sentido físico aqui)
+
+Ver no HAL:
+halcmd show sig porta-aberta
+halcmd show sig porta-fechada
+halcmd show sig clp-ok
+halcmd show sig ferramenta-encaixada      [NOVO]
+halcmd show sig castanha-aberta           [NOVO]
+halcmd show sig castanha-fechada          [NOVO]
+halcmd show sig estado-iluminacao         [NOVO]
+halcmd show sig usinagem-finalizada       [NOVO]
+
+Ver tudo que é Modbus:
+watch -n 0.1 "halcmd show pin | grep mb2hal"
+
+--------------------------------
+4.1 [NOVO] AVISO - BIT 9 (CNC COMEÇA USINAR)
+--------------------------------
+Esse bit é DIFERENTE dos outros: ele não é só leitura, ele
+literalmente aperta o play do LinuxCNC (via halui.program.run).
+
+Antes de testar "8 512" no simulador:
+  - confirme que NÃO tem G-code perigoso carregado
+  - confirme que a máquina está em modo Automatico (senão o
+    and2.10 bloqueia e nada acontece - o que também é, em si,
+    um teste válido: setar o bit em modo Manual/Semiauto e
+    confirmar que o play NÃO dispara)
+  - tenha a mão no botão de emergência
+
+Testar em duas etapas:
+  1) Modo Manual ou Semiauto + "8 512" → NADA deve acontecer
+     (halui.program.run não deve mudar)
+  2) Modo Automatico + programa de teste inofensivo carregado
+     + "8 512" → o programa deve começar a rodar
+
+Ver no HAL:
+halcmd show pin halui.program.run
+halcmd show sig cnc-comeca-usinar
+halcmd show sig cnc-comeca-usinar-liberado
+
+--------------------------------
+5. VER SAÍDAS DO BITSLICE
+--------------------------------
+halcmd show pin bitslice.*
+OU em tempo real:
+watch -n 0.1 "halcmd show pin bitslice.*"
+
+--------------------------------
+6. TESTAR BOTÃO PORTA
+--------------------------------
+watch -n 0.1 "halcmd show sig cmd-porta; halcmd show sig cmd-abrir-porta; halcmd show sig cmd-fechar-porta"
+Apertar botão no painel.
+
+--------------------------------
+7. VER VALOR FINAL ENVIADO AO CLP (MW0) - mapa atualizado
+--------------------------------
+watch -n 0.1 "halcmd show pin wsum.0.sum; halcmd show pin mb2hal.clp_out.00"
+
+Peso de cada bit:
+1     → escolher/trocar ferramenta
+2     → abrir porta
+4     → fechar porta
+8     → abrir castanha
+16    → fechar castanha
+32    → ligar iluminação                 [NOVO]
+64    → desligar iluminação              [NOVO]
+128   → iniciar usinagem (pulso status)  [NOVO - ver nota abaixo]
+256   → G-Code acabou (pulso status)     [NOVO - ver nota abaixo]
+32768 → reset falha                      [MUDOU - antes era o
+                                          valor 16 no bit 4 antigo,
+                                          agora é o bit 15]
+
+Nota sobre os pulsos (128 e 256):
+Esses dois valores NÃO são comandos que você aperta - são avisos
+que o próprio LinuxCNC manda pro CLP, e duram só ~200ms (um
+pulso, não um estado fixo). O "watch -n 0.1" (10 leituras por
+segundo) tem boa chance de pegar o pulso, mas pode escapar entre
+uma leitura e outra. Pra confirmar com certeza, é mais fácil
+observar durante o Início/Fim de um programa em Auto e ficar de
+olho no terminal por alguns segundos, em vez de confiar numa
+leitura única.
+
+--------------------------------
+8. TESTAR CASTANHA (dois botões dedicados)
+--------------------------------
+watch -n 0.1 "halcmd show sig cmd-abrir-castanha; halcmd show sig cmd-fechar-castanha"
+Apertar os dois botões separadamente no painel e confirmar que
+cada um só ativa o próprio sinal (nunca os dois juntos).
+
+--------------------------------
+8.1 [NOVO] TESTAR ILUMINAÇÃO (dois botões dedicados)
+--------------------------------
+watch -n 0.1 "halcmd show sig cmd-ligar-iluminacao; halcmd show sig cmd-desligar-iluminacao"
+Apertar os dois botões separadamente no painel.
+Confirmar também o LED de status:
+halcmd show sig estado-iluminacao
+
+--------------------------------
+9. TESTAR FERRAMENTA ALVO (MW4)
+--------------------------------
+halcmd show pin mb2hal.clp_out.04
+Mudar valor no painel e verificar.
+
+--------------------------------
+9.1 [NOVO] TESTAR MW1 (operação contínua)
+--------------------------------
+watch -n 0.1 "halcmd show pin wsum.1.sum; halcmd show pin mb2hal.clp_out.01"
+
+Peso de cada bit:
+1  → Manual
+2  → Semiauto
+4  → Automático
+8  → LinuxCNC habilitado
+16 → Programa rodando
+
+Trocar o radiobutton de modo no painel e conferir se o valor
+muda de acordo (ex.: Manual + habilitado = 9).
+
+--------------------------------
+9.2 [NOVO] TESTAR MW9 (falhas)
+--------------------------------
+Peso de cada bit (bits 3, 5 e 7 foram removidos do mapa):
+1  → falha geral
+2  → falha torre
+4  → falha porta
+16 → falha pneumática
+64 → falha comunicação
+
+No simulador digitar (exemplos):
+9 1   → falha geral
+9 5   → falha geral + falha porta        (1+4)
+9 64  → falha comunicação
+
+Ver no HAL:
+halcmd show sig falha-geral
+halcmd show sig falha-torre
+halcmd show sig falha-porta
+halcmd show sig falha-pneumatica
+halcmd show sig falha-comunicacao
+
+Testar reset:
+Apertar "Reset Falha" no painel e conferir:
+halcmd show sig cmd-reset-falha-painel
+halcmd show pin wsum.0.sum
+(deve mostrar 32768 durante o pulso do botão)
+
+--------------------------------
+10. MONITORAMENTO GERAL
+--------------------------------
+watch -n 0.1 "halcmd show sig | grep cmd"
+OU
+watch -n 0.1 "halcmd show pin | grep mb2hal"
+
+--------------------------------
+10.1 [NOVO] CONFERIR CONTAGEM DE COMPONENTES
+--------------------------------
+Como and2/or2/wsum cresceram nessa atualização, vale conferir
+que tudo carregou sem erro de "already linked" no terminal onde
+o LinuxCNC foi iniciado (rolar pra cima e checar se não tem
+nenhuma linha de erro antes de começar os testes acima).
+
+===============================
+FIM DO TESTE
+===============================

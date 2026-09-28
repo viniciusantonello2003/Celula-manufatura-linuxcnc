@@ -1,0 +1,17 @@
+# Antigravity & Sistema Operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+
+# Ambientes e caches Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Backups temporários locais
+*.bak
+*~

@@ -1,0 +1,193 @@
+# ============================================================
+# POSTGUI.HAL
+# Interface gráfica PYVCP
+#
+# Função:
+# Ligar sinais HAL aos elementos visuais do painel.
+#
+# Regra:
+# - pyvcp.LED / meter / number recebem sinais do HAL
+# - pyvcp.button / spinbox enviam sinais para o HAL
+#
+# Importante:
+# Este arquivo NÃO deve conter lógica de Modbus.
+# A lógica de permissivos fica no custom_modbus.hal.
+# ============================================================
+
+
+# ============================================================
+# 1. LEDs DE DIAGNÓSTICO GERAL
+# ============================================================
+
+# Home atingido
+net all-home => pyvcp.led-home
+
+# Limite acionado
+net all-limit => pyvcp.led-limit
+
+# Spindle ligado por M3 OU M4 (spindle.0.on ativa nos dois casos,
+# por isso o LED se chama "Spindle Girando", não "M3 ativo")
+net spindle-on => pyvcp.led-spindle-girando
+
+# CLP OK / comunicação Modbus OK (antes "status-modbus-ok",
+# renomeado para "clp-ok" no novo mapa da MW8)
+net clp-ok => pyvcp.status-modbus-ok
+
+# Estado da iluminação (MW8:0)
+net estado-iluminacao => pyvcp.status-iluminacao
+
+
+# ============================================================
+# 2. SPINDLE
+# ============================================================
+
+# RPM real vindo do encoder
+net spindle-rpm-real => pyvcp.rpm-visor
+
+# RPM comandado pelo LinuxCNC
+net spindle-cmd-rpm-abs => pyvcp.rpm-cmd
+
+# Erro de RPM = RPM comandado - RPM real
+net rpm-error => pyvcp.rpm-erro
+
+
+# ============================================================
+# 3. SISTEMA PNEUMÁTICO / INTERTRAVAMENTOS
+# ============================================================
+
+# Porta
+net porta-fechada => pyvcp.status-porta-fechada
+net porta-aberta  => pyvcp.status-porta-aberta
+
+# Castanha
+# TODO: hoje um LED só, alimentado por "castanha-fechada"
+# (assumindo fechada = OK pra usinar). Se quiser os dois LEDs
+# separados (aberta/fechada, igual porta), é só pedir.
+net castanha-fechada => pyvcp.status-castanha
+
+
+# ============================================================
+# 4. TORRE DE FERRAMENTAS - STATUS
+# ============================================================
+
+# Ferramenta atual vinda do CLP
+net ferramenta-atual => pyvcp.ferramenta-atual
+
+# Torre ocupada/girando (antes "torre-busy", renomeado para
+# "troca-ferramenta-girando" no novo mapa da MW8)
+net troca-ferramenta-girando => pyvcp.torre-busy
+
+# Ferramenta encaixada (MW8:6) - já existia como sinal (usado
+# pra liberar o M6 no iocontrol.0.tool-changed), só faltava um
+# LED de verdade no painel pra visualizar
+net ferramenta-encaixada => pyvcp.status-ferramenta-encaixada
+
+
+# ============================================================
+# 5. MODOS DE OPERAÇÃO
+# ============================================================
+# O radiobutton cria um pino para cada opção.
+#
+# Como é radiobutton, apenas uma opção fica TRUE por vez.
+#
+# Manual:
+#   libera comandos manuais.
+#
+# Semiauto:
+#   libera comandos conforme estado da porta.
+#
+# Automatico:
+#   bloqueia comandos manuais do painel.
+# ============================================================
+
+net modo-manual   <= pyvcp.modo-selecionado.Manual
+net modo-semiauto <= pyvcp.modo-selecionado.Semiauto
+net modo-auto     <= pyvcp.modo-selecionado.Automatico
+
+
+# ============================================================
+# 6. COMANDOS BRUTOS DO PAINEL
+# ============================================================
+# Aqui entram apenas os botões brutos.
+# Eles ainda NÃO vão diretamente para o CLP.
+#
+# O custom_modbus.hal decide se esses comandos serão liberados
+# conforme o modo de operação e os intertravamentos.
+# ============================================================
+
+# Botão abrir/fechar porta (continua único, por decisão do Oliver)
+net cmd-porta-painel <= pyvcp.cmd-porta
+
+# Castanha - agora dois botões dedicados (abrir / fechar),
+# em vez do botão único anterior (pyvcp.cmd-castanha).
+net cmd-abrir-castanha-painel  <= pyvcp.cmd-abrir-castanha
+net cmd-fechar-castanha-painel <= pyvcp.cmd-fechar-castanha
+
+# Iluminação - dois botões dedicados (ligar / desligar),
+# mesmo padrão da castanha.
+net cmd-ligar-iluminacao-painel    <= pyvcp.cmd-ligar-iluminacao
+net cmd-desligar-iluminacao-painel <= pyvcp.cmd-desligar-iluminacao
+
+# Botão manual de troca de ferramenta
+net cmd-troca-manual <= pyvcp.cmd-trocar-ferramenta
+
+
+# ============================================================
+# 7. FERRAMENTA MANUAL PELO PAINEL
+# ============================================================
+# Este valor vem do spinbox do painel.
+#
+# Ele NÃO é o mesmo sinal usado pelo G-code.
+#
+# G-code:
+#   Tn M6 -> ferramenta-alvo-auto -> MW4
+#
+# Painel:
+#   spinbox -> ferramenta-alvo-manual -> MW6
+#
+# O CLP decide qual usar conforme modo:
+#   automático -> MW4
+#   manual     -> MW6
+# ============================================================
+
+net ferramenta-alvo-manual <= pyvcp.ferramenta-alvo
+
+# ============================================================
+# FALHAS - DIAGNÓSTICO
+# ============================================================
+# Falha geral mostrada em dois LEDs diferentes do painel
+
+net falha-geral      => pyvcp.falha-geral
+net falha-torre      => pyvcp.falha-torre
+net falha-porta      => pyvcp.falha-porta
+net falha-pneumatica => pyvcp.falha-pneumatica
+net falha-comunicacao => pyvcp.falha-comunicacao
+
+# falha-castanha, falha-robo e falha-sequencia removidos
+# definitivamente (saíram do mapa da MW9 e dos LEDs do
+# custompanel.xml).
+
+# Botão de reset de falha
+net cmd-reset-falha-painel <= pyvcp.cmd-reset-falha
+
+
+# ============================================================
+# OBSERVAÇÃO IMPORTANTE SOBRE FERRAMENTA-ALVO
+# ============================================================
+# Não usar:
+#
+#   net ferramenta-alvo <= pyvcp.ferramenta-alvo
+#
+# porque ferramenta-alvo-auto agora vem do G-code.
+#
+# Também não usar:
+#
+#   net ferramenta-alvo => pyvcp.ferramenta-alvo
+#
+# se pyvcp.ferramenta-alvo for spinbox, pois spinbox é writer.
+# ============================================================
+
+
+# ============================================================
+# FIM DO POSTGUI.HAL
+# ============================================================

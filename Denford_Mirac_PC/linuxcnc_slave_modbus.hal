@@ -1,0 +1,28 @@
+# ============================================================
+# linuxcnc_slave_modbus.hal
+# LinuxCNC como escravo/servidor Modbus via ClassicLadder
+# Comandos externos -> HALUI
+# ============================================================
+# ClassicLadder com servidor Modbus TCP instanciado no Denfor_Mirac_PC.hal
+# ============================================================
+# COMANDOS EXTERNOS -> HALUI
+# ============================================================
+# ATENÇÃO:
+# As saídas do ClassicLadder devem ser pulsos, não bits mantidos.
+net ext-estop-reset  classicladder.0.out-01 => halui.estop.reset
+net ext-machine-on   classicladder.0.out-02 => halui.machine.on
+net ext-machine-off  classicladder.0.out-03 => halui.machine.off
+
+# ext-cycle-start agora entra no or2.5 (junto com o play vindo
+# do CLP via Modbus mestre, ver custom_modbus.hal seção 9),
+# em vez de ligar direto em halui.program.run - um pino só
+# aceita um sinal, então os dois comandos de play precisam se
+# encontrar no or2.5 antes de chegar no halui.
+net ext-cycle-start  classicladder.0.out-04 => or2.5.in0
+
+net ext-feed-hold    classicladder.0.out-05 => halui.program.pause
+net ext-cycle-resume classicladder.0.out-06 => halui.program.resume
+net ext-abort        classicladder.0.out-07 => halui.abort
+net ext-spindle-on   classicladder.0.out-08 => halui.mdi-command-00
+net ext-spindle-off  classicladder.0.out-09 => halui.mdi-command-01
+net ext-home-all     classicladder.0.out-10 => halui.home-all

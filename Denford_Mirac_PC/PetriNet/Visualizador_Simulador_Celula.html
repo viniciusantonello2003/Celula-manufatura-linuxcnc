@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador da Célula de Manufatura IFSC — Rede de Petri (1-Safe)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    /* Interactive Petri Net Nodes */
+    .t-node {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .t-node.enabled rect {
+      fill: #10b981 !important;
+      stroke: #059669 !important;
+      stroke-width: 2.5px;
+      filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.95));
+      animation: pulse-green 1.3s infinite alternate;
+    }
+    .t-node.enabled text {
+      fill: #34d399 !important;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .t-node.disabled rect {
+      fill: #334155 !important;
+      stroke: #475569 !important;
+      opacity: 0.35;
+    }
+    .t-node.disabled text {
+      fill: #64748b !important;
+    }
+    .t-node.disabled {
+      cursor: not-allowed;
+    }
+    .t-node.firing rect {
+      fill: #f59e0b !important;
+      stroke: #d97706 !important;
+      transform: scale(1.2);
+      transform-origin: center;
+    }
+    @keyframes pulse-green {
+      0% { filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.4)); }
+      100% { filter: drop-shadow(0 0 14px rgba(16, 185, 129, 1)); }
+    }
+
+    /* Place Tokens */
+    .token-dot {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .token-dot.hidden {
+      display: none;
+    }
+
+    /* Animation effects */
+    .spinning {
+      animation: spin 0.8s linear infinite;
+      transform-origin: center;
+    }
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+    .scanning {
+      animation: scan 1s ease-in-out infinite alternate;
+    }
+    @keyframes scan {
+      0% { opacity: 0.2; transform: translateY(-4px); }
+      100% { opacity: 0.9; transform: translateY(6px); }
+    }
+
+    /* Canvas Dragging Cursor */
+    .grab-cursor {
+      cursor: grab;
+    }
+    .grabbing-cursor {
+      cursor: grabbing !important;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen p-2.5 space-y-2">
+
+  <!-- ==================== TOP NAVIGATION & CONTROL BAR ==================== -->
+  <header class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg shrink-0">
+    <!-- Title and Invariant Badge -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-sm sm:text-base text-white leading-tight">
+            Célula de Manufatura IFSC — Visualizador Panorâmico & Simulador
+          </h1>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            1-Safe PNML
+          </span>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
+            M(P1) + M(P2) = 1
+          </span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Usinagem Flange Roda Omnidirecional | Denford Mirac CNC + Triac CNC + Robô ABB IRB 120 + Visão OpenCV
+        </p>
+      </div>
+    </div>
+
+    <!-- Simulator Execution Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Speed selector -->
+      <div class="hidden sm:flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-xs">
+        <span class="px-2 text-slate-400 text-[11px]">Velocidade:</span>
+        <button id="spdSlow" class="px-2 py-1 rounded hover:bg-slate-700 text-slate-300 text-[11px]">0.5x</button>
+        <button id="spdNorm" class="px-2 py-1 rounded bg-blue-600 text-white font-bold text-[11px]">1x</button>
+        <button id="spdFast" class="px-2 py-1 rounded hover:bg-slate-700 text-slate-300 text-[11px]">2x</button>
+      </div>
+
+      <button id="btnReset" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition font-medium text-xs border border-slate-700 flex items-center gap-1.5 shadow-sm">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+        Reset M₀
+      </button>
+
+      <button id="btnAuto" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5">
+        <span id="autoIcon">▶</span>
+        <span id="autoText">Auto-Execução</span>
+      </button>
+
+      <button id="btnStep" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg transition flex items-center gap-1.5">
+        <span>⚡ Avançar Passo</span>
+      </button>
+
+      <button id="btnFullscreen" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs" title="Alternar Tela Cheia">
+        ⛶
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== REAL-TIME MACHINE TELEMETRY BAR ==================== -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs shrink-0">
+    <!-- Robô ABB IRB 120 -->
+    <div id="cardRobo" class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between transition-all shadow-sm">
+      <div class="truncate">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Robô ABB IRB 120</span>
+        </div>
+        <strong id="stRobo" class="text-emerald-400 font-bold text-sm block leading-tight">P1: LIVRE (1)</strong>
+        <span id="subRobo" class="text-[10px] text-slate-400 truncate block">Aguardando solicitação de carga</span>
+      </div>
+      <div id="dotRobo" class="w-4 h-4 rounded-full bg-emerald-400/30 border border-emerald-400 flex items-center justify-center">
+        <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+      </div>
+    </div>
+
+    <!-- Torno CNC Denford Mirac PC -->
+    <div id="cardTorno" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between transition-all shadow-sm">
+      <div class="truncate">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Torno Mirac (P3/P5)</span>
+        </div>
+        <strong id="stTorno" class="text-blue-400 font-bold text-sm block leading-tight">LIVRE (P3=1)</strong>
+        <span id="subTorno" class="text-[10px] text-slate-400 truncate block">Placa aberta pronta</span>
+      </div>
+      <div id="spinTorno" class="w-5 h-5 rounded-full border-2 border-blue-400 border-t-transparent hidden"></div>
+    </div>
+
+    <!-- Fresa CNC Denford Triac PC -->
+    <div id="cardFresa" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between transition-all shadow-sm">
+      <div class="truncate">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Fresa Triac (P7/P9)</span>
+        </div>
+        <strong id="stFresa" class="text-amber-400 font-bold text-sm block leading-tight">LIVRE (P7=1)</strong>
+        <span id="subFresa" class="text-[10px] text-slate-400 truncate block">Mesa limpa e pronta</span>
+      </div>
+      <div id="spinFresa" class="w-5 h-5 rounded-full border-2 border-amber-400 border-t-transparent hidden"></div>
+    </div>
+
+    <!-- Cabine de Visão OpenCV -->
+    <div id="cardVisao" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between transition-all shadow-sm">
+      <div class="truncate">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+          <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Cabine Visão (P11/P13)</span>
+        </div>
+        <strong id="stVisao" class="text-purple-400 font-bold text-sm block leading-tight">LIVRE (P11=1)</strong>
+        <span id="subVisao" class="text-[10px] text-slate-400 truncate block">Câmera C270 pronta</span>
+      </div>
+      <div id="beamVisao" class="w-2 h-5 rounded bg-purple-500/80 hidden scanning"></div>
+    </div>
+  </div>
+
+  <!-- ==================== WIDESCREEN INTERACTIVE PETRI NET CANVAS ==================== -->
+  <main class="flex-1 bg-slate-950 border border-slate-800 rounded-xl relative overflow-hidden flex flex-col shadow-2xl">
+    
+    <!-- Floating Pan/Zoom Control Palette -->
+    <div class="absolute top-3 right-3 z-20 flex items-center gap-1.5 bg-slate-900/90 backdrop-blur border border-slate-700 rounded-lg p-1.5 text-xs shadow-lg">
+      <button id="btnZoomIn" class="w-7 h-7 flex items-center justify-center bg-slate-800 hover:bg-slate-700 rounded text-white font-bold transition" title="Aproximar (+)">+</button>
+      <button id="btnZoomOut" class="w-7 h-7 flex items-center justify-center bg-slate-800 hover:bg-slate-700 rounded text-white font-bold transition" title="Afastar (−)">−</button>
+      <button id="btnFit" class="px-2 h-7 flex items-center justify-center bg-slate-800 hover:bg-slate-700 rounded text-slate-200 text-[11px] font-medium transition" title="Ajustar à Tela">Ajustar</button>
+      <button id="btn100" class="px-2 h-7 flex items-center justify-center bg-slate-800 hover:bg-slate-700 rounded text-slate-200 text-[11px] font-medium transition" title="Tamanho Real">100%</button>
+      <span class="text-[10px] text-slate-400 px-1 font-mono" id="lblZoom">100%</span>
+    </div>
+
+    <!-- Floating Help Legend -->
+    <div class="absolute bottom-3 left-3 z-20 hidden md:flex items-center gap-3 bg-slate-900/85 backdrop-blur border border-slate-800 rounded-lg px-3 py-1.5 text-[11px] text-slate-300 shadow-md">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-0.5 bg-slate-400"></span>
+        <span>Fluxo Peça</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-0.5 bg-sky-400"></span>
+        <span>Recurso Máquina</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-0.5 bg-emerald-500"></span>
+        <span>Engaja Robô (P1➔P2)</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-0.5 bg-orange-500"></span>
+        <span>Libera Robô (P2➔P1)</span>
+      </div>
+      <span class="text-slate-500">| Arraste para navegar • Role para zoom</span>
+    </div>
+
+    <!-- Draggable & Zoomable SVG Viewport -->
+    <div id="viewport" class="w-full h-full grab-cursor overflow-hidden flex items-center justify-center">
+      <svg id="svgPetri" viewBox="0 0 2620 620" class="w-full h-full select-none" style="transform-origin: 0 0;">
+        <defs>
+          <marker id="arr-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748b" />
+          </marker>
+          <marker id="arr-mach" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arr-rob-start" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#22c55e" />
+          </marker>
+          <marker id="arr-rob-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f97316" />
+          </marker>
+          <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+            <circle cx="15" cy="15" r="0.9" fill="#1e293b" />
+          </pattern>
+        </defs>
+
+        <rect width="2620" height="620" fill="url(#grid)" />
+
+        <!-- ==================== ARCOS COM ROTEAMENTO ORTOGONAL ==================== -->
+        <g id="arcs">
+          <!-- Fluxo Principal de Peça -->
+          <g stroke="#64748b" stroke-width="2.2" fill="none">
+            <line x1="90" y1="275" x2="178" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="195" y1="275" x2="298" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="330" y1="275" x2="418" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="435" y1="275" x2="538" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="570" y1="275" x2="658" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="675" y1="275" x2="778" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="810" y1="275" x2="898" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="915" y1="275" x2="1018" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="1050" y1="275" x2="1138" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="1155" y1="275" x2="1258" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="1290" y1="275" x2="1378" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="1395" y1="275" x2="1498" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="1530" y1="275" x2="1618" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="1635" y1="275" x2="1738" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="1770" y1="275" x2="1858" y2="275" marker-end="url(#arr-flow)" />
+            <line x1="1875" y1="275" x2="1978" y2="275" marker-end="url(#arr-flow)" />
+
+            <!-- Saída OK -->
+            <path d="M 2005 265 L 2118 185" marker-end="url(#arr-flow)" />
+            <line x1="2135" y1="185" x2="2248" y2="185" marker-end="url(#arr-flow)" />
+            <line x1="2280" y1="185" x2="2378" y2="185" marker-end="url(#arr-flow)" />
+            <line x1="2395" y1="185" x2="2498" y2="185" marker-end="url(#arr-flow)" />
+
+            <!-- Saída NOK -->
+            <path d="M 2005 285 L 2118 365" marker-end="url(#arr-flow)" />
+            <line x1="2135" y1="365" x2="2248" y2="365" marker-end="url(#arr-flow)" />
+            <line x1="2280" y1="365" x2="2378" y2="365" marker-end="url(#arr-flow)" />
+            <line x1="2395" y1="365" x2="2498" y2="365" marker-end="url(#arr-flow)" />
+          </g>
+
+          <!-- Recursos de Máquinas (Barramento Superior) -->
+          <g stroke="#38bdf8" stroke-width="2.2" fill="none">
+            <path d="M 480 95 L 185 55 L 185 258" marker-end="url(#arr-mach)" />
+            <path d="M 905 260 L 905 55 L 510 95" marker-end="url(#arr-mach)" />
+            <path d="M 1200 95 L 915 55 L 915 258" marker-end="url(#arr-mach)" />
+            <path d="M 1625 260 L 1625 55 L 1230 95" marker-end="url(#arr-mach)" />
+            <path d="M 1860 95 L 1635 55 L 1635 258" marker-end="url(#arr-mach)" />
+            <path d="M 2125 170 L 2125 80 L 1892 95" marker-end="url(#arr-mach)" />
+            <path d="M 2135 350 L 2135 50 L 1890 90" marker-end="url(#arr-mach)" />
+          </g>
+
+          <!-- Robô Inicia Ação (Verde) -->
+          <g stroke="#22c55e" stroke-width="1.9" fill="none">
+            <path d="M 1060 495 L 180 440 L 180 292" marker-end="url(#arr-rob-start)" />
+            <path d="M 190 290 L 190 420 L 1320 492" marker-end="url(#arr-rob-start)" />
+            <path d="M 1070 495 L 900 440 L 900 292" marker-end="url(#arr-rob-start)" />
+            <path d="M 910 290 L 910 420 L 1330 492" marker-end="url(#arr-rob-start)" />
+            <path d="M 1080 495 L 1620 440 L 1620 292" marker-end="url(#arr-rob-start)" />
+            <path d="M 1630 290 L 1630 420 L 1340 492" marker-end="url(#arr-rob-start)" />
+            <path d="M 1090 495 L 2115 440 L 2115 202" marker-end="url(#arr-rob-start)" />
+            <path d="M 2125 200 L 2125 420 L 1350 492" marker-end="url(#arr-rob-start)" />
+            <path d="M 1100 495 L 2115 440 L 2115 382" marker-end="url(#arr-rob-start)" />
+            <path d="M 2125 380 L 2125 420 L 1360 492" marker-end="url(#arr-rob-start)" />
+          </g>
+
+          <!-- Robô Conclui Ação (Laranja) -->
+          <g stroke="#f97316" stroke-width="1.9" fill="none">
+            <path d="M 1320 505 L 420 540 L 420 292" marker-end="url(#arr-rob-end)" />
+            <path d="M 430 290 L 430 560 L 1060 505" marker-end="url(#arr-rob-end)" />
+            <path d="M 1330 505 L 1140 540 L 1140 292" marker-end="url(#arr-rob-end)" />
+            <path d="M 1150 290 L 1150 560 L 1070 505" marker-end="url(#arr-rob-end)" />
+            <path d="M 1340 505 L 1860 540 L 1860 292" marker-end="url(#arr-rob-end)" />
+            <path d="M 1870 290 L 1870 560 L 1080 505" marker-end="url(#arr-rob-end)" />
+            <path d="M 1350 505 L 2380 540 L 2380 202" marker-end="url(#arr-rob-end)" />
+            <path d="M 2390 200 L 2390 560 L 1090 505" marker-end="url(#arr-rob-end)" />
+            <path d="M 1360 505 L 2380 540 L 2380 382" marker-end="url(#arr-rob-end)" />
+            <path d="M 2390 380 L 2390 560 L 1100 505" marker-end="url(#arr-rob-end)" />
+          </g>
+        </g>
+
+        <!-- ==================== LUGARES ==================== -->
+        <g id="places">
+          <!-- Recursos Máquinas (Y=80) -->
+          <g id="gp_P3" transform="translate(480, 80)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+            <circle id="tk_P3" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
+            <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P3: Torno Mirac Livre</text>
+          </g>
+
+          <g id="gp_P7" transform="translate(1200, 80)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+            <circle id="tk_P7" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
+            <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P7: Fresa Triac Livre</text>
+          </g>
+
+          <g id="gp_P11" transform="translate(1860, 80)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+            <circle id="tk_P11" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
+            <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P11: Cabine Visão Livre</text>
+          </g>
+
+          <!-- Comutação do Robô (Y=480) -->
+          <g id="gp_P1" transform="translate(1060, 480)">
+            <circle cx="15" cy="15" r="18" fill="#064e3b" stroke="#22c55e" stroke-width="3" />
+            <circle id="tk_P1" cx="15" cy="15" r="6" fill="#4ade80" class="token-dot" />
+            <text x="15" y="48" font-size="12" font-weight="700" text-anchor="middle" fill="#4ade80">P1: Robô ABB Livre</text>
+          </g>
+
+          <g id="gp_P2" transform="translate(1320, 480)">
+            <circle cx="15" cy="15" r="18" fill="#431407" stroke="#f97316" stroke-width="3" />
+            <circle id="tk_P2" cx="15" cy="15" r="6" fill="#fb923c" class="token-dot hidden" />
+            <text x="15" y="48" font-size="12" font-weight="700" text-anchor="middle" fill="#fb923c">P2: Robô ABB Operando</text>
+          </g>
+
+          <!-- Fluxo da Peça (Y=260) -->
+          <g id="gp_P0" transform="translate(60, 260)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5" />
+            <circle id="tk_P0" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot" />
+            <text x="15" y="46" font-size="11" font-weight="700" text-anchor="middle" fill="#f8fafc">P0: Tarugo Entrada</text>
+          </g>
+
+          <g id="gp_P4" transform="translate(300, 260)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <circle id="tk_P4" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P4: Carga Torno</text>
+          </g>
+
+          <g id="gp_P5" transform="translate(540, 260)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <circle id="tk_P5" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P5: Torneando</text>
+          </g>
+
+          <g id="gp_P6" transform="translate(780, 260)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <circle id="tk_P6" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P6: Torno Concluído</text>
+          </g>
+
+          <g id="gp_P8" transform="translate(1020, 260)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <circle id="tk_P8" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P8: Carga Fresa</text>
+          </g>
+
+          <g id="gp_P9" transform="translate(1260, 260)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <circle id="tk_P9" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P9: Fresando</text>
+          </g>
+
+          <g id="gp_P10" transform="translate(1500, 260)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <circle id="tk_P10" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P10: Fresa Concluída</text>
+          </g>
+
+          <g id="gp_P12" transform="translate(1740, 260)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <circle id="tk_P12" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P12: Carga Cabine</text>
+          </g>
+
+          <g id="gp_P13" transform="translate(1980, 260)">
+            <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+            <circle id="tk_P13" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P13: Inspeção OpenCV</text>
+          </g>
+
+          <!-- Branch Saída OK (Y=170) -->
+          <g id="gp_P14" transform="translate(2250, 170)">
+            <circle cx="15" cy="15" r="16" fill="#064e3b" stroke="#22c55e" stroke-width="2" />
+            <circle id="tk_P14" cx="15" cy="15" r="5.5" fill="#4ade80" class="token-dot hidden" />
+            <text x="15" y="-10" font-size="11" font-weight="600" text-anchor="middle" fill="#4ade80">P14: Descarga OK</text>
+          </g>
+
+          <g id="gp_P15" transform="translate(2500, 170)">
+            <circle cx="15" cy="15" r="17" fill="#065f46" stroke="#22c55e" stroke-width="2.5" />
+            <circle id="tk_P15" cx="15" cy="15" r="6" fill="#86efac" class="token-dot hidden" />
+            <text x="15" y="-10" font-size="12" font-weight="700" text-anchor="middle" fill="#86efac">P15: Peça Final OK</text>
+          </g>
+
+          <!-- Branch Saída NOK (Y=350) -->
+          <g id="gp_P16" transform="translate(2250, 350)">
+            <circle cx="15" cy="15" r="16" fill="#450a0a" stroke="#ef4444" stroke-width="2" />
+            <circle id="tk_P16" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#f87171">P16: Descarga NOK</text>
+          </g>
+
+          <g id="gp_P17" transform="translate(2500, 350)">
+            <circle cx="15" cy="15" r="17" fill="#7f1d1d" stroke="#ef4444" stroke-width="2.5" />
+            <circle id="tk_P17" cx="15" cy="15" r="6" fill="#fca5a5" class="token-dot hidden" />
+            <text x="15" y="46" font-size="12" font-weight="700" text-anchor="middle" fill="#fca5a5">P17: Peça Final NOK</text>
+          </g>
+        </g>
+
+        <!-- ==================== TRANSIÇÕES INTERATIVAS (T0 a T11) ==================== -->
+        <g id="transitions">
+          <g id="tr_T0" class="t-node enabled" onclick="userFire('T0')" transform="translate(180, 260)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T0: Inic. Carga Torno</text>
+          </g>
+
+          <g id="tr_T1" class="t-node disabled" onclick="userFire('T1')" transform="translate(420, 260)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T1: Fim Carga Torno</text>
+          </g>
+
+          <g id="tr_T2" class="t-node disabled" onclick="userFire('T2')" transform="translate(660, 260)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T2: Fim Torneamento</text>
+          </g>
+
+          <g id="tr_T3" class="t-node disabled" onclick="userFire('T3')" transform="translate(900, 260)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T3: Transf. Fresa</text>
+          </g>
+
+          <g id="tr_T4" class="t-node disabled" onclick="userFire('T4')" transform="translate(1140, 260)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T4: Fim Carga Fresa</text>
+          </g>
+
+          <g id="tr_T5" class="t-node disabled" onclick="userFire('T5')" transform="translate(1380, 260)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T5: Fim Fresamento</text>
+          </g>
+
+          <g id="tr_T6" class="t-node disabled" onclick="userFire('T6')" transform="translate(1620, 260)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T6: Transf. Cabine</text>
+          </g>
+
+          <g id="tr_T7" class="t-node disabled" onclick="userFire('T7')" transform="translate(1860, 260)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T7: Fim Carga Cabine</text>
+          </g>
+
+          <g id="tr_T8" class="t-node disabled" onclick="userFire('T8')" transform="translate(2120, 170)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T8: Visão Aprovada</text>
+          </g>
+
+          <g id="tr_T9" class="t-node disabled" onclick="userFire('T9')" transform="translate(2380, 170)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T9: Fim Descarga OK</text>
+          </g>
+
+          <g id="tr_T10" class="t-node disabled" onclick="userFire('T10')" transform="translate(2120, 350)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T10: Visão Reprovada</text>
+          </g>
+
+          <g id="tr_T11" class="t-node disabled" onclick="userFire('T11')" transform="translate(2380, 350)">
+            <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T11: Fim Descarga NOK</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <!-- ==================== BOTTOM STATUS BAR & CONSOLE ==================== -->
+  <footer class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0 shadow-lg">
+    <div class="flex items-center gap-2 truncate">
+      <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
+      <span id="lblAction" class="font-medium text-slate-200 truncate">
+        Pronto. M₀ carregado. Clique em "Avançar Passo", "Auto-Execução" ou clique diretamente em uma transição verde.
+      </span>
+    </div>
+
+    <div class="flex items-center gap-4 font-mono text-xs whitespace-nowrap">
+      <span class="text-slate-400">OK: <strong id="cntOK" class="text-emerald-400 font-bold">0</strong></span>
+      <span class="text-slate-400">NOK: <strong id="cntNOK" class="text-red-400 font-bold">0</strong></span>
+      <div class="px-2.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-bold">
+        <span id="lblP1" class="text-emerald-400">P1: 1</span> | <span id="lblP2" class="text-amber-400">P2: 0</span>
+      </div>
+      <button onclick="toggleLogModal()" class="text-blue-400 hover:text-blue-300 underline text-[11px]">
+        Log & Vetor M(t)
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modal for Log & Vector -->
+  <div id="logModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+        <h3 class="font-bold text-white text-sm">Histórico de Transições e Vetor de Marcas</h3>
+        <button onclick="toggleLogModal()" class="text-slate-400 hover:text-white font-bold text-base">✕</button>
+      </div>
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold text-slate-400 uppercase">Vetor Atual M(t):</div>
+        <div id="vectorConsole" class="p-2.5 rounded-lg bg-slate-950 font-mono text-xs text-emerald-400 border border-slate-800 break-words"></div>
+        <div class="text-[11px] font-bold text-slate-400 uppercase pt-2">Registro de Comutações:</div>
+        <div id="logConsole" class="p-2.5 rounded-lg bg-slate-950 font-mono text-xs text-slate-300 border border-slate-800 h-64 overflow-y-auto space-y-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Petri Net State
+    let M = {
+      P0: 1, P1: 1, P2: 0,
+      P3: 1, P4: 0, P5: 0, P6: 0,
+      P7: 1, P8: 0, P9: 0, P10: 0,
+      P11: 1, P12: 0, P13: 0,
+      P14: 0, P15: 0, P16: 0, P17: 0
+    };
+
+    let countOK = 0;
+    let countNOK = 0;
+    let autoInterval = null;
+    let autoDelay = 1000;
+
+    // Viewport Pan and Zoom
+    let scale = 1.0;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('viewport');
+    const svgEl = document.getElementById('svgPetri');
+
+    function applyTransform() {
+      svgEl.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      document.getElementById('lblZoom').innerText = `${Math.round(scale * 100)}%`;
+    }
+
+    // Fit to Screen Initially
+    function fitToScreen() {
+      const vRect = viewport.getBoundingClientRect();
+      const sWidth = 2620;
+      const sHeight = 620;
+      scale = Math.min((vRect.width - 40) / sWidth, (vRect.height - 40) / sHeight);
+      panX = (vRect.width - sWidth * scale) / 2;
+      panY = (vRect.height - sHeight * scale) / 2;
+      applyTransform();
+    }
+
+    window.addEventListener('resize', fitToScreen);
+    window.addEventListener('DOMContentLoaded', fitToScreen);
+
+    // Mouse Dragging
+    viewport.addEventListener('mousedown', (e) => {
+      // Don't drag if clicking on a transition
+      if (e.target.closest('.t-node')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      viewport.classList.add('grabbing-cursor');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      applyTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.classList.remove('grabbing-cursor');
+    });
+
+    // Mouse Wheel Zoom centered on cursor
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      const zoomFactor = e.deltaY < 0 ? 1.15 : 0.85;
+      const newScale = Math.min(Math.max(scale * zoomFactor, 0.25), 3.5);
+
+      // Adjust pan to zoom towards mouse pointer
+      panX = mouseX - (mouseX - panX) * (newScale / scale);
+      panY = mouseY - (mouseY - panY) * (newScale / scale);
+      scale = newScale;
+
+      applyTransform();
+    }, { passive: false });
+
+    // Zoom Buttons
+    document.getElementById('btnZoomIn').onclick = () => {
+      scale = Math.min(scale * 1.25, 3.5);
+      applyTransform();
+    };
+    document.getElementById('btnZoomOut').onclick = () => {
+      scale = Math.max(scale * 0.8, 0.25);
+      applyTransform();
+    };
+    document.getElementById('btnFit').onclick = fitToScreen;
+    document.getElementById('btn100').onclick = () => {
+      scale = 1.0;
+      panX = 0;
+      panY = 0;
+      applyTransform();
+    };
+
+    // Fullscreen toggle
+    document.getElementById('btnFullscreen').onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+
+    // Transition Logic
+    function isEn(t) {
+      if (t === 'T0') return M.P0 >= 1 && M.P3 >= 1 && M.P1 >= 1;
+      if (t === 'T1') return M.P4 >= 1 && M.P2 >= 1;
+      if (t === 'T2') return M.P5 >= 1;
+      if (t === 'T3') return M.P6 >= 1 && M.P7 >= 1 && M.P1 >= 1;
+      if (t === 'T4') return M.P8 >= 1 && M.P2 >= 1;
+      if (t === 'T5') return M.P9 >= 1;
+      if (t === 'T6') return M.P10 >= 1 && M.P11 >= 1 && M.P1 >= 1;
+      if (t === 'T7') return M.P12 >= 1 && M.P2 >= 1;
+      if (t === 'T8') return M.P13 >= 1 && M.P1 >= 1;
+      if (t === 'T9') return M.P14 >= 1 && M.P2 >= 1;
+      if (t === 'T10') return M.P13 >= 1 && M.P1 >= 1;
+      if (t === 'T11') return M.P16 >= 1 && M.P2 >= 1;
+      return false;
+    }
+
+    function fire(t) {
+      if (!isEn(t)) return false;
+
+      const tEl = document.getElementById(`tr_${t}`);
+      if (tEl) {
+        tEl.classList.add('firing');
+        setTimeout(() => tEl.classList.remove('firing'), 250);
+      }
+
+      let logText = "";
+
+      if (t === 'T0') {
+        M.P0 = 0; M.P3 = 0; M.P1 = 0;
+        M.P4 = 1; M.P2 = 1;
+        logText = "T0: Carga do Torno iniciada. Robô comutou: P1(0) ➔ P2(1). Torno Mirac reservado.";
+      } else if (t === 'T1') {
+        M.P4 = 0; M.P2 = 0;
+        M.P1 = 1; M.P5 = 1;
+        logText = "T1: Tarugo fixado na placa! Robô liberado: P2(0) ➔ P1(1). Torno usinando flange (P5=1).";
+      } else if (t === 'T2') {
+        M.P5 = 0;
+        M.P6 = 1;
+        logText = "T2: Ciclo G-code do Torno concluído! Peça flange usinada pronta (P6=1).";
+      } else if (t === 'T3') {
+        M.P6 = 0; M.P7 = 0; M.P1 = 0;
+        M.P3 = 1; M.P2 = 1; M.P8 = 1;
+        logText = "T3: Retirada da peça do torno e liberação do Torno (P3=1)! Robô em ação: P1(0) ➔ P2(1).";
+      } else if (t === 'T4') {
+        M.P8 = 0; M.P2 = 0;
+        M.P1 = 1; M.P9 = 1;
+        logText = "T4: Flange fixada na mesa da Fresa Triac! Robô comutou para livre: P2(0) ➔ P1(1). Fresando furos (P9=1).";
+      } else if (t === 'T5') {
+        M.P9 = 0;
+        M.P10 = 1;
+        logText = "T5: Furação na Fresa Triac concluída! Flange pronta (P10=1).";
+      } else if (t === 'T6') {
+        M.P10 = 0; M.P11 = 0; M.P1 = 0;
+        M.P7 = 1; M.P2 = 1; M.P12 = 1;
+        logText = "T6: Retirada da peça e liberação da Triac (P7=1)! Robô levando para inspeção: P1(0) ➔ P2(1).";
+      } else if (t === 'T7') {
+        M.P12 = 0; M.P2 = 0;
+        M.P1 = 1; M.P13 = 1;
+        logText = "T7: Peça depositada na cabine. Robô comutou para livre: P2(0) ➔ P1(1). Inspeção OpenCV ativa (P13=1).";
+      } else if (t === 'T8') {
+        M.P13 = 0; M.P1 = 0;
+        M.P11 = 1; M.P2 = 1; M.P14 = 1;
+        logText = "T8: Cotas APROVADAS pela Visão Computacional! Cabine liberada (P11=1). Robô: P1(0) ➔ P2(1).";
+      } else if (t === 'T9') {
+        M.P2 = 0; M.P14 = 0;
+        M.P1 = 1; M.P15 = 1;
+        countOK++;
+        logText = "T9: Flange estocada no Buffer de Saída OK! Robô livre: P2(0) ➔ P1(1). Ciclo finalizado com sucesso!";
+      } else if (t === 'T10') {
+        M.P13 = 0; M.P1 = 0;
+        M.P11 = 1; M.P2 = 1; M.P16 = 1;
+        logText = "T10: Cotas FORA DA TOLERÂNCIA! Cabine liberada (P11=1). Robô em transporte para refugo: P1(0) ➔ P2(1).";
+      } else if (t === 'T11') {
+        M.P2 = 0; M.P16 = 0;
+        M.P1 = 1; M.P17 = 1;
+        countNOK++;
+        logText = "T11: Peça descartada na Caixa de Sucata. Robô livre: P2(0) ➔ P1(1).";
+      }
+
+      addLog(logText);
+      document.getElementById('lblAction').innerText = logText;
+      update();
+      return true;
+    }
+
+    function userFire(t) {
+      if (isEn(t)) {
+        fire(t);
+      }
+    }
+
+    function addLog(msg) {
+      const now = new Date().toTimeString().split(' ')[0];
+      const log = document.getElementById('logConsole');
+      const item = document.createElement('div');
+      item.innerHTML = `<span class="text-slate-500">[${now}]</span> ${msg}`;
+      log.prepend(item);
+    }
+
+    function toggleLogModal() {
+      const modal = document.getElementById('logModal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
+    function update() {
+      for (let i = 0; i <= 17; i++) {
+        const dot = document.getElementById(`tk_P${i}`);
+        if (dot) {
+          dot.classList.toggle('hidden', M[`P${i}`] === 0);
+        }
+      }
+
+      // Robot status
+      const cardRobo = document.getElementById('cardRobo');
+      const stRobo = document.getElementById('stRobo');
+      const subRobo = document.getElementById('subRobo');
+      const dotRobo = document.getElementById('dotRobo');
+
+      if (M.P1 === 1) {
+        cardRobo.className = "p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between transition-all shadow-sm";
+        stRobo.className = "text-emerald-400 font-bold text-sm block leading-tight";
+        stRobo.innerText = "P1: LIVRE (1)";
+        subRobo.innerText = "Pronto / Aguardando comando";
+        dotRobo.className = "w-4 h-4 rounded-full bg-emerald-400/30 border border-emerald-400 flex items-center justify-center animate-pulse";
+      } else {
+        cardRobo.className = "p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between transition-all shadow-md";
+        stRobo.className = "text-amber-400 font-bold text-sm block leading-tight";
+        stRobo.innerText = "P2: TRABALHANDO (1)";
+        subRobo.innerText = "Grip fechado / Movimento ativo";
+        dotRobo.className = "w-4 h-4 rounded-full bg-amber-400/30 border border-amber-400 flex items-center justify-center animate-bounce";
+      }
+
+      document.getElementById('lblP1').innerText = `P1: ${M.P1}`;
+      document.getElementById('lblP2').innerText = `P2: ${M.P2}`;
+      document.getElementById('cntOK').innerText = countOK;
+      document.getElementById('cntNOK').innerText = countNOK;
+
+      // Lathe
+      const stTorno = document.getElementById('stTorno');
+      const subTorno = document.getElementById('subTorno');
+      const spinTorno = document.getElementById('spinTorno');
+      if (M.P4 === 1) {
+        stTorno.innerText = "EM CARGA (P4=1)"; stTorno.className = "text-amber-400 font-bold text-sm block leading-tight";
+        subTorno.innerText = "Robô posicionando tarugo"; spinTorno.classList.add('hidden');
+      } else if (M.P5 === 1) {
+        stTorno.innerText = "TORNEANDO (P5=1)"; stTorno.className = "text-emerald-400 font-bold text-sm block leading-tight";
+        subTorno.innerText = "Eixo 2200 RPM / G-code ativo"; spinTorno.classList.remove('hidden'); spinTorno.classList.add('spinning');
+      } else if (M.P6 === 1) {
+        stTorno.innerText = "PRONTO (P6=1)"; stTorno.className = "text-blue-400 font-bold text-sm block leading-tight";
+        subTorno.innerText = "Usinagem finalizada"; spinTorno.classList.add('hidden');
+      } else {
+        stTorno.innerText = "LIVRE (P3=1)"; stTorno.className = "text-blue-400 font-bold text-sm block leading-tight";
+        subTorno.innerText = "Placa aberta pronta"; spinTorno.classList.add('hidden');
+      }
+
+      // Milling
+      const stFresa = document.getElementById('stFresa');
+      const subFresa = document.getElementById('subFresa');
+      const spinFresa = document.getElementById('spinFresa');
+      if (M.P8 === 1) {
+        stFresa.innerText = "EM CARGA (P8=1)"; stFresa.className = "text-amber-400 font-bold text-sm block leading-tight";
+        subFresa.innerText = "Fixação na mesa"; spinFresa.classList.add('hidden');
+      } else if (M.P9 === 1) {
+        stFresa.innerText = "FRESANDO (P9=1)"; stFresa.className = "text-emerald-400 font-bold text-sm block leading-tight";
+        subFresa.innerText = "Spindle ativo / Furando"; spinFresa.classList.remove('hidden'); spinFresa.classList.add('spinning');
+      } else if (M.P10 === 1) {
+        stFresa.innerText = "PRONTA (P10=1)"; stFresa.className = "text-blue-400 font-bold text-sm block leading-tight";
+        subFresa.innerText = "Furação concluída"; spinFresa.classList.add('hidden');
+      } else {
+        stFresa.innerText = "LIVRE (P7=1)"; stFresa.className = "text-amber-400 font-bold text-sm block leading-tight";
+        subFresa.innerText = "Mesa limpa e pronta"; spinFresa.classList.add('hidden');
+      }
+
+      // Vision
+      const stVisao = document.getElementById('stVisao');
+      const subVisao = document.getElementById('subVisao');
+      const beamVisao = document.getElementById('beamVisao');
+      if (M.P12 === 1) {
+        stVisao.innerText = "EM CARGA (P12=1)"; stVisao.className = "text-amber-400 font-bold text-sm block leading-tight";
+        subVisao.innerText = "Robô posicionando peça"; beamVisao.classList.add('hidden');
+      } else if (M.P13 === 1) {
+        stVisao.innerText = "INSPECIONANDO (P13=1)"; stVisao.className = "text-purple-400 font-bold text-sm block leading-tight";
+        subVisao.innerText = "Processamento Canny / Hough"; beamVisao.classList.remove('hidden');
+      } else {
+        stVisao.innerText = "LIVRE (P11=1)"; stVisao.className = "text-purple-400 font-bold text-sm block leading-tight";
+        subVisao.innerText = "Câmera C270 em standby"; beamVisao.classList.add('hidden');
+      }
+
+      // Transition enablement
+      ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11'].forEach(t => {
+        const el = document.getElementById(`tr_${t}`);
+        if (el) {
+          const en = isEn(t);
+          el.classList.toggle('enabled', en);
+          el.classList.toggle('disabled', !en);
+        }
+      });
+
+      // Update vector table
+      const vec = Object.keys(M).map(k => `${k}:${M[k]}`).join('  ');
+      document.getElementById('vectorConsole').innerText = `M = [ ${vec} ]`;
+    }
+
+    // Controls
+    document.getElementById('btnReset').onclick = () => {
+      if (autoInterval) stopAuto();
+      M = {
+        P0: 1, P1: 1, P2: 0,
+        P3: 1, P4: 0, P5: 0, P6: 0,
+        P7: 1, P8: 0, P9: 0, P10: 0,
+        P11: 1, P12: 0, P13: 0,
+        P14: 0, P15: 0, P16: 0, P17: 0
+      };
+      addLog("Rede reiniciada para a marcação inicial M₀.");
+      document.getElementById('lblAction').innerText = "Rede reiniciada na marcação inicial M₀.";
+      update();
+    };
+
+    document.getElementById('btnStep').onclick = () => {
+      const en = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11'].filter(isEn);
+      if (en.length > 0) {
+        let chosen = en[0];
+        if (en.includes('T8') && en.includes('T10')) {
+          chosen = Math.random() < 0.85 ? 'T8' : 'T10';
+        }
+        fire(chosen);
+      } else {
+        document.getElementById('lblAction').innerText = "Nenhuma transição habilitada. Ciclo finalizado. Clique em Reset M₀.";
+      }
+    };
+
+    function startAuto() {
+      document.getElementById('autoIcon').innerText = "⏸";
+      document.getElementById('autoText').innerText = "Pausar";
+      document.getElementById('btnAuto').className = "px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5";
+      autoInterval = setInterval(() => {
+        const en = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11'].filter(isEn);
+        if (en.length > 0) {
+          let chosen = en[0];
+          if (en.includes('T8') && en.includes('T10')) {
+            chosen = Math.random() < 0.85 ? 'T8' : 'T10';
+          }
+          fire(chosen);
+        } else {
+          stopAuto();
+          document.getElementById('lblAction').innerText = "Ciclo concluído automaticamente! Clique em Reset M₀.";
+        }
+      }, autoDelay);
+    }
+
+    function stopAuto() {
+      if (autoInterval) {
+        clearInterval(autoInterval);
+        autoInterval = null;
+      }
+      document.getElementById('autoIcon').innerText = "▶";
+      document.getElementById('autoText').innerText = "Auto-Execução";
+      document.getElementById('btnAuto').className = "px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5";
+    }
+
+    document.getElementById('btnAuto').onclick = () => {
+      if (autoInterval) stopAuto();
+      else startAuto();
+    };
+
+    // Speed buttons
+    document.getElementById('spdSlow').onclick = () => {
+      autoDelay = 2000;
+      setSpeedBtn('spdSlow');
+      if (autoInterval) { stopAuto(); startAuto(); }
+    };
+    document.getElementById('spdNorm').onclick = () => {
+      autoDelay = 1000;
+      setSpeedBtn('spdNorm');
+      if (autoInterval) { stopAuto(); startAuto(); }
+    };
+    document.getElementById('spdFast').onclick = () => {
+      autoDelay = 400;
+      setSpeedBtn('spdFast');
+      if (autoInterval) { stopAuto(); startAuto(); }
+    };
+
+    function setSpeedBtn(id) {
+      ['spdSlow', 'spdNorm', 'spdFast'].forEach(b => {
+        const el = document.getElementById(b);
+        if (b === id) {
+          el.className = "px-2 py-1 rounded bg-blue-600 text-white font-bold text-[11px]";
+        } else {
+          el.className = "px-2 py-1 rounded hover:bg-slate-700 text-slate-300 text-[11px]";
+        }
+      });
+    }
+
+    // Initialize
+    update();
+    setTimeout(fitToScreen, 100);
+  </script>
+</body>
+</html>

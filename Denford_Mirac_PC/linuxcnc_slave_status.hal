@@ -1,0 +1,208 @@
+
+# ============================================================
+# linuxcnc_slave_status.hal
+# Status LinuxCNC -> ClassicLadder -> Modbus Holding Registers
+# ============================================================
+
+
+# ============================================================
+# HR0 - WORD DE STATUS / BITS
+# ============================================================
+#
+# HR0 bit 0  = estop_active
+# HR0 bit 1  = machine_on
+# HR0 bit 2  = all_axes_homed
+# HR0 bit 3  = auto_mode
+# HR0 bit 4  = program_running
+# HR0 bit 5  = program_paused
+# HR0 bit 6  = linuxcnc_fault
+# HR0 bit 7  = spindle_on
+# HR0 bit 8  = spindle_at_speed
+# HR0 bit 9  = home_switch_active
+# HR0 bit 10 = limit_active
+# HR0 bit 11 = plc_link_ok
+# ============================================================
+
+# bit 0 - E-stop ativo
+net st-estop-active halui.estop.is-activated => wsum.2.bit.0.in
+
+# bit 1 - Máquina ligada
+net st-machine-on halui.machine.is-on => wsum.2.bit.1.in
+
+# bit 2 - Todos os eixos referenciados
+net st-x-homed halui.joint.0.is-homed => and2.7.in0
+net st-z-homed halui.joint.1.is-homed => and2.7.in1
+net st-all-axes-homed and2.7.out => wsum.2.bit.2.in
+
+# bit 3 - Modo automático
+# ATENÇÃO: halui.mode.is-auto já é lido pelo custom_modbus.hal
+# (que carrega antes deste arquivo) sob o sinal "modo-auto-halui"
+# - reaproveitando aqui em vez de criar um sinal novo, porque um
+# pino só pode pertencer a UM sinal por vez.
+net modo-auto-halui => wsum.2.bit.3.in
+
+# bit 4 - Programa em execução
+# Este sinal já existe no seu custom_modbus.hal:
+# net programa-rodando <= halui.program.is-running
+net programa-rodando => wsum.2.bit.4.in
+
+# bit 5 - Programa pausado
+net st-program-paused halui.program.is-paused => wsum.2.bit.5.in
+
+# bit 6 - Falha LinuxCNC
+# Aqui considero falha de junta X ou Z.
+# Se quiser incluir outros tipos de falha depois, ampliamos esta lógica.
+net st-x-fault halui.joint.0.has-fault => or2.3.in0
+net st-z-fault halui.joint.1.has-fault => or2.3.in1
+net st-linuxcnc-fault or2.3.out => wsum.2.bit.6.in
+
+# bit 7 - Spindle ligado
+net spindle-on => wsum.2.bit.7.in
+
+# bit 8 - Spindle na velocidade
+net spindle-at-speed => wsum.2.bit.8.in
+
+# bit 9 - Sinal de home ativo
+net all-home => wsum.2.bit.9.in
+
+# bit 10 - Limite ativo
+net all-limit => wsum.2.bit.10.in
+
+# bit 11 - Link LinuxCNC-CLP OK
+# Temporariamente fixo em TRUE.
+# Depois substitua por um diagnóstico real do mb2hal, caso necessário.
+setp wsum.2.bit.11.in true
+
+# Soma final do HR0
+net slave-hr1-status <= wsum.2.sum
+net slave-hr1-status => classicladder.0.s32in-01
+
+
+# ============================================================
+# HR1 - task_mode
+# ============================================================
+#
+# Mapa proposto:
+# bit 0 / valor 1 = Manual
+# bit 1 / valor 2 = MDI
+# bit 2 / valor 4 = Auto
+#
+# Possíveis valores:
+# 1 = Manual
+# 2 = MDI
+# 4 = Auto
+# ============================================================
+
+net st-manual-mode halui.mode.is-manual => wsum.3.bit.0.in
+net st-mdi-mode    halui.mode.is-mdi    => wsum.3.bit.1.in
+net modo-auto-halui                    => wsum.3.bit.2.in
+
+net slave-hr2-task-mode <= wsum.3.sum
+net slave-hr2-task-mode => classicladder.0.s32in-02
+
+
+# ============================================================
+# HR2 - task_state
+# ============================================================
+#
+# Mapa proposto:
+# bit 0 / valor 1 = E-stop ativo
+# bit 1 / valor 2 = Máquina ligada
+#
+# Possíveis valores:
+# 0 = máquina desligada / sem estop ativo
+# 1 = estop ativo
+# 2 = máquina ligada
+# ============================================================
+
+net st-estop-active => wsum.4.bit.0.in
+net st-machine-on   => wsum.4.bit.1.in
+
+net slave-hr3-task-state <= wsum.4.sum
+net slave-hr3-task-state => classicladder.0.s32in-03
+
+
+# ============================================================
+# HR3 - interp_state
+# ============================================================
+#
+# Mapa proposto:
+# bit 0 / valor 1 = Idle
+# bit 1 / valor 2 = Running
+# bit 2 / valor 4 = Paused
+#
+# Possíveis valores:
+# 1 = parado/idle
+# 2 = executando
+# 4 = pausado
+# ============================================================
+
+net st-program-idle halui.program.is-idle => wsum.5.bit.0.in
+net programa-rodando                    => wsum.5.bit.1.in
+net st-program-paused                   => wsum.5.bit.2.in
+
+net slave-hr4-interp-state <= wsum.5.sum
+net slave-hr4-interp-state => classicladder.0.s32in-04
+
+
+# ============================================================
+# HR4 - active_tool
+# ============================================================
+#
+# Tenta usar a ferramenta atual do LinuxCNC.
+# Se este pino não existir na sua instalação, comente esta linha
+# e use a alternativa abaixo.
+# ============================================================
+
+net slave-active-tool iocontrol.0.tool-number => classicladder.0.s32in-05
+
+# Alternativa, se iocontrol.0.tool-number não existir:
+# use a ferramenta atual informada pelo CLP em custom_modbus.hal.
+# Neste caso, comente a linha acima e use:
+#
+# net ferramenta-atual => conv-float-s32.4.in
+# net slave-active-tool conv-float-s32.4.out => classicladder.0.s32in-05
+
+
+# ============================================================
+# HR5 - spindle_rpm
+# ============================================================
+
+net spindle-rpm-real => conv-float-s32.0.in
+net slave-spindle-rpm conv-float-s32.0.out => classicladder.0.s32in-06
+
+
+# ============================================================
+# HR6 - spindle_cmd_rpm
+# ============================================================
+
+net spindle-cmd-rpm-abs => conv-float-s32.1.in
+net slave-spindle-cmd-rpm conv-float-s32.1.out => classicladder.0.s32in-07
+
+
+# ============================================================
+# HR7 - rpm_error
+# ============================================================
+
+net rpm-error => conv-float-s32.2.in
+net slave-rpm-error conv-float-s32.2.out => classicladder.0.s32in-08
+
+
+# ============================================================
+# HR8 - x_position_mm_x100
+# ============================================================
+
+setp scale.1.gain 100
+net st-x-pos-mm halui.axis.x.pos-feedback => scale.1.in
+net st-x-pos-mm-x100 scale.1.out => conv-float-s32.3.in
+net slave-x-pos-mm-x100 conv-float-s32.3.out => classicladder.0.s32in-09
+
+
+# ============================================================
+# HR9 - z_position_mm_x100
+# ============================================================
+
+setp scale.2.gain 100
+net st-z-pos-mm halui.axis.z.pos-feedback => scale.2.in
+net st-z-pos-mm-x100 scale.2.out => conv-float-s32.4.in
+net slave-z-pos-mm-x100 conv-float-s32.4.out => classicladder.0.s32in-10

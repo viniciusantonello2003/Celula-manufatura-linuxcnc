@@ -1,0 +1,423 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<pyvcp>
+
+  <!-- ============================================================
+       DIAGNÓSTICO GERAL
+       ============================================================ -->
+  <labelframe text="DIAGNÓSTICO TORNO DENFORD MIRAC P.C.">
+    <font>("Helvetica", 11, "bold")</font>
+
+    <hbox>
+      <relief>SUNKEN</relief>
+      <bd>2</bd>
+
+      <label><width>1</width></label>
+
+      <led>
+        <halpin>"led-home"</halpin>
+        <size>17</size>
+        <on_color>"green"</on_color>
+        <off_color>"gray"</off_color>
+      </led>
+      <label><text>"HOME"</text><font>("Helvetica", 10)</font><width>7</width></label>
+
+      <led>
+        <halpin>"led-limit"</halpin>
+        <size>17</size>
+        <on_color>"red"</on_color>
+        <off_color>"gray"</off_color>
+      </led>
+      <label><text>"LIMITES"</text><font>("Helvetica", 10)</font><width>10</width></label>
+
+      <led>
+        <halpin>"status-modbus-ok"</halpin>
+        <size>17</size>
+        <on_color>"blue"</on_color>
+        <off_color>"gray"</off_color>
+      </led>
+      <label><text>"LINK PLC"</text><font>("Helvetica", 10)</font><width>11</width></label>
+
+      <led>
+        <halpin>"status-iluminacao"</halpin>
+        <size>17</size>
+        <on_color>"yellow"</on_color>
+        <off_color>"gray"</off_color>
+      </led>
+      <label><text>"ILUMINAÇÃO"</text><font>("Helvetica", 10)</font><width>14</width></label>
+
+      <label><width>1</width></label>
+    </hbox>
+
+  </labelframe>
+
+
+  <label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+
+  <!-- ============================================================
+       SPINDLE
+       ============================================================ -->
+  <labelframe text="SPINDLE">
+    <font>("Helvetica", 11, "bold")</font>
+
+    <vbox>
+
+      <!-- Linha de status -->
+      <hbox>
+        <relief>SUNKEN</relief>
+        <bd>2</bd>
+
+        <led>
+          <halpin>"led-spindle-girando"</halpin>
+          <size>17</size>
+          <on_color>"green"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"SPINDLE GIRANDO"</text><font>("Helvetica", 10)</font><width>18</width></label>
+
+        <label><text>"ERRO:"</text><font>("Helvetica", 10)</font><width>6</width></label>
+        <number>
+          <halpin>"rpm-erro"</halpin>
+          <font>("Helvetica", 12, "bold")</font>
+          <format>"4.0f"</format>
+        </number>
+        <label><text>"RPM"</text><font>("Helvetica", 10)</font><width>5</width></label>
+      </hbox>
+
+		<label><text>" "</text><font>("Helvetica", 8)</font></label>
+		
+      <!-- RPM real -->
+      <hbox>
+        <label><text>"REAL:"</text><font>("Helvetica", 10)</font><width>10</width></label>
+        <bar>
+          <halpin>"rpm-visor"</halpin>
+          <min_>0</min_>
+          <max_>4500</max_>
+          <format>"4.0f"</format>
+          <bgcolor>"#3a3a3a"</bgcolor>
+          <fillcolor>"#2e7d32"</fillcolor>
+          <canvas_width>330</canvas_width>
+          <canvas_height>28</canvas_height>
+          <bar_width>250</bar_width>
+          <bar_height>14</bar_height>
+        </bar>
+      </hbox>
+
+      <!-- RPM comandado -->
+      <hbox>
+        <label><text>"SETPOINT:"</text><font>("Helvetica", 10)</font><width>11</width></label>
+        <bar>
+          <halpin>"rpm-cmd"</halpin>
+          <min_>0</min_>
+          <max_>4500</max_>
+          <format>"4.0f"</format>
+          <bgcolor>"#3a3a3a"</bgcolor>
+          <fillcolor>"#1565c0"</fillcolor>
+          <canvas_width>330</canvas_width>
+          <canvas_height>28</canvas_height>
+          <bar_width>250</bar_width>
+          <bar_height>14</bar_height>
+        </bar>
+      </hbox>
+
+    </vbox>
+  </labelframe>
+
+
+  <label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+
+  <!-- ============================================================
+       PNEUMÁTICA E CÉLULA
+       ============================================================ -->
+  <labelframe text="PNEUMÁTICA E CÉLULA">
+    <font>("Helvetica", 11, "bold")</font>
+
+    <vbox>
+
+      <!-- Linha 1: status -->
+      <hbox>
+        <relief>SUNKEN</relief>
+        <bd>2</bd>
+
+        <led>
+          <halpin>"status-porta-fechada"</halpin>
+          <size>17</size>
+          <on_color>"green"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"PORTA FECHADA"</text><font>("Helvetica", 10)</font><width>17</width></label>
+
+        <led>
+          <halpin>"status-porta-aberta"</halpin>
+          <size>17</size>
+          <on_color>"yellow"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"PORTA ABERTA"</text><font>("Helvetica", 10)</font><width>15</width></label>
+
+        <led>
+          <halpin>"status-castanha"</halpin>
+          <size>17</size>
+          <on_color>"green"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"CASTANHA OK"</text><font>("Helvetica", 10)</font><width>14</width></label>
+      </hbox>
+		
+		<label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+      <!-- Linha 2: botões porta/castanha -->
+      <hbox>
+        <relief>RIDGE</relief>
+        <bd>1</bd>
+
+        <button>
+          <halpin>"cmd-abrir-castanha"</halpin>
+          <text>"ABRIR CASTANHA"</text>
+          <font>("Helvetica", 10, "bold")</font>
+          <width>22</width>
+          <bg>"#37474f"</bg>
+          <fg>"white"</fg>
+        </button>
+
+        <button>
+          <halpin>"cmd-fechar-castanha"</halpin>
+          <text>"FECHAR CASTANHA"</text>
+          <font>("Helvetica", 10, "bold")</font>
+          <width>22</width>
+          <bg>"#37474f"</bg>
+          <fg>"white"</fg>
+        </button>
+      </hbox>
+
+		<label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+      <!-- Linha 3: botões iluminação -->
+      <hbox>
+        <relief>RIDGE</relief>
+        <bd>1</bd>
+
+        <button>
+          <halpin>"cmd-ligar-iluminacao"</halpin>
+          <text>"LIGAR ILUMINAÇÃO"</text>
+          <font>("Helvetica", 10, "bold")</font>
+          <width>22</width>
+          <bg>"#37474f"</bg>
+          <fg>"white"</fg>
+        </button>
+
+        <button>
+          <halpin>"cmd-desligar-iluminacao"</halpin>
+          <text>"DESLIGAR ILUMINAÇÃO"</text>
+          <font>("Helvetica", 10, "bold")</font>
+          <width>22</width>
+          <bg>"#37474f"</bg>
+          <fg>"white"</fg>
+        </button>
+      </hbox>
+
+		<label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+      <!-- Linha 4: botão porta, sozinho -->
+      <hbox>
+        <relief>RIDGE</relief>
+        <bd>1</bd>
+        <boxfill fill="none"/>
+        <boxanchor anchor="center"/>
+
+        <button>
+          <halpin>"cmd-porta"</halpin>
+          <text>"ABRIR/FECHAR PORTA"</text>
+          <font>("Helvetica", 10, "bold")</font>
+          <width>22</width>
+          <bg>"#37474f"</bg>
+          <fg>"white"</fg>
+        </button>
+      </hbox>
+
+    </vbox>
+  </labelframe>
+
+
+  <label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+
+  <!-- ============================================================
+       TORRE DE FERRAMENTAS
+       ============================================================ -->
+  <labelframe text="TORRE DE FERRAMENTAS">
+    <font>("Helvetica", 11, "bold")</font>
+
+    <vbox>
+
+      <!-- Status da torre -->
+      <hbox>
+        <relief>SUNKEN</relief>
+        <bd>2</bd>
+
+        <label><text>"ATUAL:"</text><font>("Helvetica", 10)</font><width>7</width></label>
+        <number>
+          <halpin>"ferramenta-atual"</halpin>
+          <font>("Helvetica", 14, "bold")</font>
+          <format>"1.0f"</format>
+        </number>
+
+        <label><width>2</width></label>
+
+        <led>
+          <halpin>"torre-busy"</halpin>
+          <size>17</size>
+          <on_color>"yellow"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"GIRANDO "</text><font>("Helvetica", 10)</font><width>9</width></label>
+
+        <led>
+          <halpin>"status-ferramenta-encaixada"</halpin>
+          <size>17</size>
+          <on_color>"green"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"ENCAIXADA"</text><font>("Helvetica", 10)</font><width>12</width></label>
+      </hbox>
+		
+		<label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+      <!-- Seleção manual -->
+      <hbox>
+        <label><text>"NOVA MANUAL:"</text><font>("Helvetica", 10)</font><width>16</width></label>
+        <spinbox>
+          <halpin>"ferramenta-alvo"</halpin>
+          <min_>1</min_>
+          <max_>8</max_>
+          <initval>1</initval>
+          <resolution>1</resolution>
+        </spinbox>
+      </hbox>
+
+
+      <!-- Botão troca manual -->
+      <hbox>
+        <button>
+          <halpin>"cmd-trocar-ferramenta"</halpin>
+          <text>"EFETUAR TROCA MANUAL"</text>
+          <font>("Helvetica", 10, "bold")</font>
+          <width>23</width>
+          <bg>"#37474f"</bg>
+          <fg>"white"</fg>
+        </button>
+      </hbox>
+
+    </vbox>
+  </labelframe>
+
+
+  <label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+
+  <!-- ============================================================
+       FALHAS
+       ============================================================ -->
+  <labelframe text="FALHAS">
+    <font>("Helvetica", 11, "bold")</font>
+
+    <vbox>
+
+      <!-- Falha Geral - sozinha, em cima -->
+      <hbox>
+        <relief>SUNKEN</relief>
+        <bd>2</bd>
+        <boxfill fill="none"/>
+        <boxanchor anchor="center"/>
+
+        <led>
+          <halpin>"falha-geral"</halpin>
+          <size>17</size>
+          <on_color>"red"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"FALHA GERAL"</text><font>("Helvetica", 10)</font><width>15</width></label>
+      </hbox>
+
+		<label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+      <!-- Indicadores -->
+      <hbox>
+        <relief>SUNKEN</relief>
+        <bd>2</bd>
+
+        <led>
+          <halpin>"falha-torre"</halpin>
+          <size>17</size>
+          <on_color>"red"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"TORRE"</text><font>("Helvetica", 10)</font><width>7</width></label>
+
+        <led>
+          <halpin>"falha-porta"</halpin>
+          <size>17</size>
+          <on_color>"red"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"PORTA"</text><font>("Helvetica", 10)</font><width>7</width></label>
+
+        <led>
+          <halpin>"falha-pneumatica"</halpin>
+          <size>17</size>
+          <on_color>"red"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"PNEUMÁTICA"</text><font>("Helvetica", 10)</font><width>13</width></label>
+
+        <led>
+          <halpin>"falha-comunicacao"</halpin>
+          <size>17</size>
+          <on_color>"red"</on_color>
+          <off_color>"gray"</off_color>
+        </led>
+        <label><text>"COMUNICAÇÃO"</text><font>("Helvetica", 10)</font><width>15</width></label>
+      </hbox>
+
+		<label><text>" "</text><font>("Helvetica", 8)</font></label>
+		
+      <!-- Reset -->
+      <hbox>
+        <boxfill fill="none"/>
+        <boxanchor anchor="center"/>
+        <button>
+          <halpin>"cmd-reset-falha"</halpin>
+          <text>"RESET FALHA"</text>
+          <font>("Helvetica", 10, "bold")</font>
+          <width>16</width>
+          <bg>"#ff0000"</bg>
+          <fg>"black"</fg>
+        </button>
+      </hbox>
+
+    </vbox>
+  </labelframe>
+
+
+  <label><text>" "</text><font>("Helvetica", 8)</font></label>
+
+
+  <!-- ============================================================
+       MODO DE OPERAÇÃO
+       ============================================================ -->
+  <labelframe text="MODO DE OPERAÇÃO">
+    <font>("Helvetica", 11, "bold")</font>
+
+    <vbox>
+      <relief>GROOVE</relief>
+      <bd>1</bd>
+      <radiobutton>
+        <choices>["Manual","Semiauto","Automatico"]</choices>
+        <halpin>"modo-selecionado"</halpin>
+        <font>("Helvetica", 11, "bold")</font>
+      </radiobutton>
+    </vbox>
+  </labelframe>
+
+</pyvcp>

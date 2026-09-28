@@ -1,0 +1,511 @@
+# ============================================================
+# DENFORD MIRAC PC - HAL PRINCIPAL
+# LinuxCNC 2.9.8
+#
+# Funções:
+# - Eixos X e Z por STEP/DIR
+# - Spindle via STEPGEN -> C6 -> KEB
+# - Encoder do spindle para RPM real e index
+# - Modbus TCP via mb2hal
+# - Painel PYVCP via postgui.hal
+# - Troca automática via Tn M6
+# - Comandos manuais com modos de operação
+# - Cálculo de erro RPM
+#
+# ATUALIZADO: expansão da MW0/MW8/MW9, castanha com dois
+# botões dedicados, pulso de início de usinagem e play remoto
+# via CLP. Ver custom_modbus.hal para detalhes dos mapas de bit.
+# ============================================================
+
+
+# ============================================================
+# 1. COMPONENTES BASE DO LINUXCNC
+# ============================================================
+
+loadrt [KINS]KINEMATICS
+loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS
+
+
+# ============================================================
+# 2. PORTA PARALELA: SIMULAÇÃO OU HARDWARE REAL
+# ============================================================
+# CASA / SIMULAÇÃO:
+#   usar sim_parport
+#
+# LAB / C35 REAL:
+#   comentar sim_parport
+#   descomentar hal_parport
+# ============================================================
+
+loadrt hal_parport cfg="0 out"
+#loadrt sim_parport names=parport.0
+
+setp parport.0.reset-time 1000
+
+
+# ============================================================
+# 3. COMPONENTES HAL GERAIS
+# ============================================================
+
+# stepgen.0 = eixo X
+# stepgen.1 = eixo Z
+# stepgen.2 = spindle em modo velocidade
+loadrt stepgen step_type=0,0,0 ctrl_type=p,p,v
+
+# Encoder do spindle
+loadrt encoder num_chan=1
+
+# Componentes auxiliares
+loadrt abs count=1
+loadrt lowpass count=1
+loadrt scale count=3
+loadrt sum2 count=1
+
+
+# ============================================================
+# 4. COMPONENTES PARA MODBUS / LÓGICA DO CLP
+# ============================================================
+# conv_s32_bit:
+#   converte registradores inteiros do CLP em sinais bit.
+#
+# conv_s32_u32 + bitslice:
+#   converte MW8/MW9 em bits individuais.
+#
+# and2:
+#   usado para permissivos e lógica da porta/castanha/usinagem.
+#
+# or2:
+#   usado para unir comandos de origens diferentes.
+#
+# weighted_sum:
+#   monta as words MW0/MW1 a partir dos comandos booleanos.
+#
+# conv_s32_float:
+#   converte valores inteiros para float antes de enviar ao mb2hal.
+#
+# edge:
+#   detector de borda - usado para transformar o nível
+#   "programa rodando" em um pulso único (início de usinagem).
+# ============================================================
+
+loadrt conv_s32_bit count=2
+loadrt conv_s32_u32 count=2
+loadrt bitslice count=2 personality=16,16
+
+# and2.0 / and2.1 = lógica da porta (botão único + sensor)
+# and2.2 / and2.3 = permissivo porta/troca manual
+# and2.4 / and2.5 = permissivo + comando "abrir castanha"
+# and2.6         = permissivo troca manual do painel
+# and2.7         = RESERVADO por linuxcnc_slave_status.hal
+#                  (checagem "todos os eixos referenciados")
+# and2.8         = permissivo + comando "fechar castanha"
+# and2.9         = filtro modo-auto p/ pulso início usinagem
+# and2.10        = filtro modo-auto p/ play remoto (CLP->play)
+# and2.11        = permissivo + comando "ligar iluminação"
+# and2.12        = permissivo + comando "desligar iluminação"
+# and2.13-15     = livres
+loadrt and2 count=16
+
+# or2.0 = G-code OU botão manual para troca
+# or2.1 = permissivo porta/troca manual
+# or2.2 = permissivo castanha
+# or2.3 = RESERVADO por linuxcnc_slave_status.hal
+#         ("falha LinuxCNC" = falha junta X OU falha junta Z)
+# or2.4 = permissivo iluminação (manual OU semiauto)
+# or2.5 = play: comando do CLP (Modbus mestre) OU comando do
+#         ClassicLadder (Modbus escravo) -> halui.program.run
+# or2.6/7 = livres
+loadrt or2 count=8
+
+# edge.0 = pulso de início de usinagem (borda de subida)
+# edge.1 = pulso de fim de usinagem / G-code acabou (borda de descida)
+loadrt edge count=2
+
+# MW0 agora usa até o bit 15 (16 bits); MW1 continua com 5 bits
+loadrt weighted_sum wsum_sizes=16,5,12,3,2,3
+
+# conv-s32-float.0 = MW0 comandos
+# conv-s32-float.1 = ferramenta alvo via G-code
+# conv-s32-float.2 = MW1 operação
+loadrt conv_s32_float count=3
+loadrt conv_float_s32 count=5
+
+# ============================================================
+# 5. MODBUS TCP
+# ============================================================
+# LinuxCNC = mestre Modbus
+# CLP/simulador = escravo Modbus
+#
+# mb2hal.ini define:
+# - IP
+# - porta
+# - registradores lidos
+# - registradores escritos
+#
+# custom_modbus.hal faz:
+# - mapeamento MW0 / MW4 / MW6 / MW8 / MW9
+# - lógica de leitura/escrita Modbus
+# ============================================================
+
+# Modbus mestre: LinuxCNC -> S7-1200
+loadusr -W mb2hal config=mb2hal.ini
+source custom_modbus.hal
+
+# 1) Carrega o componente realtime do ClassicLadder
+loadrt classicladder_rt numPhysInputs=32 numPhysOutputs=32 numS32in=20 numS32out=20 numFloatIn=20 numFloatOut=20
+
+# 2) Coloca o refresh do ClassicLadder no servo-thread
+addf classicladder.0.refresh servo-thread
+
+# 3) Abre/carrega o ClassicLadder em userspace com Modbus server
+loadusr classicladder --modslave --modbus_port=9502 linuxcnc_slave_status.clp
+
+
+# ============================================================
+# 6. THREAD BASE
+# ============================================================
+# base-thread:
+# - leitura/escrita da porta paralela
+# - geração dos pulsos STEP
+# - contagem rápida do encoder
+# ============================================================
+
+addf parport.0.read base-thread
+
+# SIMULAÇÃO:
+# No laboratório, comentar as duas linhas abaixo.
+#source sim_hardware.hal
+#addf sim-encoder.make-pulses base-thread
+
+addf stepgen.make-pulses base-thread
+addf encoder.update-counters base-thread
+addf parport.0.write base-thread
+addf parport.0.reset base-thread
+
+
+# ============================================================
+# 7. THREAD SERVO
+# ============================================================
+# servo-thread:
+# - controle de movimento
+# - atualização de frequência do stepgen
+# - filtros
+# - lógica Modbus
+# - permissivos
+# ============================================================
+
+addf stepgen.capture-position servo-thread
+
+# SIMULAÇÃO:
+# No laboratório, comentar as duas linhas abaixo.
+#addf sim-hardware.update servo-thread
+#addf sim-encoder.update-speed servo-thread
+
+addf encoder.capture-position servo-thread
+addf motion-command-handler servo-thread
+addf motion-controller servo-thread
+addf stepgen.update-freq servo-thread
+
+addf abs.0 servo-thread
+addf scale.0 servo-thread
+addf scale.1 servo-thread
+addf scale.2 servo-thread
+addf lowpass.0 servo-thread
+addf sum2.0 servo-thread
+
+# Conversores e extração de bits
+addf conv-s32-bit.0 servo-thread
+addf conv-s32-bit.1 servo-thread
+addf conv-s32-u32.0 servo-thread
+addf bitslice.0 servo-thread
+addf bitslice.1 servo-thread
+
+# Detectores de borda (início/fim de usinagem)
+addf edge.0 servo-thread
+addf edge.1 servo-thread
+
+# Lógicas AND
+addf and2.0 servo-thread
+addf and2.1 servo-thread
+addf and2.2 servo-thread
+addf and2.3 servo-thread
+addf and2.4 servo-thread
+addf and2.5 servo-thread
+addf and2.6 servo-thread
+addf and2.7 servo-thread
+addf and2.8 servo-thread
+addf and2.9 servo-thread
+addf and2.10 servo-thread
+addf and2.11 servo-thread
+addf and2.12 servo-thread
+addf and2.13 servo-thread
+addf and2.14 servo-thread
+addf and2.15 servo-thread
+
+# Lógicas OR
+addf or2.0 servo-thread
+addf or2.1 servo-thread
+addf or2.2 servo-thread
+addf or2.3 servo-thread
+addf or2.4 servo-thread
+addf or2.5 servo-thread
+addf or2.6 servo-thread
+addf or2.7 servo-thread
+
+# Montagem das words MW0/MW1
+addf process_wsums servo-thread
+
+# Conversores para float
+addf conv-s32-float.0 servo-thread
+addf conv-s32-float.1 servo-thread
+addf conv-s32-float.2 servo-thread
+
+# Conversores para s32
+addf conv-float-s32.0 servo-thread
+addf conv-float-s32.1 servo-thread
+addf conv-float-s32.2 servo-thread
+addf conv-float-s32.3 servo-thread
+addf conv-float-s32.4 servo-thread
+
+# ============================================================
+# 8. SPINDLE VIA STEPGEN -> C6
+# ============================================================
+# Fluxo:
+# Sxxxx no LinuxCNC
+#   -> spindle.0.speed-out-abs
+#   -> scale.0
+#   -> stepgen.2.velocity-cmd
+#   -> C6
+#   -> 0-10 V
+#   -> KEB
+# ============================================================
+
+setp stepgen.2.position-scale 1
+setp stepgen.2.maxvel 5000
+setp stepgen.2.maxaccel 10000
+setp stepgen.2.steplen 3000
+setp stepgen.2.stepspace 3000
+
+# Ganho RPM -> frequência para C6
+# Exemplo atual:
+# S1000 -> 5000 Hz
+setp scale.0.gain 0.232
+
+# Comandos de spindle vindos do LinuxCNC
+net spindle-cmd-rpm     <= spindle.0.speed-out
+net spindle-cmd-rpm-abs <= spindle.0.speed-out-abs
+net spindle-cmd-rps     <= spindle.0.speed-out-rps
+net spindle-cmd-rps-abs <= spindle.0.speed-out-rps-abs
+
+# Por enquanto considera spindle em velocidade.
+# Depois pode ser substituído por lógica real de "at speed".
+#net spindle-at-speed => spindle.0.at-speed
+setp spindle.0.at-speed true
+
+# RPM comandado -> frequência do stepgen.2
+net spindle-cmd-rpm-abs => scale.0.in
+net spindle-step-rate   <= scale.0.out
+net spindle-step-rate   => stepgen.2.velocity-cmd
+
+# Liga/desliga spindle
+net spindle-on <= spindle.0.on
+net spindle-on => stepgen.2.enable
+net spindle-on => parport.0.pin-17-out
+
+# Pulso STEP para C6
+net spindle-step <= stepgen.2.step
+net spindle-step => parport.0.pin-16-out
+
+# Direção do spindle
+net spindle-dir <= spindle.0.reverse
+net spindle-dir => parport.0.pin-14-out
+
+
+# ============================================================
+# 9. ENCODER DO SPINDLE
+# ============================================================
+# Fase A: pino 15
+# Index:  pino 10
+#
+# counter-mode = 1:
+# usa contagem simples pelo canal A.
+# ============================================================
+
+setp encoder.0.position-scale [SPINDLE_0]ENCODER_SCALE
+setp encoder.0.counter-mode 1
+
+net spindle-position              encoder.0.position => spindle.0.revs
+# net spindle-velocity-feedback-rps encoder.0.velocity => spindle.0.speed-in
+net spindle-cmd-rps <= spindle.0.speed-out-rps
+net spindle-index-enable          encoder.0.index-enable <=> spindle.0.index-enable
+
+net spindle-phase-a encoder.0.phase-A
+net spindle-phase-b encoder.0.phase-B
+net spindle-index   encoder.0.phase-Z
+
+#net spindle-index   <= parport.0.pin-10-in
+#net spindle-phase-a <= parport.0.pin-15-in
+
+# RPM real para painel
+net spindle-rpm-real <= encoder.0.velocity-rpm
+
+
+# ============================================================
+# 10. ENTRADAS DE HOME E LIMITES
+# ============================================================
+
+# Limite geral invertido
+net all-limit <= parport.0.pin-11-in-not
+
+# Home geral
+net all-home <= parport.0.pin-12-in-not
+
+
+# ============================================================
+# 11. SAÍDAS DA PORTA PARALELA
+# ============================================================
+
+# E-stop lógico
+net estop-out => parport.0.pin-01-out
+
+# Eixo X
+net xstep => parport.0.pin-02-out
+setp parport.0.pin-02-out-reset 1
+net xdir => parport.0.pin-03-out
+
+# Eixo Z
+net zstep => parport.0.pin-06-out
+setp parport.0.pin-06-out-reset 1
+net zdir => parport.0.pin-07-out
+
+
+# ============================================================
+# 12. EIXO X - STEPGEN.0
+# ============================================================
+
+setp stepgen.0.position-scale [JOINT_0]SCALE
+setp stepgen.0.steplen 1
+setp stepgen.0.stepspace 0
+setp stepgen.0.dirhold 50000
+setp stepgen.0.dirsetup 50000
+setp stepgen.0.maxaccel [JOINT_0]STEPGEN_MAXACCEL
+
+net xpos-cmd joint.0.motor-pos-cmd => stepgen.0.position-cmd
+net xpos-fb  stepgen.0.position-fb => joint.0.motor-pos-fb
+
+net xstep <= stepgen.0.step
+net xdir  <= stepgen.0.dir
+
+net xenable joint.0.amp-enable-out => stepgen.0.enable
+
+net all-home => joint.0.home-sw-in
+
+# Limites X:
+# Descomentar no laboratório se a lógica estiver validada.
+net all-limit => joint.0.neg-lim-sw-in
+net all-limit => joint.0.pos-lim-sw-in
+
+
+# ============================================================
+# 13. EIXO Z - STEPGEN.1
+# ============================================================
+
+setp stepgen.1.position-scale [JOINT_1]SCALE
+setp stepgen.1.steplen 1
+setp stepgen.1.stepspace 0
+setp stepgen.1.dirhold 50000
+setp stepgen.1.dirsetup 50000
+setp stepgen.1.maxaccel [JOINT_1]STEPGEN_MAXACCEL
+
+net zpos-cmd joint.1.motor-pos-cmd => stepgen.1.position-cmd
+net zpos-fb  stepgen.1.position-fb => joint.1.motor-pos-fb
+
+net zstep <= stepgen.1.step
+net zdir  <= stepgen.1.dir
+
+net zenable joint.1.amp-enable-out => stepgen.1.enable
+
+net all-home => joint.1.home-sw-in
+
+# Limites Z:
+# Descomentar no laboratório se a lógica estiver validada.
+net all-limit => joint.1.neg-lim-sw-in
+net all-limit => joint.1.pos-lim-sw-in
+
+
+# ============================================================
+# 14. E-STOP LÓGICO
+# ============================================================
+# Atenção:
+# isso é apenas o enable lógico do LinuxCNC.
+# Não substitui circuito físico de segurança.
+# ============================================================
+
+net estop-out <= iocontrol.0.user-enable-out
+net estop-out => iocontrol.0.emc-enable-in
+
+
+# ============================================================
+# 15. TROCA AUTOMÁTICA / MANUAL DE FERRAMENTA
+# ============================================================
+# Troca via G-code:
+#   T3 M6
+#
+# Fluxo:
+#   iocontrol.0.tool-prep-number -> ferramenta-alvo-auto
+#   iocontrol.0.tool-change      -> cmd-troca-gcode
+#   cmd-troca-gcode OR botão manual -> cmd-trocar-ferramenta
+#   cmd-trocar-ferramenta -> MW0:0
+#   ferramenta-alvo-auto -> MW4
+#   CLP retorna "ferramenta encaixada" -> iocontrol.0.tool-changed
+# ============================================================
+
+# Troca manual padrão desativada
+#loadusr -W hal_manualtoolchange
+#net tool-change  iocontrol.0.tool-change      => hal_manualtoolchange.change
+#net tool-changed iocontrol.0.tool-changed     <= hal_manualtoolchange.changed
+#net tool-number  iocontrol.0.tool-prep-number => hal_manualtoolchange.number
+
+# LinuxCNC considera a preparação da ferramenta concluída
+net tool-prepare-loopback iocontrol.0.tool-prepare => iocontrol.0.tool-prepared
+
+# Número da ferramenta pedido pelo G-code
+# Exemplo: T3 M6 -> ferramenta-alvo-auto = 3
+net ferramenta-alvo-s32 <= iocontrol.0.tool-prep-number
+net ferramenta-alvo-s32 => conv-s32-float.1.in
+net ferramenta-alvo-auto <= conv-s32-float.1.out
+
+# Comando vindo do G-code M6
+net cmd-troca-gcode <= iocontrol.0.tool-change
+
+# G-code entra no OR da troca
+# A outra entrada vem do painel, via postgui.hal:
+# cmd-troca-manual-liberada => or2.0.in1
+net cmd-troca-gcode => or2.0.in0
+
+# Comando final de troca para o CLP
+net cmd-trocar-ferramenta <= or2.0.out
+
+# CLP informa ferramenta encaixada (ver nota no custom_modbus.hal
+# sobre a renomeação de "troca-finalizada" -> "ferramenta-encaixada")
+net ferramenta-encaixada => iocontrol.0.tool-changed
+
+
+# ============================================================
+# 16. ERRO DE RPM
+# ============================================================
+
+setp sum2.0.gain0 1
+setp sum2.0.gain1 -1
+
+net spindle-cmd-rpm-abs => sum2.0.in0
+net spindle-rpm-real    => sum2.0.in1
+net rpm-error           <= sum2.0.out
+
+# 4) Agora sim chama o HAL separado com os nets
+source linuxcnc_slave_modbus.hal
+source linuxcnc_slave_status.hal
+
+# ============================================================
+# FIM DO HAL PRINCIPAL
+# ============================================================
