@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <pnml>
 <net id="Net-One" type="P/T net">
-<labels x="60" y="10" width="700" height="28" border="true">
-<text>CELULA FLEXIVEL IFSC - REDE DE PETRI 1-SAFE COM COMUTACAO DO ROBO ABB (PIPE 2.5)</text>
+<labels x="60" y="10" width="760" height="28" border="true">
+<text>CELULA FLEXIVEL IFSC - RESTRICOES OPERACIONAIS &amp; COMUTACAO DO ROBO ABB (PIPE 2.5)</text>
 </labels>
-<labels x="60" y="340" width="620" height="95" border="true">
-<text>LEGENDA DOS ESTADOS (1 FICHA MAX / LUGAR):
-P0: Tarugo Entrada (1)  | P1: Robo ABB Livre (1)     | P2: Robo Operando (0)
-P3: Torno Mirac Livre(1)| P4: Torno em Carga         | P5: Torneando              | P6: Torno Concluido
-P7: Fresa Triac Livre(1)| P8: Fresa em Carga         | P9: Fresando               | P10: Fresa Concluida
-P11: Cabine Livre (1)   | P12: Cabine em Carga       | P13: Inspecao OpenCV
-P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte     | P17: Peca Final NOK</text>
+<labels x="60" y="335" width="760" height="110" border="true">
+<text>LEGENDA DOS ESTADOS (CONFORME RESTRICOES DA CELULA DE MANUFATURA - 1 FICHA MAX / LUGAR):
+P0: Tarugo Entrada Detectado (1) | P1: Robo ABB Livre (1)        | P2: Robo ABB Operando (0)
+P3: Torno Mirac Livre (1)        | P4: Carga Torno (Porta/Cast)  | P5: Torneando (Porta Fechada) | P6: Torno Concluido (Porta Aberta)
+P7: Fresa Triac Livre (1)        | P8: Carga Fresa (Porta/Morsa) | P9: Fresando (Porta Fechada)  | P10: Fresa Concluida (Porta Aberta)
+P11: Cabine Visao Livre (1)      | P12: Carga Cabine Visao       | P13: Inspecao OpenCV
+P14: Descarga Palete OK          | P15: Peca Final Aprovada      | P16: Descarga Caixa NOK       | P17: Peca Final Descartada</text>
 </labels>
 
 <!-- ==================== LUGARES DE RECURSOS (TOP) ==================== -->
@@ -53,56 +53,56 @@ P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte   
 <!-- ==================== FLUXO PRINCIPAL DE PROCESSAMENTO ==================== -->
 <place id="P0">
 <graphics><position x="60.0" y="260.0"/></graphics>
-<name><value>P0: Tarugo Entrada</value><graphics><offset x="-45.0" y="36.0"/></graphics></name>
+<name><value>P0: Tarugo Entrada Detectado</value><graphics><offset x="-70.0" y="36.0"/></graphics></name>
 <initialMarking><value>1</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
 
 <place id="P4">
 <graphics><position x="300.0" y="260.0"/></graphics>
-<name><value>P4: Carga Torno</value><graphics><offset x="-35.0" y="36.0"/></graphics></name>
+<name><value>P4: Carga Torno (Porta/Cast.)</value><graphics><offset x="-70.0" y="36.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
 
 <place id="P5">
 <graphics><position x="540.0" y="260.0"/></graphics>
-<name><value>P5: Torneando</value><graphics><offset x="-30.0" y="36.0"/></graphics></name>
+<name><value>P5: Torneando (Porta Fechada)</value><graphics><offset x="-70.0" y="36.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
 
 <place id="P6">
 <graphics><position x="780.0" y="260.0"/></graphics>
-<name><value>P6: Torno Concluido</value><graphics><offset x="-50.0" y="36.0"/></graphics></name>
+<name><value>P6: Torno Concluido (Porta Aberta)</value><graphics><offset x="-75.0" y="36.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
 
 <place id="P8">
 <graphics><position x="1020.0" y="260.0"/></graphics>
-<name><value>P8: Carga Fresa</value><graphics><offset x="-35.0" y="36.0"/></graphics></name>
+<name><value>P8: Carga Fresa (Porta/Morsa)</value><graphics><offset x="-70.0" y="36.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
 
 <place id="P9">
 <graphics><position x="1260.0" y="260.0"/></graphics>
-<name><value>P9: Fresando</value><graphics><offset x="-30.0" y="36.0"/></graphics></name>
+<name><value>P9: Fresando (Porta Fechada)</value><graphics><offset x="-65.0" y="36.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
 
 <place id="P10">
 <graphics><position x="1500.0" y="260.0"/></graphics>
-<name><value>P10: Fresa Concluida</value><graphics><offset x="-50.0" y="36.0"/></graphics></name>
+<name><value>P10: Fresa Concluida (Porta Aberta)</value><graphics><offset x="-75.0" y="36.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
 
 <place id="P12">
 <graphics><position x="1740.0" y="260.0"/></graphics>
-<name><value>P12: Carga Cabine</value><graphics><offset x="-35.0" y="36.0"/></graphics></name>
+<name><value>P12: Carga Cabine Visao</value><graphics><offset x="-55.0" y="36.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
@@ -118,14 +118,14 @@ P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte   
 <!-- Branch Aprovada (OK) -->
 <place id="P14">
 <graphics><position x="2250.0" y="170.0"/></graphics>
-<name><value>P14: Descarga OK</value><graphics><offset x="-45.0" y="-24.0"/></graphics></name>
+<name><value>P14: Descarga Palete OK</value><graphics><offset x="-60.0" y="-24.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
 
 <place id="P15">
 <graphics><position x="2500.0" y="170.0"/></graphics>
-<name><value>P15: Peca Final OK</value><graphics><offset x="-50.0" y="-24.0"/></graphics></name>
+<name><value>P15: Peca Final Aprovada</value><graphics><offset x="-65.0" y="-24.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
@@ -133,14 +133,14 @@ P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte   
 <!-- Branch Descarte (NOK) -->
 <place id="P16">
 <graphics><position x="2250.0" y="350.0"/></graphics>
-<name><value>P16: Descarga NOK</value><graphics><offset x="-45.0" y="36.0"/></graphics></name>
+<name><value>P16: Descarga Caixa NOK</value><graphics><offset x="-60.0" y="36.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
 
 <place id="P17">
 <graphics><position x="2500.0" y="350.0"/></graphics>
-<name><value>P17: Peca Final NOK</value><graphics><offset x="-50.0" y="36.0"/></graphics></name>
+<name><value>P17: Peca Final Descartada</value><graphics><offset x="-65.0" y="36.0"/></graphics></name>
 <initialMarking><value>0</value><graphics><offset x="0.0" y="0.0"/></graphics></initialMarking>
 <capacity><value>0</value></capacity>
 </place>
@@ -148,73 +148,73 @@ P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte   
 <!-- ==================== TRANSICOES (TRANSITIONS) ==================== -->
 <transition id="T0">
 <graphics><position x="180.0" y="260.0"/></graphics>
-<name><value>T0: Inic. Carga Torno</value><graphics><offset x="-50.0" y="-24.0"/></graphics></name>
+<name><value>T0: Porta Torno Abre + Robo Alimenta</value><graphics><offset x="-85.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T1">
 <graphics><position x="420.0" y="260.0"/></graphics>
-<name><value>T1: Fim Carga Torno</value><graphics><offset x="-50.0" y="-24.0"/></graphics></name>
+<name><value>T1: Castanhas Fecham + Robo Sai + Porta Fecha</value><graphics><offset x="-105.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T2">
 <graphics><position x="660.0" y="260.0"/></graphics>
-<name><value>T2: Fim Torneamento</value><graphics><offset x="-50.0" y="-24.0"/></graphics></name>
+<name><value>T2: Fim Torneamento + Torno Abre Porta</value><graphics><offset x="-90.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T3">
 <graphics><position x="900.0" y="260.0"/></graphics>
-<name><value>T3: Inic. Transf. Fresa</value><graphics><offset x="-55.0" y="-24.0"/></graphics></name>
+<name><value>T3: Retira Torno + Porta Fresa Abre + Robo Alimenta</value><graphics><offset x="-115.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T4">
 <graphics><position x="1140.0" y="260.0"/></graphics>
-<name><value>T4: Fim Carga Fresa</value><graphics><offset x="-50.0" y="-24.0"/></graphics></name>
+<name><value>T4: Morsa Fecha + Robo Sai + Porta Fecha</value><graphics><offset x="-95.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T5">
 <graphics><position x="1380.0" y="260.0"/></graphics>
-<name><value>T5: Fim Fresamento</value><graphics><offset x="-50.0" y="-24.0"/></graphics></name>
+<name><value>T5: Fim Fresamento + Fresa Abre Porta</value><graphics><offset x="-90.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T6">
 <graphics><position x="1620.0" y="260.0"/></graphics>
-<name><value>T6: Inic. Transf. Visao</value><graphics><offset x="-55.0" y="-24.0"/></graphics></name>
+<name><value>T6: Retira Fresa + Robo Alimenta Cabine</value><graphics><offset x="-90.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T7">
 <graphics><position x="1860.0" y="260.0"/></graphics>
-<name><value>T7: Fim Carga Cabine</value><graphics><offset x="-50.0" y="-24.0"/></graphics></name>
+<name><value>T7: Robo Sai + Inicia Inspecao OpenCV</value><graphics><offset x="-85.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T8">
 <graphics><position x="2120.0" y="170.0"/></graphics>
-<name><value>T8: Aprovacao Visao</value><graphics><offset x="-50.0" y="-24.0"/></graphics></name>
+<name><value>T8: Aprovacao OpenCV</value><graphics><offset x="-55.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T9">
 <graphics><position x="2380.0" y="170.0"/></graphics>
-<name><value>T9: Fim Descarga OK</value><graphics><offset x="-50.0" y="-24.0"/></graphics></name>
+<name><value>T9: Fim Descarga Palete OK</value><graphics><offset x="-65.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T10">
 <graphics><position x="2120.0" y="350.0"/></graphics>
-<name><value>T10: Reprovacao Visao</value><graphics><offset x="-55.0" y="-24.0"/></graphics></name>
+<name><value>T10: Reprovacao OpenCV</value><graphics><offset x="-60.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
 <transition id="T11">
 <graphics><position x="2380.0" y="350.0"/></graphics>
-<name><value>T11: Fim Descarga NOK</value><graphics><offset x="-55.0" y="-24.0"/></graphics></name>
+<name><value>T11: Fim Descarga Caixa NOK</value><graphics><offset x="-70.0" y="-24.0"/></graphics></name>
 <orientation><value>0</value></orientation><rate><value>1.0</value></rate><timed><value>true</value></timed><infiniteServer><value>false</value></infiniteServer><priority><value>1</value></priority>
 </transition>
 
@@ -425,7 +425,7 @@ P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte   
 <type value="normal"/>
 </arc>
 
-<!-- Cabine de Visão P11 -->
+<!-- Cabine de Visao P11 -->
 <arc id="A_P11_T6" source="P11" target="T6">
 <graphics/><inscription><value>1</value><graphics/></inscription><tagged><value>false</value></tagged>
 <arcpath id="000" x="1860" y="95" curvePoint="false"/>
@@ -485,7 +485,7 @@ P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte   
 <type value="normal"/>
 </arc>
 
-<!-- Operação 2: Transferência Torno -> Fresa (T3 inicia / T4 conclui) -->
+<!-- Operacao 2: Transferencia Torno -> Fresa (T3 inicia / T4 conclui) -->
 <arc id="A_P1_T3" source="P1" target="T3">
 <graphics/><inscription><value>1</value><graphics/></inscription><tagged><value>false</value></tagged>
 <arcpath id="000" x="1070" y="495" curvePoint="false"/>
@@ -518,7 +518,7 @@ P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte   
 <type value="normal"/>
 </arc>
 
-<!-- Operação 3: Transferência Fresa -> Cabine Visão (T6 inicia / T7 conclui) -->
+<!-- Operacao 3: Transferencia Fresa -> Cabine Visao (T6 inicia / T7 conclui) -->
 <arc id="A_P1_T6" source="P1" target="T6">
 <graphics/><inscription><value>1</value><graphics/></inscription><tagged><value>false</value></tagged>
 <arcpath id="000" x="1080" y="495" curvePoint="false"/>
@@ -551,7 +551,7 @@ P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte   
 <type value="normal"/>
 </arc>
 
-<!-- Operação 4A: Descarga Peça OK (T8 inicia / T9 conclui) -->
+<!-- Operacao 4A: Descarga Peca OK (T8 inicia / T9 conclui) -->
 <arc id="A_P1_T8" source="P1" target="T8">
 <graphics/><inscription><value>1</value><graphics/></inscription><tagged><value>false</value></tagged>
 <arcpath id="000" x="1090" y="495" curvePoint="false"/>
@@ -584,7 +584,7 @@ P14: Descarga Aprovada  | P15: Peca Final OK         | P16: Descarga Descarte   
 <type value="normal"/>
 </arc>
 
-<!-- Operação 4B: Descarga Peça NOK (T10 inicia / T11 conclui) -->
+<!-- Operacao 4B: Descarga Peca NOK (T10 inicia / T11 conclui) -->
 <arc id="A_P1_T10" source="P1" target="T10">
 <graphics/><inscription><value>1</value><graphics/></inscription><tagged><value>false</value></tagged>
 <arcpath id="000" x="1100" y="495" curvePoint="false"/>

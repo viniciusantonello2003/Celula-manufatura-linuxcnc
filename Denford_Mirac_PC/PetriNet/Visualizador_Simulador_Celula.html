@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulador da Célula de Manufatura IFSC — Rede de Petri (1-Safe)</title>
+  <title>Simulador da Célula de Manufatura IFSC — Rede de Petri (1-Safe & Restrições)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     html, body {
@@ -91,7 +92,7 @@
 <body class="flex flex-col h-screen p-2.5 space-y-2">
 
   <!-- ==================== TOP NAVIGATION & CONTROL BAR ==================== -->
-  <header class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg shrink-0">
+  <header class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-3 shadow-lg shrink-0">
     <!-- Title and Invariant Badge -->
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
@@ -102,7 +103,7 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="font-bold text-sm sm:text-base text-white leading-tight">
-            Célula de Manufatura IFSC — Visualizador Panorâmico & Simulador
+            Célula IFSC — Simulação com Restrições Operacionais
           </h1>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
             1-Safe PNML
@@ -110,18 +111,26 @@
           <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
             M(P1) + M(P2) = 1
           </span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            Pipeline Concorrente
+          </span>
         </div>
         <p class="text-xs text-slate-400">
-          Usinagem Flange Roda Omnidirecional | Denford Mirac CNC + Triac CNC + Robô ABB IRB 120 + Visão OpenCV
+          Usinagem Flange Omnidirecional | Portas Automáticas • Placa 3 Castanhas • Morsa Triac • Concorrência sem Ociosidade
         </p>
       </div>
     </div>
 
     <!-- Simulator Execution Controls -->
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- Botão para Alimentar Peça (P0) para testar Concorrência/Pipeline -->
+      <button id="btnFeedPiece" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition border border-indigo-400/40 flex items-center gap-1.5 shadow-md">
+        <span>📥 Detectar Tarugo (P0)</span>
+      </button>
+
       <!-- Speed selector -->
       <div class="hidden sm:flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-xs">
-        <span class="px-2 text-slate-400 text-[11px]">Velocidade:</span>
+        <span class="px-2 text-slate-400 text-[11px]">Vel:</span>
         <button id="spdSlow" class="px-2 py-1 rounded hover:bg-slate-700 text-slate-300 text-[11px]">0.5x</button>
         <button id="spdNorm" class="px-2 py-1 rounded bg-blue-600 text-white font-bold text-[11px]">1x</button>
         <button id="spdFast" class="px-2 py-1 rounded hover:bg-slate-700 text-slate-300 text-[11px]">2x</button>
@@ -141,6 +150,10 @@
         <span>⚡ Avançar Passo</span>
       </button>
 
+      <button onclick="toggleRestrictionsModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-xs font-medium" title="Ver restrições da célula">
+        📋 Restrições
+      </button>
+
       <button id="btnFullscreen" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs" title="Alternar Tela Cheia">
         ⛶
       </button>
@@ -150,14 +163,14 @@
   <!-- ==================== REAL-TIME MACHINE TELEMETRY BAR ==================== -->
   <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs shrink-0">
     <!-- Robô ABB IRB 120 -->
-    <div id="cardRobo" class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between transition-all shadow-sm">
+    <div id="cardRobo" class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between transition-all shadow-sm">
       <div class="truncate">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Robô ABB IRB 120</span>
         </div>
         <strong id="stRobo" class="text-emerald-400 font-bold text-sm block leading-tight">P1: LIVRE (1)</strong>
-        <span id="subRobo" class="text-[10px] text-slate-400 truncate block">Aguardando solicitação de carga</span>
+        <span id="subRobo" class="text-[10px] text-slate-400 truncate block">Aguardando detecção de tarugo ou descarga</span>
       </div>
       <div id="dotRobo" class="w-4 h-4 rounded-full bg-emerald-400/30 border border-emerald-400 flex items-center justify-center">
         <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
@@ -165,40 +178,40 @@
     </div>
 
     <!-- Torno CNC Denford Mirac PC -->
-    <div id="cardTorno" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between transition-all shadow-sm">
+    <div id="cardTorno" class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between transition-all shadow-sm">
       <div class="truncate">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-blue-400"></span>
           <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Torno Mirac (P3/P5)</span>
         </div>
         <strong id="stTorno" class="text-blue-400 font-bold text-sm block leading-tight">LIVRE (P3=1)</strong>
-        <span id="subTorno" class="text-[10px] text-slate-400 truncate block">Placa aberta pronta</span>
+        <span id="subTorno" class="text-[10px] text-slate-400 truncate block">Porta e Castanhas prontas</span>
       </div>
       <div id="spinTorno" class="w-5 h-5 rounded-full border-2 border-blue-400 border-t-transparent hidden"></div>
     </div>
 
     <!-- Fresa CNC Denford Triac PC -->
-    <div id="cardFresa" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between transition-all shadow-sm">
+    <div id="cardFresa" class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between transition-all shadow-sm">
       <div class="truncate">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Fresa Triac (P7/P9)</span>
         </div>
         <strong id="stFresa" class="text-amber-400 font-bold text-sm block leading-tight">LIVRE (P7=1)</strong>
-        <span id="subFresa" class="text-[10px] text-slate-400 truncate block">Mesa limpa e pronta</span>
+        <span id="subFresa" class="text-[10px] text-slate-400 truncate block">Porta e Morsa prontas</span>
       </div>
       <div id="spinFresa" class="w-5 h-5 rounded-full border-2 border-amber-400 border-t-transparent hidden"></div>
     </div>
 
     <!-- Cabine de Visão OpenCV -->
-    <div id="cardVisao" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between transition-all shadow-sm">
+    <div id="cardVisao" class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between transition-all shadow-sm">
       <div class="truncate">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-purple-400"></span>
           <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Cabine Visão (P11/P13)</span>
         </div>
         <strong id="stVisao" class="text-purple-400 font-bold text-sm block leading-tight">LIVRE (P11=1)</strong>
-        <span id="subVisao" class="text-[10px] text-slate-400 truncate block">Câmera C270 pronta</span>
+        <span id="subVisao" class="text-[10px] text-slate-400 truncate block">Câmera OpenCV pronta</span>
       </div>
       <div id="beamVisao" class="w-2 h-5 rounded bg-purple-500/80 hidden scanning"></div>
     </div>
@@ -372,49 +385,49 @@
           <g id="gp_P0" transform="translate(60, 260)">
             <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5" />
             <circle id="tk_P0" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot" />
-            <text x="15" y="46" font-size="11" font-weight="700" text-anchor="middle" fill="#f8fafc">P0: Tarugo Entrada</text>
+            <text x="15" y="46" font-size="11" font-weight="700" text-anchor="middle" fill="#f8fafc">P0: Tarugo Detectado</text>
           </g>
 
           <g id="gp_P4" transform="translate(300, 260)">
             <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
             <circle id="tk_P4" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
-            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P4: Carga Torno</text>
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P4: Carga Torno (Porta/Cast.)</text>
           </g>
 
           <g id="gp_P5" transform="translate(540, 260)">
             <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
             <circle id="tk_P5" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
-            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P5: Torneando</text>
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P5: Torneando (Porta Fechada)</text>
           </g>
 
           <g id="gp_P6" transform="translate(780, 260)">
             <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
             <circle id="tk_P6" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
-            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P6: Torno Concluído</text>
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P6: Torno Concluído (Porta Aberta)</text>
           </g>
 
           <g id="gp_P8" transform="translate(1020, 260)">
             <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
             <circle id="tk_P8" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
-            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P8: Carga Fresa</text>
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P8: Carga Fresa (Porta/Morsa)</text>
           </g>
 
           <g id="gp_P9" transform="translate(1260, 260)">
             <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
             <circle id="tk_P9" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
-            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P9: Fresando</text>
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P9: Fresando (Porta Fechada)</text>
           </g>
 
           <g id="gp_P10" transform="translate(1500, 260)">
             <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
             <circle id="tk_P10" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
-            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P10: Fresa Concluída</text>
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P10: Fresa Concluída (Porta Aberta)</text>
           </g>
 
           <g id="gp_P12" transform="translate(1740, 260)">
             <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
             <circle id="tk_P12" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
-            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P12: Carga Cabine</text>
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#cbd5e1">P12: Carga Cabine Visão</text>
           </g>
 
           <g id="gp_P13" transform="translate(1980, 260)">
@@ -427,26 +440,26 @@
           <g id="gp_P14" transform="translate(2250, 170)">
             <circle cx="15" cy="15" r="16" fill="#064e3b" stroke="#22c55e" stroke-width="2" />
             <circle id="tk_P14" cx="15" cy="15" r="5.5" fill="#4ade80" class="token-dot hidden" />
-            <text x="15" y="-10" font-size="11" font-weight="600" text-anchor="middle" fill="#4ade80">P14: Descarga OK</text>
+            <text x="15" y="-10" font-size="11" font-weight="600" text-anchor="middle" fill="#4ade80">P14: Descarga Palete OK</text>
           </g>
 
           <g id="gp_P15" transform="translate(2500, 170)">
             <circle cx="15" cy="15" r="17" fill="#065f46" stroke="#22c55e" stroke-width="2.5" />
             <circle id="tk_P15" cx="15" cy="15" r="6" fill="#86efac" class="token-dot hidden" />
-            <text x="15" y="-10" font-size="12" font-weight="700" text-anchor="middle" fill="#86efac">P15: Peça Final OK</text>
+            <text x="15" y="-10" font-size="12" font-weight="700" text-anchor="middle" fill="#86efac">P15: Peça Final Aprovada</text>
           </g>
 
           <!-- Branch Saída NOK (Y=350) -->
           <g id="gp_P16" transform="translate(2250, 350)">
             <circle cx="15" cy="15" r="16" fill="#450a0a" stroke="#ef4444" stroke-width="2" />
             <circle id="tk_P16" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
-            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#f87171">P16: Descarga NOK</text>
+            <text x="15" y="46" font-size="11" font-weight="600" text-anchor="middle" fill="#f87171">P16: Descarga Caixa NOK</text>
           </g>
 
           <g id="gp_P17" transform="translate(2500, 350)">
             <circle cx="15" cy="15" r="17" fill="#7f1d1d" stroke="#ef4444" stroke-width="2.5" />
             <circle id="tk_P17" cx="15" cy="15" r="6" fill="#fca5a5" class="token-dot hidden" />
-            <text x="15" y="46" font-size="12" font-weight="700" text-anchor="middle" fill="#fca5a5">P17: Peça Final NOK</text>
+            <text x="15" y="46" font-size="12" font-weight="700" text-anchor="middle" fill="#fca5a5">P17: Peça Descartada</text>
           </g>
         </g>
 
@@ -454,62 +467,62 @@
         <g id="transitions">
           <g id="tr_T0" class="t-node enabled" onclick="userFire('T0')" transform="translate(180, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T0: Inic. Carga Torno</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T0: Torno Abre Porta + Alimenta</text>
           </g>
 
           <g id="tr_T1" class="t-node disabled" onclick="userFire('T1')" transform="translate(420, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T1: Fim Carga Torno</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T1: Castanha Fecha + Robô Sai + Porta Fecha</text>
           </g>
 
           <g id="tr_T2" class="t-node disabled" onclick="userFire('T2')" transform="translate(660, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T2: Fim Torneamento</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T2: Fim Torneamento + Torno Abre Porta</text>
           </g>
 
           <g id="tr_T3" class="t-node disabled" onclick="userFire('T3')" transform="translate(900, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T3: Transf. Fresa</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T3: Retira Torno + Porta Fresa Abre</text>
           </g>
 
           <g id="tr_T4" class="t-node disabled" onclick="userFire('T4')" transform="translate(1140, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T4: Fim Carga Fresa</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T4: Morsa Fecha + Robô Sai + Porta Fecha</text>
           </g>
 
           <g id="tr_T5" class="t-node disabled" onclick="userFire('T5')" transform="translate(1380, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T5: Fim Fresamento</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T5: Fim Fresamento + Fresa Abre Porta</text>
           </g>
 
           <g id="tr_T6" class="t-node disabled" onclick="userFire('T6')" transform="translate(1620, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T6: Transf. Cabine</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T6: Retira Fresa + Alimenta Cabine Visão</text>
           </g>
 
           <g id="tr_T7" class="t-node disabled" onclick="userFire('T7')" transform="translate(1860, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T7: Fim Carga Cabine</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T7: Robô Sai + Inicia Inspeção OpenCV</text>
           </g>
 
           <g id="tr_T8" class="t-node disabled" onclick="userFire('T8')" transform="translate(2120, 170)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T8: Visão Aprovada</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T8: Aprovação OpenCV (OK)</text>
           </g>
 
           <g id="tr_T9" class="t-node disabled" onclick="userFire('T9')" transform="translate(2380, 170)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T9: Fim Descarga OK</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T9: Fim Descarga Palete OK</text>
           </g>
 
           <g id="tr_T10" class="t-node disabled" onclick="userFire('T10')" transform="translate(2120, 350)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T10: Visão Reprovada</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T10: Reprovação OpenCV (NOK)</text>
           </g>
 
           <g id="tr_T11" class="t-node disabled" onclick="userFire('T11')" transform="translate(2380, 350)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T11: Fim Descarga NOK</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T11: Fim Descarga Caixa NOK</text>
           </g>
         </g>
       </svg>
@@ -521,11 +534,12 @@
     <div class="flex items-center gap-2 truncate">
       <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
       <span id="lblAction" class="font-medium text-slate-200 truncate">
-        Pronto. M₀ carregado. Clique em "Avançar Passo", "Auto-Execução" ou clique diretamente em uma transição verde.
+        Pronto. M₀ carregado. Clique em "Avançar Passo", "Auto-Execução" ou na transição T0 para iniciar.
       </span>
     </div>
 
     <div class="flex items-center gap-4 font-mono text-xs whitespace-nowrap">
+      <span class="text-slate-400">P0 Entrada: <strong id="lblP0" class="text-indigo-400 font-bold">1</strong></span>
       <span class="text-slate-400">OK: <strong id="cntOK" class="text-emerald-400 font-bold">0</strong></span>
       <span class="text-slate-400">NOK: <strong id="cntNOK" class="text-red-400 font-bold">0</strong></span>
       <div class="px-2.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-bold">
@@ -537,17 +551,58 @@
     </div>
   </footer>
 
+  <!-- Modal for Official Restrictions -->
+  <div id="restModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+        <h3 class="font-bold text-white text-base flex items-center gap-2">
+          <span>📋</span> Restrições da Célula de Manufatura (Google Drive / Antigravity)
+        </h3>
+        <button onclick="toggleRestrictionsModal()" class="text-slate-400 hover:text-white font-bold text-base">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed max-h-[70vh] overflow-y-auto">
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-start gap-2">
+          <span class="text-amber-400 font-bold">1.</span>
+          <span><strong>Bancada de Alimentação:</strong> A célula deve esperar até que seja detectada uma peça na bancada de alimentação (P0).</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-start gap-2">
+          <span class="text-amber-400 font-bold">2.</span>
+          <span><strong>Porta do Torno Mirac:</strong> O robô deve pegar a peça e levar ao Torno Mirac, mas deve primeiro esperar que o torno abra a porta.</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-start gap-2">
+          <span class="text-amber-400 font-bold">3.</span>
+          <span><strong>Castanhas e Recuo do Robô:</strong> Com a porta aberta, o robô posiciona a peça na placa de 3 castanhas, espera que as castanhas fechem para soltar a peça e recua para fora do torno; só então a porta fecha e começa a usinagem.</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-start gap-2">
+          <span class="text-amber-400 font-bold">4.</span>
+          <span><strong>Fresadora Triac:</strong> Quando o torno terminar a peça, o robô deve levar a peça à fresadora com a mesma dinâmica: abrir a porta, posicionar a peça na morsa, fechar a morsa, robô recua e fechar a porta.</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-500/40 flex items-start gap-2">
+          <span class="text-emerald-400 font-bold">5.</span>
+          <span><strong>Pipeline sem Ociosidade (Concorrência):</strong> O robô não deve ficar ocioso desnecessariamente; quando ele colocar a peça na Triac e detectar que há nova peça bruta na alimentação, o robô já deve começar a fabricar a nova peça no torno!</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-start gap-2">
+          <span class="text-amber-400 font-bold">6.</span>
+          <span><strong>Gargalo Operacional:</strong> O Torno Mirac é o processo mais longo da célula; o robô deve aguardar o fim da usinagem do torno para poder transferir a peça para a fresadora.</span>
+        </div>
+      </div>
+      <div class="text-right pt-2 border-t border-slate-800">
+        <button onclick="toggleRestrictionsModal()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs">Entendido</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal for Log & Vector -->
   <div id="logModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between pb-2 border-b border-slate-800">
-        <h3 class="font-bold text-white text-sm">Histórico de Transições e Vetor de Marcas</h3>
+        <h3 class="font-bold text-white text-sm">Histórico de Transições e Vetor de Marcas M(t)</h3>
         <button onclick="toggleLogModal()" class="text-slate-400 hover:text-white font-bold text-base">✕</button>
       </div>
       <div class="space-y-2">
         <div class="text-[11px] font-bold text-slate-400 uppercase">Vetor Atual M(t):</div>
         <div id="vectorConsole" class="p-2.5 rounded-lg bg-slate-950 font-mono text-xs text-emerald-400 border border-slate-800 break-words"></div>
-        <div class="text-[11px] font-bold text-slate-400 uppercase pt-2">Registro de Comutações:</div>
+        <div class="text-[11px] font-bold text-slate-400 uppercase pt-2">Registro de Intertravamentos e Transições:</div>
         <div id="logConsole" class="p-2.5 rounded-lg bg-slate-950 font-mono text-xs text-slate-300 border border-slate-800 h-64 overflow-y-auto space-y-1"></div>
       </div>
     </div>
@@ -600,7 +655,6 @@
 
     // Mouse Dragging
     viewport.addEventListener('mousedown', (e) => {
-      // Don't drag if clicking on a transition
       if (e.target.closest('.t-node')) return;
       isDragging = true;
       startX = e.clientX - panX;
@@ -630,7 +684,6 @@
       const zoomFactor = e.deltaY < 0 ? 1.15 : 0.85;
       const newScale = Math.min(Math.max(scale * zoomFactor, 0.25), 3.5);
 
-      // Adjust pan to zoom towards mouse pointer
       panX = mouseX - (mouseX - panX) * (newScale / scale);
       panY = mouseY - (mouseY - panY) * (newScale / scale);
       scale = newScale;
@@ -664,7 +717,7 @@
       }
     };
 
-    // Transition Logic
+    // Transition Logic with cell restrictions
     function isEn(t) {
       if (t === 'T0') return M.P0 >= 1 && M.P3 >= 1 && M.P1 >= 1;
       if (t === 'T1') return M.P4 >= 1 && M.P2 >= 1;
@@ -695,53 +748,53 @@
       if (t === 'T0') {
         M.P0 = 0; M.P3 = 0; M.P1 = 0;
         M.P4 = 1; M.P2 = 1;
-        logText = "T0: Carga do Torno iniciada. Robô comutou: P1(0) ➔ P2(1). Torno Mirac reservado.";
+        logText = "T0: Tarugo detectado na entrada. Torno abre a porta! Robô pega o tarugo e posiciona na placa de 3 castanhas. Robô Operando: P1(0)➔P2(1).";
       } else if (t === 'T1') {
         M.P4 = 0; M.P2 = 0;
         M.P1 = 1; M.P5 = 1;
-        logText = "T1: Tarugo fixado na placa! Robô liberado: P2(0) ➔ P1(1). Torno usinando flange (P5=1).";
+        logText = "T1: Placa de 3 castanhas fecha e trava o tarugo! Robô solta peça e sai do torno. Porta do torno fecha. Usinagem Mirac iniciada (P5=1). Robô Livre: P2(0)➔P1(1).";
       } else if (t === 'T2') {
         M.P5 = 0;
         M.P6 = 1;
-        logText = "T2: Ciclo G-code do Torno concluído! Peça flange usinada pronta (P6=1).";
+        logText = "T2: Fim do torneamento (processo longo concluído)! Torno abre a porta. Flange pronta aguardando retirada (P6=1).";
       } else if (t === 'T3') {
         M.P6 = 0; M.P7 = 0; M.P1 = 0;
         M.P3 = 1; M.P2 = 1; M.P8 = 1;
-        logText = "T3: Retirada da peça do torno e liberação do Torno (P3=1)! Robô em ação: P1(0) ➔ P2(1).";
+        logText = "T3: Robô retira peça do Torno (liberando Torno P3=1!). Porta da Fresa Triac abre. Robô transporta e posiciona flange na morsa. Robô Operando: P1(0)➔P2(1).";
       } else if (t === 'T4') {
         M.P8 = 0; M.P2 = 0;
         M.P1 = 1; M.P9 = 1;
-        logText = "T4: Flange fixada na mesa da Fresa Triac! Robô comutou para livre: P2(0) ➔ P1(1). Fresando furos (P9=1).";
+        logText = "T4: Morsa da Triac fecha e trava! Robô solta e recua para fora da fresadora. Porta da Fresa fecha. Fresando furos (P9=1). Robô Livre: P2(0)➔P1(1) — CONCORRÊNCIA ATIVA!";
       } else if (t === 'T5') {
         M.P9 = 0;
         M.P10 = 1;
-        logText = "T5: Furação na Fresa Triac concluída! Flange pronta (P10=1).";
+        logText = "T5: Fim da furação na Fresa Triac! Fresa abre a porta. Peça concluída aguardando retirada (P10=1).";
       } else if (t === 'T6') {
         M.P10 = 0; M.P11 = 0; M.P1 = 0;
         M.P7 = 1; M.P2 = 1; M.P12 = 1;
-        logText = "T6: Retirada da peça e liberação da Triac (P7=1)! Robô levando para inspeção: P1(0) ➔ P2(1).";
+        logText = "T6: Robô retira peça da Fresa (liberando Triac P7=1!). Robô transporta e posiciona na Cabine de Visão. Robô Operando: P1(0)➔P2(1).";
       } else if (t === 'T7') {
         M.P12 = 0; M.P2 = 0;
         M.P1 = 1; M.P13 = 1;
-        logText = "T7: Peça depositada na cabine. Robô comutou para livre: P2(0) ➔ P1(1). Inspeção OpenCV ativa (P13=1).";
+        logText = "T7: Peça assentada no suporte da cabine. Robô recua para fora da cabine. Inspeção OpenCV ativa (P13=1). Robô Livre: P2(0)➔P1(1).";
       } else if (t === 'T8') {
         M.P13 = 0; M.P1 = 0;
         M.P11 = 1; M.P2 = 1; M.P14 = 1;
-        logText = "T8: Cotas APROVADAS pela Visão Computacional! Cabine liberada (P11=1). Robô: P1(0) ➔ P2(1).";
+        logText = "T8: Cotas e furações APROVADAS pelo algoritmo OpenCV! Cabine de visão liberada (P11=1). Robô engajado para descarga: P1(0)➔P2(1).";
       } else if (t === 'T9') {
         M.P2 = 0; M.P14 = 0;
         M.P1 = 1; M.P15 = 1;
         countOK++;
-        logText = "T9: Flange estocada no Buffer de Saída OK! Robô livre: P2(0) ➔ P1(1). Ciclo finalizado com sucesso!";
+        logText = "T9: Flange depositada no Palete de Saída de Peças Aprovadas! Robô Livre: P2(0)➔P1(1). Peça final OK (P15=1).";
       } else if (t === 'T10') {
         M.P13 = 0; M.P1 = 0;
         M.P11 = 1; M.P2 = 1; M.P16 = 1;
-        logText = "T10: Cotas FORA DA TOLERÂNCIA! Cabine liberada (P11=1). Robô em transporte para refugo: P1(0) ➔ P2(1).";
+        logText = "T10: Desvio dimensional detectado — REPROVADO pelo OpenCV! Cabine liberada (P11=1). Robô engajado para descarte: P1(0)➔P2(1).";
       } else if (t === 'T11') {
         M.P2 = 0; M.P16 = 0;
         M.P1 = 1; M.P17 = 1;
         countNOK++;
-        logText = "T11: Peça descartada na Caixa de Sucata. Robô livre: P2(0) ➔ P1(1).";
+        logText = "T11: Flange depositada na Caixa de Descarte/Sucata. Robô Livre: P2(0)➔P1(1). Peça final NOK (P17=1).";
       }
 
       addLog(logText);
@@ -770,6 +823,12 @@
       modal.classList.toggle('flex');
     }
 
+    function toggleRestrictionsModal() {
+      const modal = document.getElementById('restModal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
     function update() {
       for (let i = 0; i <= 17; i++) {
         const dot = document.getElementById(`tk_P${i}`);
@@ -785,19 +844,24 @@
       const dotRobo = document.getElementById('dotRobo');
 
       if (M.P1 === 1) {
-        cardRobo.className = "p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between transition-all shadow-sm";
+        cardRobo.className = "p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between transition-all shadow-sm";
         stRobo.className = "text-emerald-400 font-bold text-sm block leading-tight";
         stRobo.innerText = "P1: LIVRE (1)";
-        subRobo.innerText = "Pronto / Aguardando comando";
+        if (M.P9 === 1 && M.P3 === 1 && M.P0 === 1) {
+          subRobo.innerText = "⭐ PIPELINE PRONTO: Pode carregar Torno!";
+        } else {
+          subRobo.innerText = "Aguardando solicitação ou detecção";
+        }
         dotRobo.className = "w-4 h-4 rounded-full bg-emerald-400/30 border border-emerald-400 flex items-center justify-center animate-pulse";
       } else {
-        cardRobo.className = "p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between transition-all shadow-md";
+        cardRobo.className = "p-2 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between transition-all shadow-md";
         stRobo.className = "text-amber-400 font-bold text-sm block leading-tight";
         stRobo.innerText = "P2: TRABALHANDO (1)";
-        subRobo.innerText = "Grip fechado / Movimento ativo";
+        subRobo.innerText = "Garra ativa / Movimento no intertravamento";
         dotRobo.className = "w-4 h-4 rounded-full bg-amber-400/30 border border-amber-400 flex items-center justify-center animate-bounce";
       }
 
+      document.getElementById('lblP0').innerText = M.P0;
       document.getElementById('lblP1').innerText = `P1: ${M.P1}`;
       document.getElementById('lblP2').innerText = `P2: ${M.P2}`;
       document.getElementById('cntOK').innerText = countOK;
@@ -809,16 +873,16 @@
       const spinTorno = document.getElementById('spinTorno');
       if (M.P4 === 1) {
         stTorno.innerText = "EM CARGA (P4=1)"; stTorno.className = "text-amber-400 font-bold text-sm block leading-tight";
-        subTorno.innerText = "Robô posicionando tarugo"; spinTorno.classList.add('hidden');
+        subTorno.innerText = "Porta aberta / Posic. 3 Castanhas"; spinTorno.classList.add('hidden');
       } else if (M.P5 === 1) {
         stTorno.innerText = "TORNEANDO (P5=1)"; stTorno.className = "text-emerald-400 font-bold text-sm block leading-tight";
-        subTorno.innerText = "Eixo 2200 RPM / G-code ativo"; spinTorno.classList.remove('hidden'); spinTorno.classList.add('spinning');
+        subTorno.innerText = "Castanhas presas / Porta fechada / 2200 RPM"; spinTorno.classList.remove('hidden'); spinTorno.classList.add('spinning');
       } else if (M.P6 === 1) {
         stTorno.innerText = "PRONTO (P6=1)"; stTorno.className = "text-blue-400 font-bold text-sm block leading-tight";
-        subTorno.innerText = "Usinagem finalizada"; spinTorno.classList.add('hidden');
+        subTorno.innerText = "Fim G-code / Porta aberta"; spinTorno.classList.add('hidden');
       } else {
         stTorno.innerText = "LIVRE (P3=1)"; stTorno.className = "text-blue-400 font-bold text-sm block leading-tight";
-        subTorno.innerText = "Placa aberta pronta"; spinTorno.classList.add('hidden');
+        subTorno.innerText = "Disponível para nova peça"; spinTorno.classList.add('hidden');
       }
 
       // Milling
@@ -827,16 +891,16 @@
       const spinFresa = document.getElementById('spinFresa');
       if (M.P8 === 1) {
         stFresa.innerText = "EM CARGA (P8=1)"; stFresa.className = "text-amber-400 font-bold text-sm block leading-tight";
-        subFresa.innerText = "Fixação na mesa"; spinFresa.classList.add('hidden');
+        subFresa.innerText = "Porta aberta / Fixando na Morsa"; spinFresa.classList.add('hidden');
       } else if (M.P9 === 1) {
         stFresa.innerText = "FRESANDO (P9=1)"; stFresa.className = "text-emerald-400 font-bold text-sm block leading-tight";
-        subFresa.innerText = "Spindle ativo / Furando"; spinFresa.classList.remove('hidden'); spinFresa.classList.add('spinning');
+        subFresa.innerText = "Morsa travada / Porta fechada / Spindle ativo"; spinFresa.classList.remove('hidden'); spinFresa.classList.add('spinning');
       } else if (M.P10 === 1) {
         stFresa.innerText = "PRONTA (P10=1)"; stFresa.className = "text-blue-400 font-bold text-sm block leading-tight";
-        subFresa.innerText = "Furação concluída"; spinFresa.classList.add('hidden');
+        subFresa.innerText = "Furação pronta / Porta aberta"; spinFresa.classList.add('hidden');
       } else {
         stFresa.innerText = "LIVRE (P7=1)"; stFresa.className = "text-amber-400 font-bold text-sm block leading-tight";
-        subFresa.innerText = "Mesa limpa e pronta"; spinFresa.classList.add('hidden');
+        subFresa.innerText = "Disponível para receber do torno"; spinFresa.classList.add('hidden');
       }
 
       // Vision
@@ -845,13 +909,13 @@
       const beamVisao = document.getElementById('beamVisao');
       if (M.P12 === 1) {
         stVisao.innerText = "EM CARGA (P12=1)"; stVisao.className = "text-amber-400 font-bold text-sm block leading-tight";
-        subVisao.innerText = "Robô posicionando peça"; beamVisao.classList.add('hidden');
+        subVisao.innerText = "Robô assentando na base"; beamVisao.classList.add('hidden');
       } else if (M.P13 === 1) {
         stVisao.innerText = "INSPECIONANDO (P13=1)"; stVisao.className = "text-purple-400 font-bold text-sm block leading-tight";
-        subVisao.innerText = "Processamento Canny / Hough"; beamVisao.classList.remove('hidden');
+        subVisao.innerText = "Algoritmo Canny & Medição Circular"; beamVisao.classList.remove('hidden');
       } else {
         stVisao.innerText = "LIVRE (P11=1)"; stVisao.className = "text-purple-400 font-bold text-sm block leading-tight";
-        subVisao.innerText = "Câmera C270 em standby"; beamVisao.classList.add('hidden');
+        subVisao.innerText = "Câmera pronta"; beamVisao.classList.add('hidden');
       }
 
       // Transition enablement
@@ -869,6 +933,18 @@
       document.getElementById('vectorConsole').innerText = `M = [ ${vec} ]`;
     }
 
+    // Trigger Feeding New Raw Stock
+    document.getElementById('btnFeedPiece').onclick = () => {
+      if (M.P0 === 0) {
+        M.P0 = 1;
+        addLog("📥 Sensor óptico detectou NOVO TARUGO na bancada de alimentação (P0=1)!");
+        document.getElementById('lblAction').innerText = "Novo tarugo detectado na bancada (P0=1). Robô iniciará assim que recursos estiverem livres.";
+        update();
+      } else {
+        document.getElementById('lblAction').innerText = "Já existe um tarugo aguardando na bancada de alimentação (P0=1).";
+      }
+    };
+
     // Controls
     document.getElementById('btnReset').onclick = () => {
       if (autoInterval) stopAuto();
@@ -879,7 +955,7 @@
         P11: 1, P12: 0, P13: 0,
         P14: 0, P15: 0, P16: 0, P17: 0
       };
-      addLog("Rede reiniciada para a marcação inicial M₀.");
+      addLog("Rede reiniciada para a marcação inicial M₀ conforme restrições operacionais.");
       document.getElementById('lblAction').innerText = "Rede reiniciada na marcação inicial M₀.";
       update();
     };
@@ -893,7 +969,7 @@
         }
         fire(chosen);
       } else {
-        document.getElementById('lblAction').innerText = "Nenhuma transição habilitada. Ciclo finalizado. Clique em Reset M₀.";
+        document.getElementById('lblAction').innerText = "Nenhuma transição habilitada. Clique em 'Detectar Tarugo (P0)' ou Reset M₀.";
       }
     };
 
@@ -910,8 +986,15 @@
           }
           fire(chosen);
         } else {
-          stopAuto();
-          document.getElementById('lblAction').innerText = "Ciclo concluído automaticamente! Clique em Reset M₀.";
+          // If auto is running and buffer is empty, inject raw piece periodically to demonstrate pipeline!
+          if (M.P0 === 0 && (M.P5 === 1 || M.P9 === 1 || M.P13 === 1)) {
+            M.P0 = 1;
+            addLog("📥 Auto-Execução: Novo tarugo detectado na bancada (P0=1) para demonstrar Pipeline!");
+            update();
+          } else {
+            stopAuto();
+            document.getElementById('lblAction').innerText = "Ciclo concluído automaticamente! Clique em 'Detectar Tarugo' ou Reset M₀.";
+          }
         }
       }, autoDelay);
     }
