@@ -18,3 +18,17 @@ Sempre que a Rede de Petri for criada, alterada ou editada:
 - **Pasta Mapeada Local**: `G:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity`
 - **Link na Nuvem**: [Pasta Antigravity no Google Drive](https://drive.google.com/drive/folders/1NUxoGsP72qbQ2rbjTLMyPcj_6pW-0x3Q?usp=sharing)
 - Sempre que o usuário solicitar para ler documentos ou escrever documentos no Google Drive / pasta Antigravity, utilizar diretamente o caminho local `G:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\`.
+
+## Comandos Rápidos de Fluxo de Trabalho (Gatilhos do Chat):
+- **Palavra-chave "iniciar"** (ou "iniciar trabalho", "começar"):
+  - Executa imediatamente a atualização do repositório (`git pull origin main`).
+  - Confirma se há novos arquivos baixados e reporta o status.
+  - Verifica e garante que o servidor local do simulador da Rede de Petri (`server_petri.js`/`server_petri.py`) esteja ativo na porta 8085.
+  - Deixa o assistente pronto para a sessão de trabalho.
+
+- **Palavra-chave "encerrar"** (ou "encerrar trabalho", "finalizar", "salvar e sair"):
+  - Mapeia todas as modificações realizadas (`git status`).
+  - Executa `git add .` para incluir novos arquivos e alterações.
+  - Cria automaticamente um commit descritivo detalhando o que foi produzido ou modificado na sessão.
+  - Envia para o GitHub (`git push origin main`).
+  - Confirma que o repositório está 100% sincronizado (`working tree clean`), permitindo ao usuário desligar ou mudar de computador em segurança.
