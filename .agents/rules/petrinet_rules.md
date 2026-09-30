@@ -3,8 +3,8 @@
 Sempre que a Rede de Petri for criada, modificada ou editada neste projeto:
 
 1. **Geração Automática do Visualizador/Simulador Interativo**:
-   - É **OBRIGATÓRIO** atualizar o arquivo [Visualizador_Simulador_Celula.html](file:///C:/Users/compu/Documents/Vinicius/SSH_linuxCNC/Denford_Mirac_PC/PetriNet/Visualizador_Simulador_Celula.html) na pasta do projeto e o artefato `petri_net_simulator.html`.
-   - É **OBRIGATÓRIO** fornecer ao usuário o link clicável direto para o arquivo HTML no navegador, além de incorporar o componente interativo `<agent-embed>` na resposta.
+   - É **OBRIGATÓRIO** atualizar o arquivo `Visualizador_Simulador_Celula.html` na pasta `Denford_Mirac_PC\PetriNet\` e o artefato `petri_net_simulator.html`.
+   - É **OBRIGATÓRIO** fornecer ao usuário o **link HTTP para abrir no navegador padrão externo fora do Antigravity**: `http://localhost:8085` (gerenciado pelo daemon `server_petri.py`), o link do arquivo local `file:///...`, além de incorporar o componente interativo `<agent-embed>` na resposta.
 
 2. **Propriedades da Rede**:
    - **1-Safe**: Toda a rede deve ter no máximo 1 ficha por lugar ($M(P_i) \le 1$).
