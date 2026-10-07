@@ -32,3 +32,14 @@ Sempre que a Rede de Petri for criada, alterada ou editada:
   - Cria automaticamente um commit descritivo detalhando o que foi produzido ou modificado na sessão.
   - Envia para o GitHub (`git push origin main`).
   - Confirma que o repositório está 100% sincronizado (`working tree clean`), permitindo ao usuário desligar ou mudar de computador em segurança.
+
+## Diretriz de Segurança: Comandos no Terminal do Computador Linux (SSH / Local)
+Toda vez que uma solicitação envolver executar comandos no terminal do computador Linux (seja remotamente via SSH ou no terminal da máquina física):
+1. **Entrar obrigatoriamente em Modo de Planejamento (Plan Mode)** antes de qualquer execução.
+2. **Gerar um relatório prévio e detalhado** apresentando:
+   - **Objetivo**: O que será feito e por quê.
+   - **Comandos exatos**: A lista literal de comandos que serão executados no terminal.
+   - **Impacto esperado**: Quais arquivos, processos ou pinos de hardware/HAL serão afetados.
+   - **Riscos e segurança**: Garantia de que a máquina física, servos e integridade do sistema não correm risco.
+3. **Solicitar permissão expressa do usuário** e aguardar a sua aprovação antes de executar qualquer comando.
+
