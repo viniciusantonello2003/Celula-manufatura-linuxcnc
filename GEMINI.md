@@ -19,6 +19,12 @@ Sempre que a Rede de Petri for criada, alterada ou editada:
 - **Link na Nuvem**: [Pasta Antigravity no Google Drive](https://drive.google.com/drive/folders/1NUxoGsP72qbQ2rbjTLMyPcj_6pW-0x3Q?usp=sharing)
 - Sempre que o usuário solicitar para ler documentos ou escrever documentos no Google Drive / pasta Antigravity, utilizar diretamente o caminho local `G:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\`.
 
+### Regra Obrigatória: Sincronização Imediata de Novos Arquivos no Google Drive
+- **Toda vez que o assistente criar ou modificar um arquivo na pasta local do projeto**:
+  - Replicar e atualizar **imediatamente** o arquivo na pasta correspondente dentro do Google Drive (`G:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\`).
+  - Manter a mesma estrutura de subpastas (ex: `Denford_Mirac_PC\PetriNet\`).
+  - Isso assegura que o Drive esteja sempre 100% organizado e atualizado em tempo real.
+
 ## Comandos Rápidos de Fluxo de Trabalho (Gatilhos do Chat):
 - **Palavra-chave "iniciar"** (ou "iniciar trabalho", "começar"):
   - Sincroniza com a pasta Antigravity do Google Drive (`powershell -ExecutionPolicy Bypass -File .\sync_drive.ps1 -Mode sync`) para puxar novos arquivos e relatórios criados em outros computadores.
