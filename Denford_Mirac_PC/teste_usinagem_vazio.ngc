@@ -1,0 +1,105 @@
+( ========================================================================= )
+( PROGRAMA G-CODE PARA TESTE EM VAZIO / DRY RUN                             )
+( MAQUINA: TORNO CNC DENFORD MIRAC PC - CONTROLADOR LINUXCNC                )
+( PECA TEORICA: CILINDRO DIAMETRO 25mm x COMPRIMENTO 140mm                  )
+( OPERACOES: FACEAMENTO, DESBASTE LONGITUDINAL EXTERNO E FURACAO CENTRAL   )
+( ========================================================================= )
+( ATENCAO DE SEGURANCA:                                                     )
+( 1. Como o teste e EM VAZIO (sem materia-prima), certifique-se de que o    )
+(    ponto zero peca (Z0) esteja referenciado NO AR, a pelo menos 40-50mm   )
+(    de distancia das castanhas da placa do torno, garantindo margem total   )
+(    de seguranca durante o curso de Z-20mm!                                )
+( 2. Mantenha o potenciometro de FEED OVERRIDE reduzido (ex: 30%) na       )
+(    primeira execucao e a mao sobre o botao de EMERGENCIA / FEED HOLD.     )
+( ========================================================================= )
+
+( --- CABECALHO E CONFIGURACOES DE SEGURANCA --- )
+G18         ( Seleciona plano XZ para operacoes de torno )
+G21         ( Programacao em milimetros )
+G7          ( Modo Diametro para eixo X - padrao LinuxCNC lathe )
+G90         ( Coordenadas Absolutas )
+G94         ( Avanco por minuto mm/min - ideal e seguro para teste a seco )
+G40         ( Cancela compensacao de raio de ponta da ferramenta )
+G49         ( Cancela compensacao de comprimento de ferramenta )
+G80         ( Cancela qualquer ciclo enlatado ativo )
+G54         ( Seleciona o sistema de coordenadas de trabalho G54 )
+
+( --- PARAMETROS DA PECA E USINAGEM (Ajustaveis) --- )
+#<_diam_bruto>    = 25.0    ( Diametro bruto inicial: 25 mm )
+#<_diam_final>    = 20.0    ( Diametro final apos desbaste: 20 mm )
+#<_comp_desbaste> = -20.0   ( Comprimento usinado em Z: -20 mm )
+#<_prof_furacao>  = -20.0   ( Profundidade do furo em Z: -20 mm )
+#<_avanco_corte>  = 30.0    ( Avanco de corte para desbaste e furacao: 30 mm/min )
+#<_rpm_spindle>   = 300.0   ( Rotacao do fuso para o teste: 300 RPM )
+#<_recuo_seguro>  = 5.0     ( Plano seguro de aproximacao em Z: +5 mm )
+#<_x_seguro>      = 35.0    ( Posicao radial segura em X: diametro 35 mm )
+
+( ========================================================================= )
+( OPERACAO 1: FACEAMENTO E DESBASTE EXTERNO (T1)                            )
+( ========================================================================= )
+( Troca ou selecao da ferramenta de desbaste externo )
+T1 M6
+G43 H1                      ( Aplica compensacao de altura da ferramenta 1 )
+
+( Posicionamento inicial seguro no ar )
+G0 X#<_x_seguro> Z#<_recuo_seguro>
+
+( Acionamento do Spindle em rotacao segura )
+M3 S#<_rpm_spindle>         ( 300 RPM sentido horario )
+G4 P2.0                     ( Aguarda 2 segundos para estabilizacao de RPM )
+
+( --- 1.1 Faceamento Simulado da extremidade da peca --- )
+G0 X28.0 Z1.0               ( Aproxima da face com folga radial )
+G1 Z0.0 F#<_avanco_corte>   ( Posiciona no plano Z0 da face )
+G1 X-1.0 F#<_avanco_corte>  ( Faceia ate ultrapassar 1mm do centro )
+G0 X28.0 Z1.0               ( Recua ferramenta em X e Z )
+
+( --- 1.2 Passe 1 de Desbaste: Diametro 25mm -> 22.5mm --- )
+G0 X22.5 Z2.0
+G1 Z#<_comp_desbaste> F#<_avanco_corte>  ( Desbaste longitudinal no comprimento de 20mm )
+G1 X26.0 F#<_avanco_corte>               ( Afastamento lateral )
+G0 Z2.0                                  ( Retorno rapido para a frente da peca )
+
+( --- 1.3 Passe 2 de Desbaste: Diametro 22.5mm -> 20.0mm --- )
+G0 X#<_diam_final> Z2.0
+G1 Z#<_comp_desbaste> F#<_avanco_corte>  ( Passe de definicao do diametro final 20mm )
+G1 X26.0 F#<_avanco_corte>               ( Afastamento lateral )
+G0 Z#<_recuo_seguro>                     ( Retorno seguro em Z )
+
+( Ponto de saida seguro para troca de ferramenta )
+G0 X#<_x_seguro> Z20.0
+
+( ========================================================================= )
+( OPERACAO 2: FURACAO CENTRAL AXIAL (T3)                                    )
+( ========================================================================= )
+( Selecao da ferramenta de furacao / broca )
+T3 M6
+G43 H3                      ( Aplica compensacao da broca )
+
+( Posiciona no centro de giro X=0 e plano seguro em Z )
+G0 X0.0 Z#<_recuo_seguro>
+
+( Rotacao para broca )
+M3 S#<_rpm_spindle>         ( 300 RPM )
+G4 P2.0
+
+( --- 2.1 Ciclo de Furacao Pica-Pau / Peck Drilling (G83) --- )
+( Parametros do G83:                                                        )
+(   Z: Profundidade final (-20mm)                                          )
+(   R: Plano de referencia de retorno (+2mm)                                )
+(   Q: Incremento de penetracao por passo (5mm)                             )
+(   F: Avanco de corte linear (30 mm/min)                                   )
+G83 Z#<_prof_furacao> R2.0 Q5.0 F#<_avanco_corte>
+G80                         ( Cancela o ciclo G83 )
+
+( ========================================================================= )
+( FINALIZACAO DO PROGRAMA E RETORNO SEGURO                                  )
+( ========================================================================= )
+G0 Z30.0                    ( Afasta do topo da peca )
+G0 X#<_x_seguro>            ( Afasta radialmente )
+M5                          ( Desliga o spindle da maquina )
+G49                         ( Cancela corretores de altura )
+G0 X50.0 Z100.0             ( Posicao segura de repouso / descarregamento )
+
+M30                         ( Fim de programa e rebobinamento do G-code )
+%
