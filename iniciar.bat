@@ -2,11 +2,15 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 echo ==========================================================
-echo        INICIAR TRABALHO - SINCRONIZANDO COM GITHUB
+echo        INICIAR TRABALHO - GITHUB & GOOGLE DRIVE
 echo ==========================================================
 echo.
 
-echo Baixando versoes mais recentes do projeto...
+echo [1/3] Sincronizando com o Google Drive (Pasta Antigravity)...
+powershell -ExecutionPolicy Bypass -File .\sync_drive.ps1 -Mode sync
+
+echo.
+echo [2/3] Baixando versoes mais recentes do GitHub...
 git pull origin main
 
 echo.
@@ -14,12 +18,12 @@ echo ==========================================================
 if %ERRORLEVEL% EQU 0 (
     echo [SUCESSO] Projeto atualizado com todas as mudancas do GitHub!
 ) else (
-    echo [ERRO] Ocorreu uma falha ao atualizar. Verifique sua conexao ou login.
+    echo [AVISO] Falha ao atualizar via Git. Verifique a conexao.
 )
 echo ==========================================================
 echo.
 
-echo Verificando servidor local do Simulador de Petri...
+echo [3/3] Verificando servidor local do Simulador de Petri...
 netstat -ano | findstr :8085 >nul
 if %ERRORLEVEL% NEQ 0 (
     echo Iniciando servidor em http://localhost:8085...
@@ -30,6 +34,6 @@ if %ERRORLEVEL% NEQ 0 (
 
 echo.
 echo ==========================================================
-echo Pronto para comecar! Bom trabalho.
+echo Pronto para comecar! Ambiente 100%% sincronizado.
 echo ==========================================================
 timeout /t 3 >nul

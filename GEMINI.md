@@ -21,17 +21,19 @@ Sempre que a Rede de Petri for criada, alterada ou editada:
 
 ## Comandos Rápidos de Fluxo de Trabalho (Gatilhos do Chat):
 - **Palavra-chave "iniciar"** (ou "iniciar trabalho", "começar"):
-  - Executa imediatamente a atualização do repositório (`git pull origin main`).
+  - Sincroniza com a pasta Antigravity do Google Drive (`powershell -ExecutionPolicy Bypass -File .\sync_drive.ps1 -Mode sync`) para puxar novos arquivos e relatórios criados em outros computadores.
+  - Executa a atualização do repositório (`git pull origin main`).
   - Confirma se há novos arquivos baixados e reporta o status.
   - Verifica e garante que o servidor local do simulador da Rede de Petri (`server_petri.js`/`server_petri.py`) esteja ativo na porta 8085.
   - Deixa o assistente pronto para a sessão de trabalho.
 
 - **Palavra-chave "encerrar"** (ou "encerrar trabalho", "finalizar", "salvar e sair"):
+  - Sincroniza tudo com a pasta Antigravity do Google Drive (`powershell -ExecutionPolicy Bypass -File .\sync_drive.ps1 -Mode sync`), garantindo espelhamento total no Drive sem `.git` ou caches.
   - Mapeia todas as modificações realizadas (`git status`).
   - Executa `git add .` para incluir novos arquivos e alterações.
   - Cria automaticamente um commit descritivo detalhando o que foi produzido ou modificado na sessão.
   - Envia para o GitHub (`git push origin main`).
-  - Confirma que o repositório está 100% sincronizado (`working tree clean`), permitindo ao usuário desligar ou mudar de computador em segurança.
+  - Confirma que o Google Drive e o GitHub estão 100% sincronizados (`working tree clean`), permitindo ao usuário desligar ou mudar de computador em segurança.
 
 ## Diretriz de Segurança: Comandos no Terminal do Computador Linux (SSH / Local)
 Toda vez que uma solicitação envolver executar comandos no terminal do computador Linux (seja remotamente via SSH ou no terminal da máquina física):
