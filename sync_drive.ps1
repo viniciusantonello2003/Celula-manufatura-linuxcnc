@@ -11,9 +11,24 @@ function Get-AntigravityDrivePath {
         $candidates = @((Join-Path $root "Meu Drive"), (Join-Path $root "My Drive"), $root)
         foreach ($base in $candidates) {
             if (Test-Path $base) {
-                $mec = (Get-ChildItem -Directory $base -Filter "*Mecatr*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
-                if ($mec) {
-                    $sem = (Get-ChildItem -Directory $mec -Filter "*10*Semestre*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+                # Busca direta nos caminhos conhecidos
+                $directPaths = @(
+                    (Join-Path $base "Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity"),
+                    (Join-Path $base "RPG\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity")
+                )
+                foreach ($dp in $directPaths) {
+                    if (Test-Path $dp) { return $dp }
+                }
+
+                # Busca dinâmica por padrões se o caminho exato tiver variações de acentuação
+                $mecList = @(Get-ChildItem -Directory $base -Filter "*Mecatr*" -ErrorAction SilentlyContinue)
+                $rpg = Join-Path $base "RPG"
+                if (Test-Path $rpg) {
+                    $mecList += @(Get-ChildItem -Directory $rpg -Filter "*Mecatr*" -ErrorAction SilentlyContinue)
+                }
+
+                foreach ($mec in $mecList) {
+                    $sem = (Get-ChildItem -Directory $mec.FullName -Filter "*10*Semestre*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
                     if ($sem) {
                         $pi = (Get-ChildItem -Directory $sem -Filter "*PI 4*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
                         if ($pi) {

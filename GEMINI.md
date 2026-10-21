@@ -51,3 +51,14 @@ Toda vez que uma solicitação envolver executar comandos no terminal do computa
    - **Riscos e segurança**: Garantia de que a máquina física, servos e integridade do sistema não correm risco.
 3. **Solicitar permissão expressa do usuário** e aguardar a sua aprovação antes de executar qualquer comando.
 
+## Regras Estritas de Código G (LinuxCNC / Denford Mirac):
+1. **Sem Comentários / Sintaxe 100% Limpa:**
+   - Não incluir comentários com caracteres especiais (`|`, acentuação) e **JAMAIS parênteses aninhados** como `( ... (G83) ... )`, pois o interpretador RS274NGC do LinuxCNC falha imediatamente com erro *"Nested comment found"*.
+   - A pedido do operador, gerar programas G-code limpos, diretos e funcionais, sem blocos poluídos de comentários e com valores literais explícitos (`G1 Z-20 F30`, `M3 S300`).
+
+2. **Furação em Torno 2 Eixos (Sem Ciclo Enlatado G83/G81 em G18):**
+   - No interpretador RS274NGC do LinuxCNC, quando o plano de torno `G18` (XZ) está ativo, os ciclos enlatados (`G81` a `G89`) consideram o eixo normal de furação como sendo o **eixo Y**. Em tornos de 2 eixos (XZ sem eixo Y), isso gera o erro fatal: *"Ciclo G18 não é possível em máquina sem eixo Y"*.
+   - **Solução Padrão:** Sempre programar a furação e o ciclo pica-pau de forma **explícita utilizando blocos `G1` e `G0`** (avanço incremental de corte com recuos rápidos para quebra de cavaco).
+
+
+
