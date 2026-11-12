@@ -3,39 +3,40 @@ param (
     [string]$Mode = "sync" # "sync", "push" (Local -> Drive), "pull" (Drive -> Local)
 )
 
-$localDir = "C:\Users\compu\Documents\Vinicius\SSH_linuxCNC"
+# Diretorio Local do Projeto (Dinamico)
+$localDir = if ($PSScriptRoot) { $PSScriptRoot } else { "C:\Users\Vinicius\Desktop\10° Semestre\Celula-manufatura-linuxcnc-main" }
 
 function Get-AntigravityDrivePath {
     $driveLetters = (Get-PSDrive -PSProvider FileSystem).Root
     foreach ($root in $driveLetters) {
         $candidates = @((Join-Path $root "Meu Drive"), (Join-Path $root "My Drive"), $root)
         foreach ($base in $candidates) {
-            if (Test-Path $base) {
+            if (Test-Path -LiteralPath $base) {
                 # Busca direta nos caminhos conhecidos
                 $directPaths = @(
                     (Join-Path $base "Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity"),
                     (Join-Path $base "RPG\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity")
                 )
                 foreach ($dp in $directPaths) {
-                    if (Test-Path $dp) { return $dp }
+                    if (Test-Path -LiteralPath $dp) { return $dp }
                 }
 
-                # Busca dinâmica por padrões se o caminho exato tiver variações de acentuação
-                $mecList = @(Get-ChildItem -Directory $base -Filter "*Mecatr*" -ErrorAction SilentlyContinue)
+                # Busca dinamica por padroes se houver variacao de acentuacao ou letras
+                $mecList = @(Get-ChildItem -LiteralPath $base -Directory -Filter "*Mecatr*" -ErrorAction SilentlyContinue)
                 $rpg = Join-Path $base "RPG"
-                if (Test-Path $rpg) {
-                    $mecList += @(Get-ChildItem -Directory $rpg -Filter "*Mecatr*" -ErrorAction SilentlyContinue)
+                if (Test-Path -LiteralPath $rpg) {
+                    $mecList += @(Get-ChildItem -LiteralPath $rpg -Directory -Filter "*Mecatr*" -ErrorAction SilentlyContinue)
                 }
 
                 foreach ($mec in $mecList) {
-                    $sem = (Get-ChildItem -Directory $mec.FullName -Filter "*10*Semestre*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+                    $sem = (Get-ChildItem -LiteralPath $mec.FullName -Directory -Filter "*10*Semestre*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
                     if ($sem) {
-                        $pi = (Get-ChildItem -Directory $sem -Filter "*PI 4*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+                        $pi = (Get-ChildItem -LiteralPath $sem -Directory -Filter "*PI 4*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
                         if ($pi) {
-                            $aut = (Get-ChildItem -Directory $pi -Filter "*automa*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+                            $aut = (Get-ChildItem -LiteralPath $pi -Directory -Filter "*automa*" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
                             if ($aut) {
                                 $target = Join-Path $aut "Antigravity"
-                                if (Test-Path $target) { return $target }
+                                if (Test-Path -LiteralPath $target) { return $target }
                             }
                         }
                     }
@@ -48,7 +49,7 @@ function Get-AntigravityDrivePath {
 
 $driveDir = Get-AntigravityDrivePath
 
-if (-not $driveDir -or -not (Test-Path $driveDir)) {
+if (-not $driveDir -or -not (Test-Path -LiteralPath $driveDir)) {
     Write-Warning "[Google Drive] Pasta 'Antigravity' nao encontrada nos drives do sistema."
     Write-Warning "[Google Drive] Certifique-se de que o Google Drive para Desktop esta instalado e conectado."
     exit 1
@@ -65,12 +66,13 @@ Write-Host "----------------------------------------------------------" -Foregro
 # Exclusoes criticas:
 # NUNCA sincronizar a pasta .git (para nao corromper o banco do git na nuvem)
 # NUNCA sincronizar ambientes virtuais pesados (venv)
+# Excluir ponteiros de arquivos proprietarios do Google Docs (.gdoc, .gsheet, etc.) que nao sao baixaveis via robocopy
 $excludeDirs = @(".git", ".venv", "venv*", "*venv*", "__pycache__", ".pytest_cache")
 $excludeFiles = @("desktop.ini", "Thumbs.db", "*.tmp", "*.crswap", "*.gdoc", "*.gsheet", "*.gslides", "*.gform")
 
 $robocopyBaseArgs = @(
     "/E",           # Copia subdiretorios, inclusive vazios
-    "/XO",          # Exclui arquivos mais antigos (preserva sempre o mais recente)
+    "/XO",          # Exclui arquivos mais antigos
     "/R:2",         # Maximo 2 tentativas
     "/W:1",         # Espera 1s entre tentativas
     "/NDL",         # Oculta listagem de diretorios

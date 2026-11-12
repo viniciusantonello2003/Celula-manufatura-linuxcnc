@@ -14,32 +14,39 @@ Sempre que a Rede de Petri for criada, alterada ou editada:
    - Comutação explícita do Robô ABB entre Livre (`P1`) e Operando (`P2`): $M(P1) + M(P2) = 1$.
    - Roteamento ortogonal limpo nos barramentos de máquina e robô.
 
+## Regra Permanente: Atualização Contínua do Relatório Técnico Individual (PI 4 / TCC)
+Sempre que novas atividades, ensaios de bancada, diagnósticos de hardware, programas de Código G, rotinas do robô ABB, configurações de rede/Modbus ou códigos forem desenvolvidos, testados ou modificados pelo usuário Vinicius:
+1. **Atualizar automaticamente o Relatório Técnico Individual de Atividades**:
+   - `documentacao\Relatorio_Consolidado_Atividades_PI4.docx` (gerado/atualizado via `gerar_relatorio_pi4.py`).
+   - `documentacao\Relatorio_Consolidado_Atividades_PI4.md`.
+2. **Registrar a data/hora do evento**, objetivo técnico, equipamentos envolvidos, desafios superados e resultados experimentais observados.
+3. **Preservar o foco estritamente individual**: registrar exclusivamente a parcela de responsabilidade e execução direta de Vinicius, servindo como base formal para a sua monografia de TCC e avaliação perante a banca.
+4. **Replicar imediatamente a versão atualizada no Google Drive** (`G:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\documentacao\`).
+
 ## Integração com o Google Drive:
-- **Pasta Mapeada Local**: `G:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity`
+- **Pasta Mapeada Local (PC Atual)**: `D:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity`
+  *(Nota: Se montado em outra letra como `G:`, o script `sync_drive.ps1` detecta automaticamente a unidade).*
 - **Link na Nuvem**: [Pasta Antigravity no Google Drive](https://drive.google.com/drive/folders/1NUxoGsP72qbQ2rbjTLMyPcj_6pW-0x3Q?usp=sharing)
-- Sempre que o usuário solicitar para ler documentos ou escrever documentos no Google Drive / pasta Antigravity, utilizar diretamente o caminho local `G:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\`.
+- Sempre que o usuário solicitar para ler documentos ou escrever documentos no Google Drive / pasta Antigravity, utilizar diretamente o caminho local `D:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\` (ou `G:\...` conforme a unidade detectada).
 
 ### Regra Obrigatória: Sincronização Imediata de Novos Arquivos no Google Drive
 - **Toda vez que o assistente criar ou modificar um arquivo na pasta local do projeto**:
-  - Replicar e atualizar **imediatamente** o arquivo na pasta correspondente dentro do Google Drive (`G:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\`).
-  - Manter a mesma estrutura de subpastas (ex: `Denford_Mirac_PC\PetriNet\`).
+  - Replicar e atualizar **imediatamente** o arquivo na pasta correspondente dentro do Google Drive (`D:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\`).
+  - Manter a mesma estrutura de subpastas (ex: `Denford_Mirac_PC\PetriNet\`, `documentacao\`).
   - Isso assegura que o Drive esteja sempre 100% organizado e atualizado em tempo real.
 
 ## Comandos Rápidos de Fluxo de Trabalho (Gatilhos do Chat):
 - **Palavra-chave "iniciar"** (ou "iniciar trabalho", "começar"):
   - Sincroniza com a pasta Antigravity do Google Drive (`powershell -ExecutionPolicy Bypass -File .\sync_drive.ps1 -Mode sync`) para puxar novos arquivos e relatórios criados em outros computadores.
-  - Executa a atualização do repositório (`git pull origin main`).
+  - Executa a atualização do repositório (`git pull origin main`, quando Git estiver disponível).
   - Confirma se há novos arquivos baixados e reporta o status.
-  - Verifica e garante que o servidor local do simulador da Rede de Petri (`server_petri.js`/`server_petri.py`) esteja ativo na porta 8085.
+  - Verifica e garante que o servidor local do simulador da Rede de Petri (`server_petri.py`) esteja ativo na porta 8085.
   - Deixa o assistente pronto para a sessão de trabalho.
 
 - **Palavra-chave "encerrar"** (ou "encerrar trabalho", "finalizar", "salvar e sair"):
   - Sincroniza tudo com a pasta Antigravity do Google Drive (`powershell -ExecutionPolicy Bypass -File .\sync_drive.ps1 -Mode sync`), garantindo espelhamento total no Drive sem `.git` ou caches.
-  - Mapeia todas as modificações realizadas (`git status`).
-  - Executa `git add .` para incluir novos arquivos e alterações.
-  - Cria automaticamente um commit descritivo detalhando o que foi produzido ou modificado na sessão.
-  - Envia para o GitHub (`git push origin main`).
-  - Confirma que o Google Drive e o GitHub estão 100% sincronizados (`working tree clean`), permitindo ao usuário desligar ou mudar de computador em segurança.
+  - Mapeia todas as modificações realizadas.
+  - Confirma que o Google Drive e o repositório estão sincronizados, permitindo ao usuário desligar ou mudar de computador em total segurança.
 
 ## Diretriz de Segurança: Comandos no Terminal do Computador Linux (SSH / Local)
 Toda vez que uma solicitação envolver executar comandos no terminal do computador Linux (seja remotamente via SSH ou no terminal da máquina física):
@@ -59,6 +66,3 @@ Toda vez que uma solicitação envolver executar comandos no terminal do computa
 2. **Furação em Torno 2 Eixos (Sem Ciclo Enlatado G83/G81 em G18):**
    - No interpretador RS274NGC do LinuxCNC, quando o plano de torno `G18` (XZ) está ativo, os ciclos enlatados (`G81` a `G89`) consideram o eixo normal de furação como sendo o **eixo Y**. Em tornos de 2 eixos (XZ sem eixo Y), isso gera o erro fatal: *"Ciclo G18 não é possível em máquina sem eixo Y"*.
    - **Solução Padrão:** Sempre programar a furação e o ciclo pica-pau de forma **explícita utilizando blocos `G1` e `G0`** (avanço incremental de corte com recuos rápidos para quebra de cavaco).
-
-
-

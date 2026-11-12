@@ -1,0 +1,36 @@
+#!/bin/bash
+# Script de encerramento e upload Celula IFSC
+echo "======================================================================"
+echo " 💾 ENCERRANDO SESSÃO: SALVANDO ALTERAÇÕES NO GITHUB..."
+echo "======================================================================"
+
+if [ -z "$(git status --porcelain)" ]; then
+    echo " ℹ️ Nenhuma alteração detectada no projeto."
+    echo " Tudo já está salvo e sincronizado com o GitHub!"
+    exit 0
+fi
+
+echo "Alterações encontradas para envio:"
+git status --short
+echo ""
+
+MSG="$*"
+if [ -z "$MSG" ]; then
+    read -p "Digite uma breve descrição do que você fez (ou ENTER para data/hora): " MSG
+fi
+
+if [ -z "$MSG" ]; then
+    MSG="Sincronizacao automatica: $(date '+%d/%m/%Y %H:%M:%S')"
+fi
+
+git add .
+git commit -m "$MSG"
+git push origin main
+
+if [ $? -eq 0 ]; then
+    echo "======================================================================"
+    echo " ✅ SUCESSO: Alterações enviadas com sucesso para o GitHub!"
+    echo "======================================================================"
+else
+    echo " ❌ ERRO: Falha ao enviar para o GitHub. Verifique credenciais ou rede."
+fi

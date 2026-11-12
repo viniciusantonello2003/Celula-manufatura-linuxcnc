@@ -1,0 +1,26 @@
+version: 6
+origin: studio
+aoi:
+  name: PI4_teste
+  description: ""
+  parameters:
+    - name: EnableIn
+      description: Enable Input - System Defined Parameter
+      usage: input
+      dataType: BOOL
+      defaultValue: 1
+    - name: EnableOut
+      description: Enable Output - System Defined Parameter
+      usage: output
+      dataType: BOOL
+  localTags:
+    - name: S0
+      description: Sensor de peça
+      dataType: BOOL
+    - name: S1
+      description: Start
+      dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: XIC(S0)XIC(S1);

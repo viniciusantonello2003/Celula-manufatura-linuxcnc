@@ -106,3 +106,10 @@ working_dir = os.path.dirname(args[1])
 # Inicia o LinuxCNC sem travar a sessão SSH
 subprocess.Popen(args, cwd=working_dir, env=env, start_new_session=True)
 ```
+
+
+### Diretriz Fixa de Atualização Contínua do Relatório Técnico Individual:
+- Documentos oficiais: documentacao/Relatorio_Consolidado_Atividades_PI4.docx e .md.
+- Toda nova atividade prática, teste no laboratório do IFSC, programa G-code, rotina RAPID ou configuração Modbus feita por Vinicius deve ser **imediatamente incorporada ao relatório** com data, hora, objetivos e resultados.
+- Foco estritamente individual (atividades de Vinicius).
+- Sincronização automática e instantânea no Google Drive (G:\Meu Drive\Mecatrônica 1.0°Semestre\PI 4\PI da automação da manufatura\Antigravity\documentacao\).

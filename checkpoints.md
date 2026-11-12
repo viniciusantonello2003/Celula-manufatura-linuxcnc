@@ -86,3 +86,24 @@
 1. **NÃO redirecionar pipes em comandos sudo complexos sem isolamento:**
    - Evitar `echo $b64 | ... | echo senha | sudo tee` pois o segundo `echo` sobrescreve o stdin do tee, gerando arquivo vazio e mascarando serviços systemd. A criação de arquivo local e posterior `sudo mv` é muito mais confiável.
 
+
+
+---
+
+## [2026-11-09] Checkpoint #008: Relatório Técnico Individual Consolidado (PI 4 / TCC) e Regra de Atualização Contínua
+
+### 1. Resumo da Atividade
+- Elaboração do Relatório Técnico Individual de Atividades de Vinicius para o Projeto Integrador 4 (PI 4 / TCC - Engenharia Mecatrônica IFSC).
+- Cobertura temporal exaustiva de todas as atividades realizadas de 02/09/2026 a 09/11/2026: comissionamento e reparo elétrico do PC do torno LinuxCNC, modelagem formal de Petri (PIPE 2.5), simulador SVG interativo em tempo real, simulação de Monte Carlo, rotinas de Código G com quebra de cavaco, supervisório mestre Twido em Python e emuladores virtuais.
+- Registro enfático do êxito experimental nos três pilares sob responsabilidade de Vinicius:
+  1. Código G executou no torno físico Denford Mirac com movimentação suave e sem colisões.
+  2. Código RAPID executou no controlador IRC5 do Robô ABB com cinemática precisa e sem singularidade.
+  3. Comunicação industrial Modbus TCP (portas 502/1502) e acionamento elétrico de I/O funcionaram plenamente na bancada do IFSC após resolução da incompatibilidade de Unit Identifier via Wireshark.
+- Mapeamento real definitivo dos condutores de bancada:
+  - Saídas do CLP Twido para o Robô ABB: %Q0.2 -> DI10_9, %Q0.3 -> DI10_10, %Q0.4 -> DI10_11, %Q0.5 -> DI10_12 e %Q0.6 -> DI10_13.
+  - Retorno do Robô ABB para o CLP Twido: DO10_1 -> %I0.1 (Handshake de ciclo concluído).
+- Instituição da **Regra Permanente de Atualização Contínua** no GEMINI.md: toda nova tarefa prática ou teórica realizada por Vinicius deverá ser automaticamente incorporada ao relatório nos formatos .docx e .md, e replicada imediatamente no Google Drive.
+
+### 2. Lições Aprendidas (Lessons Learned)
+1. **Delimitação Estrita de Autoria Individual:** Em projetos de graduação integradores, manter um relatório técnico individualizado é essencial para comprovar com exatidão a parcela de desenvolvimento, reparo de hardware e testes experimentais executados pelo aluno perante a banca avaliadora.
+2. **Automação de Documentação (.docx/.md):** O script Python parametrizado (gerar_relatorio_pi4.py) permite atualizar o documento institucional com formatação ABNT/profissional completa em segundos, garantindo sincronização sem erros manuais.

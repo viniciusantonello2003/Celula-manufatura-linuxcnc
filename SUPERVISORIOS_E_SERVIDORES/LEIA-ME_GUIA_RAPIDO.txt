@@ -1,0 +1,61 @@
+================================================================================
+          PASTA DE EXECUTÁVEIS: SUPERVISÓRIOS, SERVIDORES & SIMULADORES
+                   Célula de Manufatura Integrada IFSC & LinuxCNC
+================================================================================
+
+Esta pasta reúne todos os inicializadores manuais (.bat) da célula para que você
+possa executar qualquer ferramenta com 1 duplo clique sem precisar usar o terminal.
+
+--------------------------------------------------------------------------------
+ÍNDICE DE EXECUTÁVEIS (.bat)
+--------------------------------------------------------------------------------
+
+[0] 0_INICIAR_TUDO_CELULA_COMPLETA.bat
+    -> Sobe a suíte inteira de uma só vez:
+       - Servidor da Rede de Petri (porta 8085)
+       - Supervisório do Torno LinuxCNC (porta 8088)
+       - Supervisório do CLP Twido & Robô ABB (porta 8089)
+       - Abre automaticamente as 3 abas no seu navegador padrão.
+
+[1] 1_SUPERVISORIO_ROBO_TWIDO.bat
+    -> Abre o Supervisório Mestre Web para testes de bancada no IFSC.
+    -> Conecta ao CLP Twido físico na rede ou por cabo Ethernet direto.
+    -> Permite testar/ligar as saídas (%Q0 a %Q15) para descobrir os fios das DI10.
+    -> Dispara e cronometra as Rotinas 1 a 4 com handshake automático.
+    -> URL: http://localhost:8089
+
+[2] 2_SIMULADOR_CASA_ROBO_TWIDO.bat
+    -> Inicia o Simulador Virtual do Twido & Robô ABB + Supervisório Web.
+    -> Perfeito para testar a interface, cliques e rotinas em casa sem o robô.
+
+[3] 3_SUPERVISORIO_TORNO_LINUXCNC.bat
+    -> Abre o Supervisório Mestre Modbus TCP para o Torno Denford Mirac.
+    -> Comunica-se com o LinuxCNC físico em 172.16.145.141:1502.
+    -> Comandos de abrir/fechar porta, placa da castanha e ciclo de usinagem.
+    -> URL: http://localhost:8088
+
+[4] 4_INICIAR_SERVIDOR_MODBUS_NO_LINUXCNC.bat
+    -> Conecta via SSH ao PC do Torno (172.16.145.141) e inicializa o servidor
+       Modbus Slave (linuxcnc_modbus_slave.py) no LinuxCNC.
+    -> Necessário quando o CLP Mestre Siemens ou o Supervisório do Torno
+       precisam ler e escrever variáveis no HAL do LinuxCNC.
+
+[5] 5_SIMULADOR_CASA_TORNO_LINUXCNC.bat
+    -> Inicia um servidor Modbus virtual do Torno Mirac no seu PC + Supervisório Web.
+    -> Permite testar o supervisório do Torno em casa sem a máquina física.
+
+[6] 6_SIMULADOR_REDE_DE_PETRI.bat
+    -> Inicia o servidor local e abre o Visualizador e Simulador Interativo
+       da Rede de Petri da Célula.
+    -> URL: http://localhost:8085
+
+[7] 7_CONECTAR_VNC_LINUXCNC.bat
+    -> Conecta via TightVNC diretamente ao monitor físico do Torno (Display :0)
+       com resolução em tempo real da interface AXIS do LinuxCNC.
+
+================================================================================
+REDE E PORTAS:
+- Rede de Petri:    http://localhost:8085
+- Torno LinuxCNC:   http://localhost:8088 (Alvo: 172.16.145.141:1502)
+- Twido & Robô ABB: http://localhost:8089 (Alvo: Twido IP:502 ou 127.0.0.1:1502)
+================================================================================

@@ -1,39 +1,33 @@
 @echo off
-chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
-echo ==========================================================
-echo        INICIAR TRABALHO - GITHUB & GOOGLE DRIVE
-echo ==========================================================
+
+:: Garantir que o git esteja no PATH mesmo se instalado apenas no LocalAppData ou ProgramFiles
+where git >nul 2>&1
+if %ERRORLEVEL% NEQ 0 (
+    if exist "%LOCALAPPDATA%\Programs\Git\cmd" set "PATH=%LOCALAPPDATA%\Programs\Git\cmd;%PATH%"
+    if exist "%ProgramFiles%\Git\cmd" set "PATH=%ProgramFiles%\Git\cmd;%PATH%"
+    if exist "%ProgramFiles(x86)%\Git\cmd" set "PATH=%ProgramFiles(x86)%\Git\cmd;%PATH%"
+)
+
+echo ======================================================================
+echo  [INICIAR] BAIXANDO VERSAO MAIS RECENTE DO GITHUB...
+echo ======================================================================
 echo.
 
-echo [1/3] Sincronizando com o Google Drive (Pasta Antigravity)...
-powershell -ExecutionPolicy Bypass -File .\sync_drive.ps1 -Mode sync
-
-echo.
-echo [2/3] Baixando versoes mais recentes do GitHub...
+git fetch origin main >nul 2>&1
 git pull origin main
 
-echo.
-echo ==========================================================
 if %ERRORLEVEL% EQU 0 (
-    echo [SUCESSO] Projeto atualizado com todas as mudancas do GitHub!
+    echo.
+    echo ======================================================================
+    echo  [SUCESSO] Projeto 100%% atualizado com o GitHub!
+    echo  Voce ja pode continuar os trabalhos na celula.
+    echo ======================================================================
 ) else (
-    echo [AVISO] Falha ao atualizar via Git. Verifique a conexao.
+    echo.
+    echo ======================================================================
+    echo  [AVISO] Ocorreu uma inconsistencia ao atualizar.
+    echo  Verifique sua conexao ou se ha alteracoes locais pendentes.
+    echo ======================================================================
 )
-echo ==========================================================
-echo.
-
-echo [3/3] Verificando servidor local do Simulador de Petri...
-netstat -ano | findstr :8085 >nul
-if %ERRORLEVEL% NEQ 0 (
-    echo Iniciando servidor em http://localhost:8085...
-    start /b node Denford_Mirac_PC\PetriNet\server_petri.js >nul 2>&1
-) else (
-    echo Servidor do Simulador ja ativo na porta 8085.
-)
-
-echo.
-echo ==========================================================
-echo Pronto para comecar! Ambiente 100%% sincronizado.
-echo ==========================================================
-timeout /t 3 >nul

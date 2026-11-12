@@ -1,0 +1,92 @@
+version: 6
+origin: studio
+aoi:
+  name: PI4_teste
+  description: ""
+  parameters:
+    - name: EnableIn
+      dataType: BOOL
+      usage: input
+      defaultValue: 1
+      description: Enable Input - System Defined Parameter
+    - name: EnableOut
+      dataType: BOOL
+      usage: output
+      description: Enable Output - System Defined Parameter
+    - name: S0
+      description: Sensor de peça
+      usage: input
+      dataType: BOOL
+    - name: T_Start
+      description: Start
+      usage: input
+      dataType: BOOL
+    - name: M0
+      description: memoria do posição P0
+      usage: output
+      dataType: BOOL
+    - name: T0
+      description: Abre porta + R_alimentaTorno
+      usage: input
+      dataType: BOOL
+    - name: T1
+      description: Castanha fecha + R_alimentaTorno + porta fecha
+      usage: input
+      dataType: BOOL
+    - name: T2
+      description: Fim torneamento
+      usage: input
+      dataType: BOOL
+    - name: M1
+      description: memoria do posição P1
+      usage: output
+      dataType: BOOL
+  localTags:
+    - name: M4
+      description: Memoria da posição P4
+      dataType: BOOL
+    - name: M3
+      description: Memoria da posição P3
+      dataType: BOOL
+    - name: P0
+      description: Peça detectada
+      dataType: BOOL
+    - name: P4
+      description: Carrega torno
+      dataType: BOOL
+    - name: M5
+      description: Memoria da posição P5
+      dataType: BOOL
+    - name: M6
+      description: Memoria da posição P6
+      dataType: BOOL
+    - name: M8
+      description: Memoria da posição P8
+      dataType: BOOL
+    - name: P5
+      description: Torneando
+      dataType: BOOL
+    - name: P6
+      description: Torno Concluido
+      dataType: BOOL
+    - name: M12
+      description: memoria do posição P12
+      dataType: BOOL
+    - name: M2
+      description: memoria do posição P2
+      dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: |-
+        XIC(T_Start)OTE(M0);
+        [OTE(M3),OTE(M12)];
+        [OTE(M1),OTE(M2)];
+        [XIC(M0)XIC(T0),XIC(M4)]XIO(M5)OTE(M4);
+        [XIC(M4)XIC(T1),XIC(M5)]XIO(M6)OTE(M5);
+        [XIC(M5)XIC(T2),XIC(M6)]XIO(M8)OTE(M6);
+        // SAIDAS
+        XIC(M0)OTE(P0);
+        XIC(M4)OTE(P4);
+        XIC(M5)OTE(P5);
+        XIC(M6)OTE(P6);

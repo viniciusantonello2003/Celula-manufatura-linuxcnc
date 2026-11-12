@@ -1,0 +1,14 @@
+#!/bin/bash
+# Script de sincronizacao inicial Celula IFSC
+echo "======================================================================"
+echo " 🔄 INICIANDO SESSÃO: BAIXANDO ATUALIZAÇÕES DO GITHUB..."
+echo "======================================================================"
+git fetch origin main >/dev/null 2>&1
+git pull origin main
+if [ $? -eq 0 ]; then
+    echo "======================================================================"
+    echo " ✅ SUCESSO: Projeto 100% atualizado com o GitHub!"
+    echo "======================================================================"
+else
+    echo " ⚠️ ATENÇÃO: Falha ao atualizar. Verifique sua conexão com a internet."
+fi
