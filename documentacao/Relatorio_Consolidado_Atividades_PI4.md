@@ -135,6 +135,23 @@ A infraestrutura de redes e comunicação sob minha configuração e teste compr
 * **Mapeamento da Rede Concorrente da Célula:** Mapeei a aplicação direta do método à Rede de Petri da Célula ($P_0$ a $P_{22}$ e $T_0$ a $T_{15}$), detalhando os cuidados essenciais em transições com sincronização (*Fork/Join* como $T_0$, que exige simultaneidade de $P_0$, $P_1$ e $P_3$) e a separação estrita em 3 blocos: Inicialização (First Scan), Evolução dos Lugares (Memórias internas) e Ações Físicas (Saídas e pinos HAL).
 * **Geração de Recursos Visuais e Interativos:** Desenvolvi os artefatos `maquina_estados_ladder_guia.svg` (diagrama vetorial em alta resolução com esquemático lado a lado) e `maquina_estados_ladder_guia.html` (visualizador web com guia teórico).
 
+### 3.12. Marco 12 (13 de Novembro de 2026): Parametrização Semântica de Sensores, Temporizador de Castanhas e Desacoplamento de Rungs no Ladder
+* **Otimização Ergonômica do Simulador Digital Twin:** Identifiquei e corrigi a colisão e sobreposição de legendas na etapa de aprovação final do Palete OK (`T12` a `P20`). Apliquei alternância vertical (transições a $y = -10$ e lugares a $y = 46$), assegurando vão livre de 200 pixels horizontais e legibilidade nítida.
+* **Política Rigorosa de Ajustes Finos (Plan Mode):** Registrei no `GEMINI.md` a diretriz obrigatória de entrada em Modo de Planejamento antes de qualquer intervenção em arquivos de máquina de estados ou ladder, gerando previamente o plano com justificativas técnicas, mapeamento de impactos e aprovação humana explícita.
+* **Criação do Snapshot de Segurança:** Executei o congelamento de versão estável da etapa quase final na pasta `backups/backup_etapa_ajustes_finos_20261113/` e repliquei integralmente no Google Drive.
+* **Implementação de Temporizadores de 2s para as Castanhas:** Para contornar a limitação física da ausência de sensores de fim de curso na placa de fixação pneumática do torno Denford Mirac, implementei temporizadores de retardo `TON` de $2{,}0\text{ s}$ (`Timer_Castanha_Abre`, `Timer_Castanha_Fecha`, `Timer_Castanha_Descarga`), assegurando tempo de acomodação mecânica e estabilização de pressão antes da autorização de giro do spindle pelo LinuxCNC.
+* **Refatoração Completa do Ladder (`PI4_teste.rungs`):**
+  1. *Eliminação Total de Sensores Fictícios e Unificação no Handshake Real do Robô:* Reconhecendo que o robô industrial ABB IRC5 possui encoders absolutos e precisão centesimal, eliminei todas as tags hipotéticas de sensores de posição da célula. Todas as etapas de movimentação e entrega de material (torno, fresa, estações de visão, palete e caixas de refugo) foram unificadas no par físico de retornos da placa DSQC 652: `Robo_Handshake_DO10_1` (posição atingida, lido em `%I0.1`) e `Robo_Em_Home_DO10_2` (robô em repouso seguro, lido em `%I0.2`).
+  2. *Temporizadores Pneumáticos Padronizados (2,0s):* Como a morsa da fresadora Triac e as castanhas do torno Mirac não possuem sensores mecânicos de fim de curso, apliquei blocos de retardo `TON` de $2{,}0\text{ s}$ (`Timer_Castanha_Abre`, `Timer_Castanha_Fecha`, `Timer_Castanha_Descarga`, `Timer_Morsa_Abre`, `Timer_Morsa_Fecha`, `Timer_Morsa_Descarga`), assegurando a estabilização da pressão e fixação mecânica antes de qualquer movimento de corte.
+  3. *Rungs Dedicadas de Transição:* Criação de networks independentes para composição das condições de transição ($T_0$ a $T_{15}$), facilitando o diagnóstico online na bancada e mantendo a lógica de selo dos lugares enxuta e 1-Safe.
+  4. *Materialização Completa das Saídas Físicas e Atuadores:* Substituição do antigo bloco genérico de saídas por acionamentos reais:
+     - Torno CNC Mirac: `Out_Torno_AbrePorta`, `Out_Torno_FechaPorta`, `Out_Torno_AbreCastanha`, `Out_Torno_FechaCastanha` e `Out_LinuxCNC_Torneamento_Start`.
+     - Fresadora CNC Triac: `Out_Fresa_AbrePorta`, `Out_Fresa_FechaPorta`, `Out_Fresa_AbreMorsa`, `Out_Fresa_FechaMorsa` e `Out_LinuxCNC_Fresamento_Start`.
+     - Intertravamento Físico Anti-Colisão das Portas: Implementei a restrição estrita de segurança onde o comando de fechar a porta (torno e fresa) é obrigatoriamente condicionado ao retorno `Robo_Em_Home_DO10_2`, impedindo que os cilindros pneumáticos fechem com o braço mecânico no interior da cabine.
+     - Intertravamento Recíproco de Entrada do Robô (Porta Aberta Confirmada): Implementei a segurança simétrica na entrada do manipulador: o robô só é autorizado a iniciar o deslocamento para o Torno (`Rotina1` e `Rotina2`) ou para a Fresadora (`Rotina3` e `Rotina4`) mediante confirmação inequívoca dos sensores `Sensor_PortaTorno_Aberta` e `Sensor_PortaFresa_Aberta`.
+     - Robô ABB IRC5 (DSQC 652) e Rotinas Contínuas Atômicas: Mapeamento binário em duas camadas (identificação nominal das rotinas `Rotina1_Carga_Torno` a `Rotina7_Descarte_Sucata2` e codificação de hardware nas saídas `%Q0.2` a `%Q0.6`). Eliminei disparos duplicados (como a divisão anterior em múltiplos pulsos na descarga e inspeção), unificando cada transporte em uma única rotina contínua no RAPID acionada pela memória de estágio correspondente (`M4_2`, `M8_2`, `M10_2`, `M13_2`, `M17_2`, `M19_2`, `M21_2`), com retorno por `DO10_1` e `DO10_2`.
+     - Estações de Visão OpenCV: Sinais de gatilho de captura `Out_OpenCV_Trigger_Insp1` e `Out_OpenCV_Trigger_Insp2` com intertravamento de robô em Home.
+
 ---
 
 ## 4. Catálogo de Softwares, Scripts e Modelos Desenvolvidos por Mim
@@ -153,6 +170,12 @@ A infraestrutura de redes e comunicação sob minha configuração e teste compr
 | `0_INICIAR_TUDO_CELULA_COMPLETA.bat` | Batch Script | `SUPERVISORIOS_E_SERVIDORES/` | Script central de acionamento coordenado de todos os módulos. |
 | `GUIA_TESTE_BANCADA_TWIDO_ROBO.md` | Markdown / Manual | `documentacao/` | Instruções passo a passo para execução de ensaios reais no IFSC. |
 | `GUIA_PROGRAMACAO_LADDER_TIA_PORTAL.md` | Markdown / Engenharia | `documentacao/` | Especificação técnica de programação Ladder no TIA Portal e translação da Rede de Petri. |
+| `PI4_teste.rungs` | Código Ladder (studio.rungs) | `documentacao/Ladder/` | Lógica Ladder completa com auto-retenção (Selo), timers de 2s e espelhamento 1:1 da Rede de Petri. |
+| `PI4_teste_TIA_Portal.scl` | Código Fonte SCL (TIA Portal) | `documentacao/Ladder/` | Bloco FB importável nativamente no Siemens TIA Portal (S7-1200 / S7-1500) via External Source Files. |
+| `converter_ladder_tiaportal.py` | Python Script | Raiz do Repositório | Parser e transpilador automático de código Ladder (.rungs) para Structured Control Language (.scl). |
+| `verificador_ladder_petri.py` | Python Script / Linter | Raiz do Repositório | Linter estático que audita integridade formal, coerência de tags e método do selo entre Petri e Ladder. |
+| `Supervisorio_Teste_Ladder.html` | HTML5 / Dashboard Interativo | `documentacao/Ladder/` | Bancada virtual de teste com ciclo de scan de 50ms para acionamento de sensores, monitoramento de selos e saídas. |
+| `abrir_supervisorio_ladder.bat` | Batch Script | Raiz do Repositório | Atalho de inicialização rápida do Supervisório de teste do Ladder no navegador padrão. |
 | `maquina_estados_ladder_guia.svg` | Vetorial SVG | `documentacao/` | Esquemático visual de alta resolução: Máquina de Estados e Rungs em Ladder. |
 | `maquina_estados_ladder_guia.html` | HTML5 / Interativo | `documentacao/` | Visualizador web responsivo com formulação do Método do Selo para Ladder. |
 
@@ -184,6 +207,19 @@ Configuração física real que realizei para interligar as saídas e entradas d
 | **%Q0.5 (Twido)** | **DI10_12 (Robô ABB)** | Entrada de Sinal 4 | Bit 3 de seleção da rotina / Direcionamento para buffer de refugo/saída. |
 | **%Q0.6 (Twido)** | **DI10_13 (Robô ABB)** | Entrada de Sinal 5 | Bit 4 / Sinal de Habilitação de Execução (Strobe/Start Routine). |
 | **%I0.1 (Twido)** | **DO10_1 (Robô ABB)** | Saída de Sinal 1 | Sinal de Handshake: Confirmação de rotina concluída e robô em zona segura. |
+
+### 5.3. Espelhamento 1:1 Rede de Petri $\leftrightarrow$ Lógica Ladder e Exportador SCL para Siemens TIA Portal
+
+Para viabilizar a transição suave entre ferramentas de desenvolvimento sem perda de trabalho, realizei a padronização e conversão automatizada da lógica de controle:
+1. **Desmembramento e Correspondência Biunívoca (1:1):**
+   - Todas as etapas sequenciais das máquinas de estados e bifurcações (OK/NOK de torneamento e fresamento) foram desmembradas em estados atômicos explícitos no Ladder (`PI4_teste.rungs`), utilizando rigorosamente o Método do Selo (Auto-Retenção):
+     $$\text{Bobina } M_n := (M_{\text{ant}} \cdot T_n + M_n) \cdot \overline{M_{\text{prox}}}$$
+   - Eliminação completa de sub-rotinas ocultas ou lógicas fragmentadas: todo o fluxo pode ser inspecionado linearmente.
+2. **Exportação Automática para Siemens TIA Portal (`PI4_teste_TIA_Portal.scl`):**
+   - Criação de um transpilador formal em Python (`converter_ladder_tiaportal.py`) que interpreta as instruções Ladder (`XIC`, `XIO`, blocos paralelos `[...]`, `OTE`, timers `TON`) e gera um arquivo fonte estruturado SCL (`FUNCTION_BLOCK "FB_Controle_Celula_Petri"`).
+   - O arquivo gerado utiliza tipos de dados nativos do TIA Portal (`TON_TIME`, acessos otimizados `S7_Optimized_Access := 'TRUE'`) e pode ser importado diretamente no TIA Portal (STEP 7 Professional/Basic) através da pasta *External source files* $\rightarrow$ *Generate blocks from source*, tornando o programa pronto para gravação em CLPs Siemens S7-1200 ou S7-1500 sem necessidade de redigitação manual.
+3. **Depuração e Auditoria Estática:**
+   - Implementação da ferramenta `verificador_ladder_petri.py` (`verificar_ladder.bat`), que audita automaticamente a ausência de bobinas duplicadas, integridade das cadeias de avanço/desarme do selo e espelhamento com os 37 Lugares da Rede de Petri.
 
 ---
 

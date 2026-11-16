@@ -1,5 +1,6 @@
 import sys
 import re
+import os
 
 from gerar_expansao_completa import (
     main_nodes, ok1_nodes, nok1_nodes, ok2_nodes, nok2_nodes, coords, view_width
@@ -7,7 +8,12 @@ from gerar_expansao_completa import (
 
 # Gerador do HTML interativo atualizado com todos os nós e transições
 # Lendo a base do HTML atual para manter design e funções
-with open("c:/Users/compu/Documents/Vinicius/SSH_linuxCNC/Denford_Mirac_PC/PetriNet/backup_antiga_etapa1/Visualizador_Simulador_Celula.html", "r", encoding="utf-8") as f:
+base_dir = os.path.dirname(os.path.abspath(__file__))
+backup_html = os.path.join(base_dir, "backup_antiga_etapa1", "Visualizador_Simulador_Celula.html")
+if not os.path.exists(backup_html):
+    backup_html = os.path.join(base_dir, "Visualizador_Simulador_Celula.html")
+
+with open(backup_html, "r", encoding="utf-8") as f:
     html_src = f.read()
 
 # Construção dos elementos SVG: Arcos, Lugares, Transições
@@ -165,7 +171,7 @@ def generate_places(node_list, y_offset=46):
 place_svgs.extend(generate_places(main_nodes))
 place_svgs.extend(generate_places(nok1_nodes))
 place_svgs.extend(generate_places(ok1_nodes))
-place_svgs.extend(generate_places(ok2_nodes, y_offset=-10))
+place_svgs.extend(generate_places(ok2_nodes, y_offset=46))
 place_svgs.extend(generate_places(nok2_nodes))
 
 # Construção dos Elementos SVG das Transições

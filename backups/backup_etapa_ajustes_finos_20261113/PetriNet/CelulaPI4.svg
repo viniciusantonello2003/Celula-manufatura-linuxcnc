@@ -1,0 +1,332 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2850 700" width="2850" height="700" style="background:#ffffff; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <marker id="arr-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#334155" />
+    </marker>
+    <marker id="arr-mach" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
+    </marker>
+    <marker id="arr-rob-start" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arr-rob-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#ea580c" />
+    </marker>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="15" cy="15" r="0.8" fill="#e2e8f0" />
+    </pattern>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <rect width="2850" height="700" fill="url(#grid)" />
+
+  <!-- Header -->
+  <g id="header">
+    <rect x="50" y="15" width="980" height="36" rx="8" fill="#0f172a" />
+    <text x="540" y="38" font-size="13" font-weight="700" text-anchor="middle" fill="#f8fafc" letter-spacing="0.5">
+      CÉLULA DE MANUFATURA IFSC — DUPLA INSPEÇÃO (PÓS-TORNO &amp; FINAL) • ROTEAMENTO PCB
+    </text>
+  </g>
+
+  <!-- Legend -->
+  <g id="legend" transform="translate(1050, 15)">
+    <rect width="900" height="36" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2" />
+    <circle cx="20" cy="18" r="6" fill="#334155" />
+    <text x="32" y="22" font-size="11" font-weight="600" fill="#334155">Fluxo da Peça</text>
+
+    <line x1="130" y1="18" x2="160" y2="18" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-mach)" />
+    <text x="166" y="22" font-size="11" font-weight="600" fill="#0284c7">Recursos Máquinas (Y=35/Y=85)</text>
+
+    <line x1="400" y1="18" x2="430" y2="18" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-rob-start)" />
+    <text x="436" y="22" font-size="11" font-weight="600" fill="#16a34a">Robô Operando P2 (Y=470)</text>
+
+    <line x1="640" y1="18" x2="670" y2="18" stroke="#ea580c" stroke-width="2.2" marker-end="url(#arr-rob-end)" />
+    <text x="676" y="22" font-size="11" font-weight="600" fill="#ea580c">Robô Livre P1 (Y=560)</text>
+  </g>
+
+  <!-- Invariant Banner -->
+  <g id="invariant-badge" transform="translate(1970, 15)">
+    <rect width="450" height="36" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2" />
+    <text x="225" y="23" font-size="11" font-weight="700" text-anchor="middle" fill="#1d4ed8">
+      Invariante do Robô: M(P1: Livre) + M(P2: Operando) = 1
+    </text>
+  </g>
+
+  <!-- ARCS -->
+  <g id="arcs">
+    <!-- Flow Arcs -->
+    <g stroke="#334155" stroke-width="2.2" fill="none" marker-end="url(#arr-flow)">
+      <line x1="90" y1="275" x2="158" y2="275" />
+      <line x1="170" y1="275" x2="258" y2="275" />
+      <line x1="290" y1="275" x2="358" y2="275" />
+      <line x1="370" y1="275" x2="458" y2="275" />
+      <line x1="490" y1="275" x2="558" y2="275" />
+      <line x1="570" y1="275" x2="658" y2="275" />
+      <line x1="690" y1="275" x2="758" y2="275" />
+      <line x1="770" y1="275" x2="858" y2="275" />
+      <line x1="890" y1="275" x2="958" y2="275" />
+      <line x1="970" y1="275" x2="1058" y2="275" />
+      <path d="M 1090 275 L 1130 275 L 1130 385 L 1198 385" />
+      <line x1="1210" y1="385" x2="1318" y2="385" />
+      <line x1="1350" y1="385" x2="1438" y2="385" />
+      <line x1="1450" y1="385" x2="1558" y2="385" />
+      <line x1="1090" y1="275" x2="1198" y2="275" />
+      <line x1="1210" y1="275" x2="1338" y2="275" />
+      <line x1="1370" y1="275" x2="1438" y2="275" />
+      <line x1="1450" y1="275" x2="1538" y2="275" />
+      <line x1="1570" y1="275" x2="1638" y2="275" />
+      <line x1="1650" y1="275" x2="1738" y2="275" />
+      <line x1="1770" y1="275" x2="1858" y2="275" />
+      <line x1="1870" y1="275" x2="1978" y2="275" />
+      <line x1="2010" y1="275" x2="2078" y2="275" />
+      <line x1="2090" y1="275" x2="2178" y2="275" />
+      <path d="M 2210 275 L 2250 275 L 2250 185 L 2318 185" />
+      <line x1="2330" y1="185" x2="2438" y2="185" />
+      <line x1="2470" y1="185" x2="2558" y2="185" />
+      <line x1="2570" y1="185" x2="2678" y2="185" />
+      <path d="M 2210 275 L 2250 275 L 2250 385 L 2318 385" />
+      <line x1="2330" y1="385" x2="2438" y2="385" />
+      <line x1="2470" y1="385" x2="2558" y2="385" />
+      <line x1="2570" y1="385" x2="2678" y2="385" />
+    </g>
+
+    <!-- Machine Bus Arcs -->
+    <g stroke="#0284c7" stroke-width="2" fill="none" marker-end="url(#arr-mach)">
+      <path d="M 460 85 L 165 50 L 165 258" />
+      <path d="M 765 260 L 765 85 L 492 85" />
+      <path d="M 1060 85 L 755 50 L 755 258" />
+      <path d="M 1445 400 L 1610 400 L 1610 35 L 1075 35 L 1075 68" />
+      <path d="M 1205 260 L 1205 85 L 1092 85" />
+      <path d="M 1780 85 L 1195 50 L 1195 258" />
+      <path d="M 1865 260 L 1865 85 L 1812 85" />
+      <path d="M 2500 85 L 1855 50 L 1855 258" />
+      <path d="M 2565 170 L 2565 85 L 2532 85" />
+      <path d="M 2565 400 L 2740 400 L 2740 25 L 2515 25 L 2515 68" />
+    </g>
+
+    <!-- Robot Bus P2 Arcs -->
+    <g stroke="#16a34a" stroke-width="1.9" fill="none" marker-end="url(#arr-rob-start)">
+      <path d="M 165 290 L 165 470 L 1558 485" />
+      <path d="M 1560 485 L 355 470 L 355 292" />
+      <path d="M 765 290 L 765 470 L 1558 485" />
+      <path d="M 1560 485 L 955 470 L 955 292" />
+      <path d="M 1205 400 L 1205 470 L 1558 485" />
+      <path d="M 1560 485 L 1435 470 L 1435 402" />
+      <path d="M 1205 290 L 1205 470 L 1558 485" />
+      <path d="M 1560 485 L 1435 470 L 1435 292" />
+      <path d="M 1865 290 L 1865 470 L 1590 485" />
+      <path d="M 1590 485 L 2075 470 L 2075 292" />
+      <path d="M 2335 185 L 2355 185 L 2355 470 L 1590 485" />
+      <path d="M 1590 485 L 2555 470 L 2555 202" />
+      <path d="M 2335 400 L 2335 470 L 1590 485" />
+      <path d="M 1590 485 L 2565 470 L 2565 402" />
+    </g>
+
+    <!-- Robot Bus P1 Arcs -->
+    <g stroke="#ea580c" stroke-width="1.9" fill="none" marker-end="url(#arr-rob-end)">
+      <path d="M 1300 575 L 145 560 L 145 275 L 158 275" />
+      <path d="M 375 290 L 375 560 L 1298 575" />
+      <path d="M 1300 575 L 745 560 L 745 275 L 758 275" />
+      <path d="M 975 290 L 975 560 L 1298 575" />
+      <path d="M 1300 575 L 1185 560 L 1185 385 L 1198 385" />
+      <path d="M 1455 400 L 1455 560 L 1330 575" />
+      <path d="M 1300 575 L 1185 560 L 1185 275 L 1198 275" />
+      <path d="M 1455 290 L 1455 560 L 1330 575" />
+      <path d="M 1330 575 L 1845 560 L 1845 275 L 1858 275" />
+      <path d="M 2095 290 L 2095 560 L 1332 575" />
+      <path d="M 1330 575 L 2295 560 L 2295 185 L 2318 185" />
+      <path d="M 2575 185 L 2595 185 L 2595 560 L 1332 575" />
+      <path d="M 1330 575 L 2295 560 L 2295 385 L 2318 385" />
+      <path d="M 2575 400 L 2575 560 L 1332 575" />
+    </g>
+  </g>
+
+  <!-- PLACES -->
+  <g id="places">
+    <g id="node-P1" transform="translate(1300, 560)">
+      <circle cx="15" cy="15" r="18" fill="#dcfce7" stroke="#16a34a" stroke-width="3" filter="url(#shadow)" />
+      <circle cx="15" cy="15" r="5.5" fill="#16a34a" />
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#16a34a">P1: Robô ABB Livre</text>
+    </g>
+    <g id="node-P2" transform="translate(1560, 470)">
+      <circle cx="15" cy="15" r="18" fill="#ffedd5" stroke="#ea580c" stroke-width="3" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#ea580c">P2: Robô ABB Operando</text>
+    </g>
+    <g id="node-P3" transform="translate(460, 70)">
+      <circle cx="15" cy="15" r="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5" filter="url(#shadow)" />
+      <circle cx="15" cy="15" r="5.5" fill="#0284c7" />
+      <text x="15" y="-12" font-size="11" font-weight="700" text-anchor="middle" fill="#0284c7">P3: Torno Mirac Livre</text>
+    </g>
+    <g id="node-P7" transform="translate(1060, 70)">
+      <circle cx="15" cy="15" r="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5" filter="url(#shadow)" />
+      <circle cx="15" cy="15" r="5.5" fill="#0284c7" />
+      <text x="15" y="-12" font-size="11" font-weight="700" text-anchor="middle" fill="#0284c7">P7: Estação Inspeção 1 Livre</text>
+    </g>
+    <g id="node-P12" transform="translate(1780, 70)">
+      <circle cx="15" cy="15" r="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5" filter="url(#shadow)" />
+      <circle cx="15" cy="15" r="5.5" fill="#0284c7" />
+      <text x="15" y="-12" font-size="11" font-weight="700" text-anchor="middle" fill="#0284c7">P12: Fresadora Triac Livre</text>
+    </g>
+    <g id="node-P16" transform="translate(2500, 70)">
+      <circle cx="15" cy="15" r="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="2.5" filter="url(#shadow)" />
+      <circle cx="15" cy="15" r="5.5" fill="#0284c7" />
+      <text x="15" y="-12" font-size="11" font-weight="700" text-anchor="middle" fill="#0284c7">P16: Cabine Inspeção 2 Livre</text>
+    </g>
+    <g id="node-P0" transform="translate(60, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      <circle cx="15" cy="15" r="5.5" fill="#334155" />
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P0: Tarugo Detectado</text>
+    </g>
+    <g id="node-P4" transform="translate(260, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P4: Carga Torno (Porta/Cast.)</text>
+    </g>
+    <g id="node-P5" transform="translate(460, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P5: Torneando (Porta Fechada)</text>
+    </g>
+    <g id="node-P6" transform="translate(660, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P6: Torno Concluído (Porta Aberta)</text>
+    </g>
+    <g id="node-P8" transform="translate(860, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P8: Carga Inspeção 1</text>
+    </g>
+    <g id="node-P9" transform="translate(1060, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P9: Inspeção 1 em Andamento</text>
+    </g>
+    <g id="node-P10" transform="translate(1320, 370)">
+      <circle cx="15" cy="15" r="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#dc2626">P10: Robô Descartando NOK 1</text>
+    </g>
+    <g id="node-P11" transform="translate(1560, 370)">
+      <circle cx="15" cy="15" r="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#dc2626">P11: Peça Descartada (Sucata Torno)</text>
+    </g>
+    <g id="node-P13" transform="translate(1340, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P13: Carga Fresadora (Morsa)</text>
+    </g>
+    <g id="node-P14" transform="translate(1540, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P14: Fresando (Porta Fechada)</text>
+    </g>
+    <g id="node-P15" transform="translate(1740, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P15: Fresadora Concluída (Porta Aberta)</text>
+    </g>
+    <g id="node-P17" transform="translate(1980, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P17: Carga Inspeção 2</text>
+    </g>
+    <g id="node-P18" transform="translate(2180, 260)">
+      <circle cx="15" cy="15" r="16" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#334155">P18: Inspeção 2 Final em Andamento</text>
+    </g>
+    <g id="node-P19" transform="translate(2440, 170)">
+      <circle cx="15" cy="15" r="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="-12" font-size="11" font-weight="700" text-anchor="middle" fill="#16a34a">P19: Robô Descarregando OK 2</text>
+    </g>
+    <g id="node-P20" transform="translate(2680, 170)">
+      <circle cx="15" cy="15" r="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="-12" font-size="11" font-weight="700" text-anchor="middle" fill="#16a34a">P20: Peça Final Aprovada (Palete)</text>
+    </g>
+    <g id="node-P21" transform="translate(2440, 370)">
+      <circle cx="15" cy="15" r="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#dc2626">P21: Robô Descartando NOK 2</text>
+    </g>
+    <g id="node-P22" transform="translate(2680, 370)">
+      <circle cx="15" cy="15" r="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2" filter="url(#shadow)" />
+      
+      <text x="15" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#dc2626">P22: Peça Descartada (Sucata Fresa)</text>
+    </g>
+  </g>
+
+  <!-- TRANSITIONS -->
+  <g id="transitions">
+    <g id="node-T0" transform="translate(160, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#334155" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">T0: Torno Abre Porta + Alimenta</text>
+    </g>
+    <g id="node-T1" transform="translate(360, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#334155" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">T1: Castanha Fecha + Robô Sai + Porta Fecha</text>
+    </g>
+    <g id="node-T2" transform="translate(560, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#334155" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">T2: Fim Torneamento + Torno Abre Porta</text>
+    </g>
+    <g id="node-T3" transform="translate(760, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#334155" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">T3: Retira Torno + Alimenta Insp 1</text>
+    </g>
+    <g id="node-T4" transform="translate(960, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#334155" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">T4: Robô Sai + Inicia Inspeção 1</text>
+    </g>
+    <g id="node-T5" transform="translate(1200, 370)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#dc2626" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#dc2626">T5: Reprovação Insp 1 (NOK 1)</text>
+    </g>
+    <g id="node-T6" transform="translate(1440, 370)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#dc2626" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#dc2626">T6: Fim Descarte Sucata Torno</text>
+    </g>
+    <g id="node-T7" transform="translate(1200, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#16a34a" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#16a34a">T7: Aprovação Insp 1 (OK 1) + Alimenta Fresa</text>
+    </g>
+    <g id="node-T8" transform="translate(1440, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#334155" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">T8: Morsa Fecha + Robô Sai + Porta Fecha</text>
+    </g>
+    <g id="node-T9" transform="translate(1640, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#334155" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">T9: Fim Fresamento + Fresa Abre Porta</text>
+    </g>
+    <g id="node-T10" transform="translate(1860, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#334155" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">T10: Retira Fresa + Alimenta Insp 2</text>
+    </g>
+    <g id="node-T11" transform="translate(2080, 260)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#334155" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#334155">T11: Robô Sai + Inicia Inspeção 2 Final</text>
+    </g>
+    <g id="node-T12" transform="translate(2320, 170)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#16a34a" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#16a34a">T12: Aprovação Final Insp 2 (OK 2)</text>
+    </g>
+    <g id="node-T13" transform="translate(2560, 170)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#16a34a" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#16a34a">T13: Fim Descarga Palete OK</text>
+    </g>
+    <g id="node-T14" transform="translate(2320, 370)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#dc2626" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#dc2626">T14: Reprovação Final Insp 2 (NOK 2)</text>
+    </g>
+    <g id="node-T15" transform="translate(2560, 370)">
+      <rect x="0" y="0" width="10" height="30" rx="2" fill="#dc2626" />
+      <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#dc2626">T15: Fim Descarte Sucata Fresa</text>
+    </g>
+  </g>
+</svg>

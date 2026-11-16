@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisório de Teste e Depuração Ladder — Célula IFSC</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --green-glow: rgba(34, 197, 94, 0.4);
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.4);
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; font-size: 13px; }
+    
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--panel); border: 1px solid var(--panel-border);
+      padding: 12px 20px; border-radius: 8px; margin-bottom: 16px;
+    }
+    .header-title h1 { font-size: 1.25rem; color: var(--accent); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .header-title p { font-size: 0.8rem; color: var(--muted); }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    
+    button {
+      cursor: pointer; font-size: 12px; font-weight: 600; padding: 6px 12px;
+      border-radius: 6px; border: 1px solid var(--panel-border);
+      background: #334155; color: var(--text); transition: all 0.2s;
+    }
+    button:hover { background: #475569; }
+    button.btn-primary { background: #0284c7; border-color: #38bdf8; }
+    button.btn-primary:hover { background: #0369a1; }
+    button.btn-danger { background: #991b1b; border-color: #ef4444; }
+    button.btn-danger:hover { background: #7f1d1d; }
+    button.btn-success { background: #15803d; border-color: #22c55e; }
+    button.btn-success:hover { background: #166534; }
+
+    .grid-container {
+      display: grid; grid-template-columns: 340px 1fr 340px; gap: 16px;
+    }
+    @media (max-width: 1280px) {
+      .grid-container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--panel-border);
+      border-radius: 8px; padding: 14px; margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--panel-border); padding-bottom: 8px; margin-bottom: 12px;
+    }
+    .card-header h2 { font-size: 0.95rem; font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
+
+    /* Switch & Sensor Control */
+    .io-group { margin-bottom: 12px; }
+    .io-group-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .io-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; padding: 6px 10px; border-radius: 6px; margin-bottom: 6px;
+      border: 1px solid #1e293b;
+    }
+    .io-label { display: flex; flex-direction: column; }
+    .io-name { font-weight: 600; font-size: 12px; font-family: monospace; }
+    .io-desc { font-size: 10px; color: var(--muted); }
+    
+    .switch {
+      position: relative; display: inline-block; width: 38px; height: 20px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #475569; transition: .3s; border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
+      background-color: white; transition: .3s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--green); box-shadow: 0 0 8px var(--green-glow); }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    .pulse-btn {
+      padding: 4px 8px; font-size: 11px; background: #3b82f6; border: none;
+      color: white; border-radius: 4px; cursor: pointer; font-family: monospace;
+    }
+    .pulse-btn:active { background: #1d4ed8; transform: scale(0.96); }
+
+    /* Central Stages Diagram */
+    .stages-flow {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .stage-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px;
+    }
+    .state-badge {
+      background: #0f172a; border: 1px solid var(--panel-border);
+      border-radius: 6px; padding: 8px; display: flex; flex-direction: column;
+      align-items: center; text-align: center; position: relative; transition: all 0.2s;
+    }
+    .state-badge.active {
+      border-color: var(--green); background: rgba(34, 197, 94, 0.1);
+      box-shadow: 0 0 12px var(--green-glow);
+    }
+    .state-badge.active .state-name { color: var(--green); font-weight: 700; }
+    .state-name { font-size: 13px; font-weight: 600; font-family: monospace; margin-bottom: 2px; }
+    .state-sub { font-size: 9.5px; color: var(--muted); line-height: 1.2; }
+    .state-indicator {
+      width: 8px; height: 8px; border-radius: 50%; background: #475569; margin-top: 4px;
+    }
+    .state-badge.active .state-indicator {
+      background: var(--green); box-shadow: 0 0 6px var(--green);
+    }
+
+    /* Actuators Output LED */
+    .out-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; padding: 6px 10px; border-radius: 6px; margin-bottom: 6px;
+      border: 1px solid #1e293b;
+    }
+    .led {
+      width: 14px; height: 14px; border-radius: 50%; background: #334155;
+      border: 1px solid #475569; transition: all 0.2s;
+    }
+    .led.on {
+      background: var(--green); border-color: #86efac;
+      box-shadow: 0 0 10px var(--green-glow);
+    }
+    .led.red-on {
+      background: var(--red); border-color: #fca5a5;
+      box-shadow: 0 0 10px var(--red-glow);
+    }
+
+    /* Timers Progress */
+    .timer-item { margin-bottom: 8px; }
+    .timer-header { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px; }
+    .progress-bar-bg { width: 100%; height: 8px; background: #0f172a; border-radius: 4px; overflow: hidden; border: 1px solid #334155; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.1s linear; }
+    .progress-bar.done { background: var(--green); }
+
+    /* Diagnostic Box */
+    .diag-box {
+      background: #090d16; border: 1px solid #334155; border-radius: 6px;
+      padding: 10px; font-family: monospace; font-size: 11px; max-height: 180px;
+      overflow-y: auto; color: #cbd5e1; line-height: 1.4;
+    }
+    .diag-alert {
+      color: #f87171; background: rgba(239, 68, 68, 0.1); padding: 4px 6px; border-radius: 4px; margin-bottom: 4px;
+    }
+    .diag-info { color: #38bdf8; margin-bottom: 2px; }
+    .diag-success { color: #4ade80; margin-bottom: 2px; }
+
+    /* Robot Binary Decoder Display */
+    .robot-decoder {
+      background: #0f172a; border: 1px solid #3b82f6; border-radius: 6px; padding: 10px; text-align: center;
+    }
+    .robot-word { font-size: 18px; font-family: monospace; font-weight: 700; color: #38bdf8; letter-spacing: 2px; }
+    .robot-desc { font-size: 12px; color: #e2e8f0; font-weight: 600; margin-top: 4px; }
+
+    .tag-rule {
+      font-size: 10px; background: #1e293b; color: #cbd5e1; padding: 2px 4px; border-radius: 3px; font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-title">
+      <h1>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Supervisório Interativo de Teste e Depuração Ladder
+      </h1>
+      <p>Célula de Manufatura IFSC — Emulação do CLP em Tempo Real (Ciclo de Scan de 50ms)</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" onclick="autoStep()">▶ Passo Automático</button>
+      <button onclick="toggleAutoRun()" id="btnAutoRun">⚡ Simulação Contínua: OFF</button>
+      <button class="btn-danger" onclick="resetPLC()">↺ Reset Geral (M0)</button>
+    </div>
+  </header>
+
+  <div class="grid-container">
+
+    <!-- COLUNA 1: PAINEL DE ENTRADAS & SENSORES -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+            Entradas Físicas & Sensores
+          </h2>
+          <span class="tag-rule">CLP INPUTS</span>
+        </div>
+
+        <div class="io-group">
+          <div class="io-group-title">1. Partida e Estoque de Entrada</div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">T_Start</span>
+              <span class="io-desc">Botão Iniciar Ciclo</span>
+            </div>
+            <button class="pulse-btn" onclick="pulseSensor('T_Start')">PULSO</button>
+          </div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">Sensor_Tarugo_Entrada</span>
+              <span class="io-desc">Peça bruta na rampa</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="Sensor_Tarugo_Entrada" onchange="updateInputs()">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="io-group">
+          <div class="io-group-title">2. Sensores Torno CNC Mirac</div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">Sensor_PortaTorno_Aberta</span>
+              <span class="io-desc">Fim de curso porta aberta</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="Sensor_PortaTorno_Aberta" checked onchange="toggleDoorTorno(true)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">Sensor_PortaTorno_Fechada</span>
+              <span class="io-desc">Fim de curso porta fechada</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="Sensor_PortaTorno_Fechada" onchange="toggleDoorTorno(false)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">LinuxCNC_FimTorneamento_M30</span>
+              <span class="io-desc">Fim G-code Torno (M30)</span>
+            </div>
+            <button class="pulse-btn" onclick="pulseSensor('LinuxCNC_FimTorneamento_M30')">M30</button>
+          </div>
+        </div>
+
+        <div class="io-group">
+          <div class="io-group-title">3. Sensores Fresadora CNC Triac</div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">Sensor_PortaFresa_Aberta</span>
+              <span class="io-desc">Fim de curso porta aberta</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="Sensor_PortaFresa_Aberta" checked onchange="toggleDoorFresa(true)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">Sensor_PortaFresa_Fechada</span>
+              <span class="io-desc">Fim de curso porta fechada</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="Sensor_PortaFresa_Fechada" onchange="toggleDoorFresa(false)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">LinuxCNC_FimFresamento_M30</span>
+              <span class="io-desc">Fim G-code Fresa (M30)</span>
+            </div>
+            <button class="pulse-btn" onclick="pulseSensor('LinuxCNC_FimFresamento_M30')">M30</button>
+          </div>
+        </div>
+
+        <div class="io-group">
+          <div class="io-group-title">4. Handshake do Robô ABB (IRC5)</div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">Robo_Handshake_DO10_1</span>
+              <span class="io-desc">Movimento concluído</span>
+            </div>
+            <button class="pulse-btn" onclick="pulseSensor('Robo_Handshake_DO10_1')">DISPARO DO10_1</button>
+          </div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">Robo_Em_Home_DO10_2</span>
+              <span class="io-desc">Robô recuado em Home</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="Robo_Em_Home_DO10_2" checked onchange="updateInputs()">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="io-group">
+          <div class="io-group-title">5. Decisões de Inspeção OpenCV</div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">Estação de Visão 1 (Torno)</span>
+              <span class="io-desc">Aprovado (OK1) ou Refugo (NOK1)</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="pulse-btn" style="background:#15803d" onclick="pulseSensor('OpenCV_Torno_Aprovado_OK1')">OK 1</button>
+              <button class="pulse-btn" style="background:#991b1b" onclick="pulseSensor('OpenCV_Torno_Reprovado_NOK1')">NOK 1</button>
+            </div>
+          </div>
+          <div class="io-item">
+            <div class="io-label">
+              <span class="io-name">Estação de Visão 2 (Final)</span>
+              <span class="io-desc">Palete (OK2) ou Sucata (NOK2)</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="pulse-btn" style="background:#15803d" onclick="pulseSensor('OpenCV_Final_Aprovado_OK2')">OK 2</button>
+              <button class="pulse-btn" style="background:#991b1b" onclick="pulseSensor('OpenCV_Final_Reprovado_NOK2')">NOK 2</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COLUNA 2: ESTADOS ATIVOS (MÉTODO DO SELO) & DIAGNÓSTICO -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            Estados Ativos da Lógica Ladder (Auto-Retenção Selo)
+          </h2>
+          <span class="tag-rule" id="stateCounter">0 Estados Ativos</span>
+        </div>
+
+        <div class="stages-flow">
+
+          <!-- Recursos Compartilhados -->
+          <div class="io-group-title">Recursos Compartilhados & Invariantes</div>
+          <div class="stage-row">
+            <div class="state-badge" id="badge_M0">
+              <span class="state-name">M0</span>
+              <span class="state-sub">Peça na Entrada</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M1">
+              <span class="state-name">M1</span>
+              <span class="state-sub">Robô Livre</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M2">
+              <span class="state-name">M2</span>
+              <span class="state-sub">Robô Operando</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M3">
+              <span class="state-name">M3</span>
+              <span class="state-sub">Torno Livre</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M7">
+              <span class="state-name">M7</span>
+              <span class="state-sub">Visão 1 Livre</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M12">
+              <span class="state-name">M12</span>
+              <span class="state-sub">Fresa Livre</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M16">
+              <span class="state-name">M16</span>
+              <span class="state-sub">Visão 2 Livre</span>
+              <div class="state-indicator"></div>
+            </div>
+          </div>
+
+          <!-- Etapa 1: Torno -->
+          <div class="io-group-title" style="margin-top:8px;">Etapa 1: Carga e Usinagem do Torno Mirac</div>
+          <div class="stage-row">
+            <div class="state-badge" id="badge_M4_1">
+              <span class="state-name">M4_1</span>
+              <span class="state-sub">Abre Porta/Cast.</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M4_2">
+              <span class="state-name">M4_2</span>
+              <span class="state-sub">Robô Carga Torno</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M4_3">
+              <span class="state-name">M4_3</span>
+              <span class="state-sub">Fecha Placa/Porta</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M5">
+              <span class="state-name">M5</span>
+              <span class="state-sub">Torneamento CNC</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M6">
+              <span class="state-name">M6</span>
+              <span class="state-sub">Torno Concluído</span>
+              <div class="state-indicator"></div>
+            </div>
+          </div>
+
+          <!-- Etapa 2: Descarga Torno & Inspeção 1 -->
+          <div class="io-group-title" style="margin-top:8px;">Etapa 2: Descarga Torno p/ Estação Visão 1</div>
+          <div class="stage-row">
+            <div class="state-badge" id="badge_M8_1">
+              <span class="state-name">M8_1</span>
+              <span class="state-sub">Pega & Desaperta</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M8_2">
+              <span class="state-name">M8_2</span>
+              <span class="state-sub">Leva p/ Visão 1</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M8_3">
+              <span class="state-name">M8_3</span>
+              <span class="state-sub">Solta & Volta Home</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M9">
+              <span class="state-name">M9</span>
+              <span class="state-sub">Inspeção 1 Ativa</span>
+              <div class="state-indicator"></div>
+            </div>
+          </div>
+
+          <!-- Bifurcação 1: Refugo Sucata 1 -->
+          <div class="io-group-title" style="margin-top:8px; color:#f87171;">Bifurcação 1: Peça Reprovada (NOK 1) -> Sucata 1</div>
+          <div class="stage-row">
+            <div class="state-badge" id="badge_M10_1">
+              <span class="state-name">M10_1</span>
+              <span class="state-sub">Pega Refugo 1</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M10_2">
+              <span class="state-name">M10_2</span>
+              <span class="state-sub">Leva p/ Calha 1</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M10_3">
+              <span class="state-name">M10_3</span>
+              <span class="state-sub">Solta & Home</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M11">
+              <span class="state-name">M11</span>
+              <span class="state-sub">Caixa Sucata 1</span>
+              <div class="state-indicator"></div>
+            </div>
+          </div>
+
+          <!-- Etapa 3: Fresa Triac -->
+          <div class="io-group-title" style="margin-top:8px; color:#4ade80;">Etapa 3: Carga e Furação na Fresa Triac (OK 1)</div>
+          <div class="stage-row">
+            <div class="state-badge" id="badge_M13_1">
+              <span class="state-name">M13_1</span>
+              <span class="state-sub">Abre Porta/Morsa</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M13_2">
+              <span class="state-name">M13_2</span>
+              <span class="state-sub">Robô Carga Fresa</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M13_3">
+              <span class="state-name">M13_3</span>
+              <span class="state-sub">Fecha Morsa/Porta</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M14">
+              <span class="state-name">M14</span>
+              <span class="state-sub">Fresamento CNC</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M15">
+              <span class="state-name">M15</span>
+              <span class="state-sub">Fresa Concluída</span>
+              <div class="state-indicator"></div>
+            </div>
+          </div>
+
+          <!-- Etapa 4: Descarga Fresa & Visão 2 -->
+          <div class="io-group-title" style="margin-top:8px;">Etapa 4: Descarga Fresa p/ Cabine Visão 2</div>
+          <div class="stage-row">
+            <div class="state-badge" id="badge_M17_1">
+              <span class="state-name">M17_1</span>
+              <span class="state-sub">Pega & Desaperta</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M17_2">
+              <span class="state-name">M17_2</span>
+              <span class="state-sub">Leva p/ Visão 2</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M17_3">
+              <span class="state-name">M17_3</span>
+              <span class="state-sub">Solta & Home</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M18">
+              <span class="state-name">M18</span>
+              <span class="state-sub">Inspeção 2 Ativa</span>
+              <div class="state-indicator"></div>
+            </div>
+          </div>
+
+          <!-- Bifurcação 2: Palete OK vs Sucata 2 -->
+          <div class="io-group-title" style="margin-top:8px;">Bifurcação 2: Armazenamento Final</div>
+          <div class="stage-row">
+            <div class="state-badge" id="badge_M19_1" style="border-left: 3px solid #22c55e;">
+              <span class="state-name">M19_1</span>
+              <span class="state-sub">Pega Aprovada</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M19_2" style="border-left: 3px solid #22c55e;">
+              <span class="state-name">M19_2</span>
+              <span class="state-sub">Leva ao Palete</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M19_3" style="border-left: 3px solid #22c55e;">
+              <span class="state-name">M19_3</span>
+              <span class="state-sub">Solta no Palete</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M20" style="border-left: 3px solid #22c55e;">
+              <span class="state-name">M20</span>
+              <span class="state-sub">Palete Conforme</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M21_1" style="border-left: 3px solid #ef4444;">
+              <span class="state-name">M21_1</span>
+              <span class="state-sub">Pega Refugo 2</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M21_2" style="border-left: 3px solid #ef4444;">
+              <span class="state-name">M21_2</span>
+              <span class="state-sub">Leva Sucata 2</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M21_3" style="border-left: 3px solid #ef4444;">
+              <span class="state-name">M21_3</span>
+              <span class="state-sub">Solta Refugo</span>
+              <div class="state-indicator"></div>
+            </div>
+            <div class="state-badge" id="badge_M22" style="border-left: 3px solid #ef4444;">
+              <span class="state-name">M22</span>
+              <span class="state-sub">Caixa Sucata 2</span>
+              <div class="state-indicator"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PAINEL ASSISTENTE DO ENGENHEIRO / DIAGNÓSTICO -->
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Assistente de Depuração & Análise de Avanço
+          </h2>
+          <span class="tag-rule" id="guardStatus">Intertravamentos OK</span>
+        </div>
+        <div class="diag-box" id="diagOutput">
+          <!-- Logs em tempo real -->
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUNA 3: SAÍDAS FÍSICAS, ROBÔ ABB (DSQC 652) & TIMERS -->
+    <div>
+      
+      <!-- DECODIFICADOR ROBÔ ABB -->
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            Robô ABB IRC5 (DSQC 652)
+          </h2>
+          <span class="tag-rule">BITS %Q0.2 - %Q0.6</span>
+        </div>
+        <div class="robot-decoder">
+          <div class="robot-word" id="robotBinWord">0 0 0 0 | STROBE: 0</div>
+          <div class="robot-desc" id="robotRoutineDesc">Robô em Standby / Home (Nenhuma Rotina)</div>
+        </div>
+      </div>
+
+      <!-- SAÍDAS FÍSICAS (ATUADORES) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Atuadores & Saídas Físicas
+          </h2>
+          <span class="tag-rule">CLP OUTPUTS</span>
+        </div>
+
+        <div class="io-group">
+          <div class="io-group-title">Torno CNC Denford Mirac</div>
+          <div class="out-item">
+            <span>Out_Torno_AbrePorta</span>
+            <div class="led" id="led_Out_Torno_AbrePorta"></div>
+          </div>
+          <div class="out-item">
+            <span>Out_Torno_FechaPorta</span>
+            <div class="led" id="led_Out_Torno_FechaPorta"></div>
+          </div>
+          <div class="out-item">
+            <span>Out_Torno_AbreCastanha</span>
+            <div class="led" id="led_Out_Torno_AbreCastanha"></div>
+          </div>
+          <div class="out-item">
+            <span>Out_Torno_FechaCastanha</span>
+            <div class="led" id="led_Out_Torno_FechaCastanha"></div>
+          </div>
+          <div class="out-item">
+            <span>Out_LinuxCNC_Torneamento_Start</span>
+            <div class="led" id="led_Out_LinuxCNC_Torneamento_Start"></div>
+          </div>
+        </div>
+
+        <div class="io-group">
+          <div class="io-group-title">Fresadora CNC Denford Triac</div>
+          <div class="out-item">
+            <span>Out_Fresa_AbrePorta</span>
+            <div class="led" id="led_Out_Fresa_AbrePorta"></div>
+          </div>
+          <div class="out-item">
+            <span>Out_Fresa_FechaPorta</span>
+            <div class="led" id="led_Out_Fresa_FechaPorta"></div>
+          </div>
+          <div class="out-item">
+            <span>Out_Fresa_AbreMorsa</span>
+            <div class="led" id="led_Out_Fresa_AbreMorsa"></div>
+          </div>
+          <div class="out-item">
+            <span>Out_Fresa_FechaMorsa</span>
+            <div class="led" id="led_Out_Fresa_FechaMorsa"></div>
+          </div>
+          <div class="out-item">
+            <span>Out_LinuxCNC_Fresamento_Start</span>
+            <div class="led" id="led_Out_LinuxCNC_Fresamento_Start"></div>
+          </div>
+        </div>
+
+        <div class="io-group">
+          <div class="io-group-title">Gatilhos de Visão OpenCV</div>
+          <div class="out-item">
+            <span>Out_OpenCV_Trigger_Insp1</span>
+            <div class="led" id="led_Out_OpenCV_Trigger_Insp1"></div>
+          </div>
+          <div class="out-item">
+            <span>Out_OpenCV_Trigger_Insp2</span>
+            <div class="led" id="led_Out_OpenCV_Trigger_Insp2"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CONFIRMAÇÕES MANUAIS DE TEMPO / FIM DE CURSO (TIMER_...) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Confirmações de Tempo / Fim de Curso
+          </h2>
+          <span class="tag-rule">INPUTS BOOL</span>
+        </div>
+
+        <div class="io-item">
+          <div class="io-label">
+            <span class="io-name">Timer_Castanha_Abre</span>
+            <span class="io-desc">Placa do Torno Aberta</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="Timer_Castanha_Abre" onchange="updateInputs()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="io-item">
+          <div class="io-label">
+            <span class="io-name">Timer_Castanha_Fecha</span>
+            <span class="io-desc">Placa do Torno Fechada</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="Timer_Castanha_Fecha" onchange="updateInputs()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="io-item">
+          <div class="io-label">
+            <span class="io-name">Timer_Castanha_Descarga</span>
+            <span class="io-desc">Placa do Torno Aberta na Descarga</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="Timer_Castanha_Descarga" onchange="updateInputs()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="io-item">
+          <div class="io-label">
+            <span class="io-name">Timer_Morsa_Abre</span>
+            <span class="io-desc">Morsa da Fresa Aberta</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="Timer_Morsa_Abre" onchange="updateInputs()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="io-item">
+          <div class="io-label">
+            <span class="io-name">Timer_Morsa_Fecha</span>
+            <span class="io-desc">Morsa da Fresa Fechada</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="Timer_Morsa_Fecha" onchange="updateInputs()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="io-item">
+          <div class="io-label">
+            <span class="io-name">Timer_Morsa_Descarga</span>
+            <span class="io-desc">Morsa da Fresa Aberta na Descarga</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="Timer_Morsa_Descarga" onchange="updateInputs()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // ==============================================================================
+    // MOTOR DE EXECUÇÃO EMULADO DO CLP (REGRAS EXATAS DE PI4_teste.rungs)
+    // ==============================================================================
+
+    // Tabela de Tags do CLP
+    const PLC = {
+      // Inputs
+      EnableIn: true,
+      T_Start: false,
+      Sensor_Tarugo_Entrada: false,
+      Sensor_PortaTorno_Aberta: true,
+      Sensor_PortaTorno_Fechada: false,
+      LinuxCNC_FimTorneamento_M30: false,
+      Sensor_PortaFresa_Aberta: true,
+      Sensor_PortaFresa_Fechada: false,
+      LinuxCNC_FimFresamento_M30: false,
+      Robo_Handshake_DO10_1: false,
+      Robo_Em_Home_DO10_2: true,
+      OpenCV_Torno_Aprovado_OK1: false,
+      OpenCV_Torno_Reprovado_NOK1: false,
+      OpenCV_Final_Aprovado_OK2: false,
+      OpenCV_Final_Reprovado_NOK2: false,
+      Timer_Castanha_Abre: false,
+      Timer_Castanha_Fecha: false,
+      Timer_Castanha_Descarga: false,
+      Timer_Morsa_Abre: false,
+      Timer_Morsa_Fecha: false,
+      Timer_Morsa_Descarga: false,
+
+      // Transições
+      T0: false, T0_1: false, T0_2: false, T1: false, T2: false, T3: false, T3_1: false, T3_2: false,
+      T4: false, T5: false, T5_1: false, T5_2: false, T6: false, T7: false, T7_1: false, T7_2: false,
+      T8: false, T9: false, T10: false, T10_1: false, T10_2: false, T11: false, T12: false, T12_1: false,
+      T12_2: false, T13: false, T14: false, T14_1: false, T14_2: false, T15: false,
+
+      // Memórias de Estado (Selo)
+      M0: false, M1: true, M2: false, M3: true,
+      M4_1: false, M4_2: false, M4_3: false, M5: false, M6: false,
+      M7: true, M8_1: false, M8_2: false, M8_3: false, M9: false,
+      M10_1: false, M10_2: false, M10_3: false, M11: false,
+      M12: true, M13_1: false, M13_2: false, M13_3: false, M14: false, M15: false,
+      M16: true, M17_1: false, M17_2: false, M17_3: false, M18: false,
+      M19_1: false, M19_2: false, M19_3: false, M20: false,
+      M21_1: false, M21_2: false, M21_3: false, M22: false,
+
+      // Rotinas do Robô
+      Rotina1_Carga_Torno: false,
+      Rotina2_Descarga_Torno: false,
+      Rotina3_Descarte_Sucata1: false,
+      Rotina4_Carga_Fresa: false,
+      Rotina5_Descarga_Fresa: false,
+      Rotina6_Entrega_Palete_OK: false,
+      Rotina7_Descarte_Sucata2: false,
+
+      // Saídas Físicas
+      Out_Torno_AbrePorta: false,
+      Out_Torno_FechaPorta: false,
+      Out_Torno_AbreCastanha: false,
+      Out_Torno_FechaCastanha: false,
+      Out_LinuxCNC_Torneamento_Start: false,
+      Out_Fresa_AbrePorta: false,
+      Out_Fresa_FechaPorta: false,
+      Out_Fresa_AbreMorsa: false,
+      Out_Fresa_FechaMorsa: false,
+      Out_LinuxCNC_Fresamento_Start: false,
+      Out_Robo_Bit0_Q0_2: false,
+      Out_Robo_Bit1_Q0_3: false,
+      Out_Robo_Bit2_Q0_4: false,
+      Out_Robo_Bit3_Q0_5: false,
+      Out_Robo_Start_Q0_6: false,
+      Out_OpenCV_Trigger_Insp1: false,
+      Out_OpenCV_Trigger_Insp2: false
+    };
+
+    // Temporizadores IEC TON
+    const Timers = {
+      Timer_Castanha_Abre: { PT: 2000, ET: 0, IN: false, DN: false },
+      Timer_Castanha_Fecha: { PT: 2000, ET: 0, IN: false, DN: false },
+      Timer_Castanha_Descarga: { PT: 2000, ET: 0, IN: false, DN: false },
+      Timer_Morsa_Abre: { PT: 2000, ET: 0, IN: false, DN: false },
+      Timer_Morsa_Fecha: { PT: 2000, ET: 0, IN: false, DN: false },
+      Timer_Morsa_Descarga: { PT: 2000, ET: 0, IN: false, DN: false },
+    };
+
+    let autoRunInterval = null;
+
+    function updateInputs() {
+      PLC.Sensor_Tarugo_Entrada = document.getElementById("Sensor_Tarugo_Entrada").checked;
+      PLC.Sensor_PortaTorno_Aberta = document.getElementById("Sensor_PortaTorno_Aberta").checked;
+      PLC.Sensor_PortaTorno_Fechada = document.getElementById("Sensor_PortaTorno_Fechada").checked;
+      PLC.Sensor_PortaFresa_Aberta = document.getElementById("Sensor_PortaFresa_Aberta").checked;
+      PLC.Sensor_PortaFresa_Fechada = document.getElementById("Sensor_PortaFresa_Fechada").checked;
+      PLC.Robo_Em_Home_DO10_2 = document.getElementById("Robo_Em_Home_DO10_2").checked;
+
+      PLC.Timer_Castanha_Abre = document.getElementById("Timer_Castanha_Abre").checked;
+      PLC.Timer_Castanha_Fecha = document.getElementById("Timer_Castanha_Fecha").checked;
+      PLC.Timer_Castanha_Descarga = document.getElementById("Timer_Castanha_Descarga").checked;
+      PLC.Timer_Morsa_Abre = document.getElementById("Timer_Morsa_Abre").checked;
+      PLC.Timer_Morsa_Fecha = document.getElementById("Timer_Morsa_Fecha").checked;
+      PLC.Timer_Morsa_Descarga = document.getElementById("Timer_Morsa_Descarga").checked;
+    }
+
+    function toggleDoorTorno(open) {
+      document.getElementById("Sensor_PortaTorno_Aberta").checked = open;
+      document.getElementById("Sensor_PortaTorno_Fechada").checked = !open;
+      updateInputs();
+    }
+
+    function toggleDoorFresa(open) {
+      document.getElementById("Sensor_PortaFresa_Aberta").checked = open;
+      document.getElementById("Sensor_PortaFresa_Fechada").checked = !open;
+      updateInputs();
+    }
+
+    function pulseSensor(tag) {
+      PLC[tag] = true;
+      scanCycle(50);
+      setTimeout(() => {
+        PLC[tag] = false;
+        scanCycle(50);
+      }, 300);
+      logDiag(`[PULSO] Sensor disparado manualmente: ${tag}`, "diag-info");
+    }
+
+    function forceAllTimers() {
+      for (let k in Timers) {
+        if (Timers[k].IN) {
+          Timers[k].ET = Timers[k].PT;
+          Timers[k].DN = true;
+        }
+      }
+      logDiag("[TIMER] Temporizadores ativos foram forçados para .DN = 1", "diag-success");
+      scanCycle(50);
+    }
+
+    // ==============================================================================
+    // CICLO DE SCAN LADDER (EXECUTADO A CADA 50ms)
+    // ==============================================================================
+    function scanCycle(deltaMs) {
+      updateInputs();
+
+      // 1. Avaliação das Condições de Transição (com confirmações manuais Timer_...)
+      PLC.T0 = PLC.T_Start && PLC.Sensor_Tarugo_Entrada;
+      PLC.T0_1 = PLC.Timer_Castanha_Abre && PLC.Sensor_PortaTorno_Aberta;
+      PLC.T0_2 = PLC.Robo_Handshake_DO10_1;
+      PLC.T1 = PLC.Timer_Castanha_Fecha && PLC.Sensor_PortaTorno_Fechada && PLC.Robo_Em_Home_DO10_2;
+      PLC.T2 = PLC.LinuxCNC_FimTorneamento_M30;
+      PLC.T3 = PLC.Sensor_PortaTorno_Aberta;
+      PLC.T3_1 = PLC.Robo_Handshake_DO10_1;
+      PLC.T3_2 = PLC.Timer_Castanha_Descarga && PLC.Robo_Handshake_DO10_1;
+      PLC.T4 = PLC.Robo_Em_Home_DO10_2;
+      PLC.T5 = PLC.OpenCV_Torno_Reprovado_NOK1;
+      PLC.T5_1 = PLC.Robo_Handshake_DO10_1;
+      PLC.T5_2 = PLC.Robo_Handshake_DO10_1;
+      PLC.T6 = PLC.Robo_Em_Home_DO10_2;
+      PLC.T7 = PLC.OpenCV_Torno_Aprovado_OK1;
+      PLC.T7_1 = PLC.Timer_Morsa_Abre && PLC.Sensor_PortaFresa_Aberta;
+      PLC.T7_2 = PLC.Robo_Handshake_DO10_1;
+      PLC.T8 = PLC.Timer_Morsa_Fecha && PLC.Sensor_PortaFresa_Fechada && PLC.Robo_Em_Home_DO10_2;
+      PLC.T9 = PLC.LinuxCNC_FimFresamento_M30;
+      PLC.T10 = PLC.Sensor_PortaFresa_Aberta;
+      PLC.T10_1 = PLC.Robo_Handshake_DO10_1;
+      PLC.T10_2 = PLC.Timer_Morsa_Descarga && PLC.Robo_Handshake_DO10_1;
+      PLC.T11 = PLC.Robo_Em_Home_DO10_2;
+      PLC.T12 = PLC.OpenCV_Final_Aprovado_OK2;
+      PLC.T12_1 = PLC.Robo_Handshake_DO10_1;
+      PLC.T12_2 = PLC.Robo_Handshake_DO10_1;
+      PLC.T13 = PLC.Robo_Em_Home_DO10_2;
+      PLC.T14 = PLC.OpenCV_Final_Reprovado_NOK2;
+      PLC.T14_1 = PLC.Robo_Handshake_DO10_1;
+      PLC.T14_2 = PLC.Robo_Handshake_DO10_1;
+      PLC.T15 = PLC.Robo_Em_Home_DO10_2;
+
+      // 3. Recursos Compartilhados e Intertravamentos
+      PLC.M0 = (PLC.T0 || PLC.M0) && !PLC.M4_1;
+      PLC.M3 = !PLC.M4_1 && !PLC.M4_2 && !PLC.M4_3 && !PLC.M5 && !PLC.M6 && !PLC.M8_1;
+      PLC.M7 = !PLC.M8_2 && !PLC.M8_3 && !PLC.M9 && !PLC.M10_1 && !PLC.M13_1;
+      PLC.M12 = !PLC.M13_1 && !PLC.M13_2 && !PLC.M13_3 && !PLC.M14 && !PLC.M15 && !PLC.M17_1;
+      PLC.M16 = !PLC.M17_2 && !PLC.M17_3 && !PLC.M18 && !PLC.M19_1 && !PLC.M21_1;
+
+      // Invariante do Robô: M1 + M2 = 1
+      PLC.M2 = (
+        PLC.M4_1 || PLC.M4_2 || PLC.M4_3 || PLC.M8_1 || PLC.M8_2 || PLC.M8_3 ||
+        PLC.M10_1 || PLC.M10_2 || PLC.M10_3 || PLC.M13_1 || PLC.M13_2 || PLC.M13_3 ||
+        PLC.M17_1 || PLC.M17_2 || PLC.M17_3 || PLC.M19_1 || PLC.M19_2 || PLC.M19_3 ||
+        PLC.M21_1 || PLC.M21_2 || PLC.M21_3
+      );
+      PLC.M1 = !PLC.M2;
+
+      // 4. Etapa 1: Carga e Usinagem do Torno Mirac (Método do Selo)
+      PLC.M4_1 = ((PLC.M0 && PLC.M1 && PLC.M3 && PLC.T0) || PLC.M4_1) && !PLC.M4_2;
+      PLC.M4_2 = ((PLC.M4_1 && PLC.T0_1) || PLC.M4_2) && !PLC.M4_3;
+      PLC.M4_3 = ((PLC.M4_2 && PLC.T0_2) || PLC.M4_3) && !PLC.M5;
+      PLC.M5   = ((PLC.M4_3 && PLC.T1)   || PLC.M5)   && !PLC.M6;
+      PLC.M6   = ((PLC.M5 && PLC.T2)     || PLC.M6)   && !PLC.M8_1;
+
+      // 5. Etapa 2: Descarga Torno -> Visão 1
+      PLC.M8_1 = ((PLC.M6 && PLC.M1 && PLC.M7 && PLC.T3) || PLC.M8_1) && !PLC.M8_2;
+      PLC.M8_2 = ((PLC.M8_1 && PLC.T3_1) || PLC.M8_2) && !PLC.M8_3;
+      PLC.M8_3 = ((PLC.M8_2 && PLC.T3_2) || PLC.M8_3) && !PLC.M9;
+      PLC.M9   = ((PLC.M8_3 && PLC.T4)   || PLC.M9)   && !PLC.M10_1 && !PLC.M13_1;
+
+      // 6. Bifurcação 1: Refugo Sucata 1 (NOK 1)
+      PLC.M10_1 = ((PLC.M9 && PLC.M1 && PLC.T5) || PLC.M10_1) && !PLC.M10_2;
+      PLC.M10_2 = ((PLC.M10_1 && PLC.T5_1)      || PLC.M10_2) && !PLC.M10_3;
+      PLC.M10_3 = ((PLC.M10_2 && PLC.T5_2)      || PLC.M10_3) && !PLC.M11;
+      PLC.M11   = ((PLC.M10_3 && PLC.T6)        || PLC.M11);
+
+      // 7. Etapa 3: Fresa Triac (OK 1)
+      PLC.M13_1 = ((PLC.M9 && PLC.M1 && PLC.M12 && PLC.T7) || PLC.M13_1) && !PLC.M13_2;
+      PLC.M13_2 = ((PLC.M13_1 && PLC.T7_1) || PLC.M13_2) && !PLC.M13_3;
+      PLC.M13_3 = ((PLC.M13_2 && PLC.T7_2) || PLC.M13_3) && !PLC.M14;
+      PLC.M14   = ((PLC.M13_3 && PLC.T8)   || PLC.M14)   && !PLC.M15;
+      PLC.M15   = ((PLC.M14 && PLC.T9)     || PLC.M15)   && !PLC.M17_1;
+
+      // 8. Etapa 4: Descarga Fresa -> Visão 2
+      PLC.M17_1 = ((PLC.M15 && PLC.M1 && PLC.M16 && PLC.T10) || PLC.M17_1) && !PLC.M17_2;
+      PLC.M17_2 = ((PLC.M17_1 && PLC.T10_1) || PLC.M17_2) && !PLC.M17_3;
+      PLC.M17_3 = ((PLC.M17_2 && PLC.T10_2) || PLC.M17_3) && !PLC.M18;
+      PLC.M18   = ((PLC.M17_3 && PLC.T11)   || PLC.M18)   && !PLC.M19_1 && !PLC.M21_1;
+
+      // 9. Bifurcação 2: Palete de Peças Boas (OK 2)
+      PLC.M19_1 = ((PLC.M18 && PLC.M1 && PLC.T12) || PLC.M19_1) && !PLC.M19_2;
+      PLC.M19_2 = ((PLC.M19_1 && PLC.T12_1)       || PLC.M19_2) && !PLC.M19_3;
+      PLC.M19_3 = ((PLC.M19_2 && PLC.T12_2)       || PLC.M19_3) && !PLC.M20;
+      PLC.M20   = ((PLC.M19_3 && PLC.T13)         || PLC.M20);
+
+      // 10. Bifurcação 2: Sucata 2 (NOK 2)
+      PLC.M21_1 = ((PLC.M18 && PLC.M1 && PLC.T14) || PLC.M21_1) && !PLC.M21_2;
+      PLC.M21_2 = ((PLC.M21_1 && PLC.T14_1)       || PLC.M21_2) && !PLC.M21_3;
+      PLC.M21_3 = ((PLC.M21_2 && PLC.T14_2)       || PLC.M21_3) && !PLC.M22;
+      PLC.M22   = ((PLC.M21_3 && PLC.T15)         || PLC.M22);
+
+      // 11. Mapeamento de Saídas Físicas
+      PLC.Out_Torno_AbrePorta = (PLC.M4_1 || PLC.M6);
+      PLC.Out_Torno_FechaPorta = ((PLC.M4_3 && PLC.Robo_Em_Home_DO10_2) || PLC.M5);
+      PLC.Out_Torno_AbreCastanha = (PLC.M4_1 || PLC.M8_2);
+      PLC.Out_Torno_FechaCastanha = (PLC.M4_3 || PLC.M5);
+      PLC.Out_LinuxCNC_Torneamento_Start = (PLC.M5 && PLC.Sensor_PortaTorno_Fechada);
+
+      PLC.Out_Fresa_AbrePorta = (PLC.M13_1 || PLC.M15);
+      PLC.Out_Fresa_FechaPorta = ((PLC.M13_3 && PLC.Robo_Em_Home_DO10_2) || PLC.M14);
+      PLC.Out_Fresa_AbreMorsa = (PLC.M13_1 || PLC.M17_2);
+      PLC.Out_Fresa_FechaMorsa = (PLC.M13_3 || PLC.M14);
+      PLC.Out_LinuxCNC_Fresamento_Start = (PLC.M14 && PLC.Sensor_PortaFresa_Fechada);
+
+      // Rotinas Modulares do Robô
+      PLC.Rotina1_Carga_Torno = (PLC.M4_2 && PLC.Sensor_PortaTorno_Aberta);
+      PLC.Rotina2_Descarga_Torno = ((PLC.M8_1 || PLC.M8_2) && PLC.Sensor_PortaTorno_Aberta);
+      PLC.Rotina3_Descarte_Sucata1 = PLC.M10_2;
+      PLC.Rotina4_Carga_Fresa = (PLC.M13_2 && PLC.Sensor_PortaFresa_Aberta);
+      PLC.Rotina5_Descarga_Fresa = ((PLC.M17_1 || PLC.M17_2) && PLC.Sensor_PortaFresa_Aberta);
+      PLC.Rotina6_Entrega_Palete_OK = PLC.M19_2;
+      PLC.Rotina7_Descarte_Sucata2 = PLC.M21_2;
+
+      // Codificação Binária DSQC 652 (%Q0.2 a %Q0.6)
+      PLC.Out_Robo_Bit0_Q0_2 = (PLC.Rotina1_Carga_Torno || PLC.Rotina3_Descarte_Sucata1 || PLC.Rotina5_Descarga_Fresa || PLC.Rotina7_Descarte_Sucata2);
+      PLC.Out_Robo_Bit1_Q0_3 = (PLC.Rotina2_Descarga_Torno || PLC.Rotina3_Descarte_Sucata1 || PLC.Rotina6_Entrega_Palete_OK || PLC.Rotina7_Descarte_Sucata2);
+      PLC.Out_Robo_Bit2_Q0_4 = (PLC.Rotina4_Carga_Fresa || PLC.Rotina5_Descarga_Fresa || PLC.Rotina6_Entrega_Palete_OK || PLC.Rotina7_Descarte_Sucata2);
+      PLC.Out_Robo_Bit3_Q0_5 = !PLC.EnableIn;
+      PLC.Out_Robo_Start_Q0_6 = PLC.M2;
+
+      PLC.Out_OpenCV_Trigger_Insp1 = (PLC.M9 && PLC.Robo_Em_Home_DO10_2);
+      PLC.Out_OpenCV_Trigger_Insp2 = (PLC.M18 && PLC.Robo_Em_Home_DO10_2);
+
+      // Atualiza Interface Visual
+      renderUI();
+    }
+
+    // ==============================================================================
+    // RENDERIZAÇÃO DA INTERFACE & DIAGNÓSTICO
+    // ==============================================================================
+    function renderUI() {
+      // 1. Badges de Estado
+      const states = [
+        "M0", "M1", "M2", "M3", "M7", "M12", "M16",
+        "M4_1", "M4_2", "M4_3", "M5", "M6",
+        "M8_1", "M8_2", "M8_3", "M9",
+        "M10_1", "M10_2", "M10_3", "M11",
+        "M13_1", "M13_2", "M13_3", "M14", "M15",
+        "M17_1", "M17_2", "M17_3", "M18",
+        "M19_1", "M19_2", "M19_3", "M20",
+        "M21_1", "M21_2", "M21_3", "M22"
+      ];
+      let activeCount = 0;
+      states.forEach(s => {
+        let el = document.getElementById("badge_" + s);
+        if (el) {
+          if (PLC[s]) {
+            el.classList.add("active");
+            activeCount++;
+          } else {
+            el.classList.remove("active");
+          }
+        }
+      });
+      document.getElementById("stateCounter").textContent = `${activeCount} Estados Ativos`;
+
+      // 2. LEDs de Saída
+      const outputs = [
+        "Out_Torno_AbrePorta", "Out_Torno_FechaPorta", "Out_Torno_AbreCastanha", "Out_Torno_FechaCastanha",
+        "Out_LinuxCNC_Torneamento_Start", "Out_Fresa_AbrePorta", "Out_Fresa_FechaPorta", "Out_Fresa_AbreMorsa",
+        "Out_Fresa_FechaMorsa", "Out_LinuxCNC_Fresamento_Start", "Out_OpenCV_Trigger_Insp1", "Out_OpenCV_Trigger_Insp2"
+      ];
+      outputs.forEach(o => {
+        let el = document.getElementById("led_" + o);
+        if (el) {
+          if (PLC[o]) el.classList.add("on");
+          else el.classList.remove("on");
+        }
+      });
+
+      // 3. Temporizadores
+      for (let k in Timers) {
+        let t = Timers[k];
+        let pct = (t.ET / t.PT) * 100;
+        let bar = document.getElementById("bar_" + k);
+        let txt = document.getElementById("txt_" + k);
+        if (bar && txt) {
+          bar.style.width = pct + "%";
+          txt.textContent = `${t.ET} / ${t.PT} ms ${t.DN ? '(DN=1)' : ''}`;
+          if (t.DN) bar.classList.add("done");
+          else bar.classList.remove("done");
+        }
+      }
+
+      // 4. Decodificador do Robô ABB
+      let b0 = PLC.Out_Robo_Bit0_Q0_2 ? 1 : 0;
+      let b1 = PLC.Out_Robo_Bit1_Q0_3 ? 1 : 0;
+      let b2 = PLC.Out_Robo_Bit2_Q0_4 ? 1 : 0;
+      let st = PLC.Out_Robo_Start_Q0_6 ? 1 : 0;
+      let wordVal = (b2 << 2) | (b1 << 1) | b0;
+      document.getElementById("robotBinWord").textContent = `BIT2:${b2}  BIT1:${b1}  BIT0:${b0} | START:${st}`;
+
+      let routineNames = [
+        "Robô em Standby / Home (Nenhuma Rotina)",
+        "Rotina 1: Abastecer Placa do Torno Mirac",
+        "Rotina 2: Retirar do Torno e Levar à Visão 1",
+        "Rotina 3: Descartar Refugo 1 na Sucata 1",
+        "Rotina 4: Coletar da Visão 1 e Abastecer Fresa Triac",
+        "Rotina 5: Retirar da Fresa e Levar à Visão 2",
+        "Rotina 6: Coletar da Visão 2 e Depositar no Palete OK",
+        "Rotina 7: Coletar da Visão 2 e Descartar na Sucata 2"
+      ];
+      let desc = st ? (routineNames[wordVal] || `Rotina Desconhecida (${wordVal})`) : "Robô em Home / Standby (Start=0)";
+      document.getElementById("robotRoutineDesc").textContent = desc;
+
+      // 5. Motor de Diagnóstico e Checagem de Segurança
+      auditSafetyAndProgress();
+    }
+
+    let lastActiveStep = "";
+    function auditSafetyAndProgress() {
+      let guardEl = document.getElementById("guardStatus");
+      let alerts = [];
+
+      // A. Intertravamento de Segurança Porta x Robô em Home
+      if (PLC.Out_Torno_FechaPorta && !PLC.Robo_Em_Home_DO10_2) {
+        alerts.push("⚠️ PERIGO: Comando para fechar porta do Torno ativo com Robô fora de Home!");
+      }
+      if (PLC.Out_Fresa_FechaPorta && !PLC.Robo_Em_Home_DO10_2) {
+        alerts.push("⚠️ PERIGO: Comando para fechar porta da Fresa ativo com Robô fora de Home!");
+      }
+
+      // B. Invariante Robô Livre x Operando
+      if (PLC.M1 && PLC.M2) {
+        alerts.push("⚠️ ERRO DE INVARIANTE: Robô marcado como Livre (M1) e Operando (M2) ao mesmo tempo!");
+      }
+
+      if (alerts.length > 0) {
+        guardEl.textContent = "ALERTA DE SEGURANÇA!";
+        guardEl.style.background = "#991b1b";
+        guardEl.style.color = "#fecaca";
+      } else {
+        guardEl.textContent = "Intertravamentos OK";
+        guardEl.style.background = "#1e293b";
+        guardEl.style.color = "#cbd5e1";
+      }
+
+      // C. Identificação do Passo Ativo e Orientação para Avanço
+      let currentStep = "";
+      let guide = "";
+
+      if (PLC.M4_1) {
+        currentStep = "M4_1 (Abertura da Placa/Porta Torno)";
+        guide = `Aguardando: Timer Castanha (ET=${Timers.Timer_Castanha_Abre.ET}ms) e Porta Torno Aberta.`;
+      } else if (PLC.M4_2) {
+        currentStep = "M4_2 (Robô Carga do Torno)";
+        guide = `Aguardando: Robô confirmar conclusão via pulso DO10_1.`;
+      } else if (PLC.M4_3) {
+        currentStep = "M4_3 (Fechamento da Placa e Porta)";
+        guide = `Aguardando: Timer Aperto (ET=${Timers.Timer_Castanha_Fecha.ET}ms), Porta Fechada e Robô em Home.`;
+      } else if (PLC.M5) {
+        currentStep = "M5 (Torneamento CNC em Andamento)";
+        guide = `Aguardando: LinuxCNC emitir pulso M30 de fim de torneamento (T2).`;
+      } else if (PLC.M6) {
+        currentStep = "M6 (Torno Concluído / Aguarda Descarga)";
+        guide = `Aguardando: Porta Torno Abrir (T3), Robô Livre (M1) e Visão 1 Livre (M7) para iniciar M8_1.`;
+      } else if (PLC.M8_1) {
+        currentStep = "M8_1 (Robô Entra no Torno e Trava Garra na Peça)";
+        guide = `Castanha FECHADA. Aguardando: Robô acoplar e confirmar garra travada via pulso DO10_1 (T3_1).`;
+      } else if (PLC.M8_2) {
+        currentStep = "M8_2 (Castanha Abre e Robô Translada p/ Visão 1)";
+        guide = `Castanha ABERTA. Aguardando: Timer Castanha (ET=${Timers.Timer_Castanha_Descarga.ET}ms) e Robô posicionar na Visão 1 via DO10_1 (T3_2).`;
+      } else if (PLC.M8_3) {
+        currentStep = "M8_3 (Robô Solta Peça e Recua para Home)";
+        guide = `Aguardando: Robô recuar para Home (DO10_2=1).`;
+      } else if (PLC.M9) {
+        currentStep = "M9 (Inspeção 1 OpenCV em Andamento)";
+        guide = `Aguardando: Câmera emitir pulso OK 1 (Peça Aprovada) ou NOK 1 (Refugo).`;
+      } else if (PLC.M10_1) {
+        currentStep = "M10_1 (Robô Coleta Refugo 1)";
+        guide = `Aguardando: Robô confirmar pega do refugo via DO10_1.`;
+      } else if (PLC.M10_2) {
+        currentStep = "M10_2 (Robô Translada p/ Calha Sucata 1)";
+        guide = `Aguardando: Robô chegar sobre a caixa de sucata via DO10_1.`;
+      } else if (PLC.M10_3) {
+        currentStep = "M10_3 (Robô Solta Sucata e Volta Home)";
+        guide = `Aguardando: Robô recuar para Home (DO10_2=1).`;
+      } else if (PLC.M11) {
+        currentStep = "M11 (Peça Descartada na Caixa de Sucata 1)";
+        guide = `Ciclo encerrado na sucata do torno.`;
+      } else if (PLC.M13_1) {
+        currentStep = "M13_1 (Abre Porta e Morsa da Fresadora)";
+        guide = `Aguardando: Timer Morsa (ET=${Timers.Timer_Morsa_Abre.ET}ms) e Porta Fresa Aberta.`;
+      } else if (PLC.M13_2) {
+        currentStep = "M13_2 (Robô Abastece Morsa da Fresa)";
+        guide = `Aguardando: Robô confirmar posicionamento via DO10_1.`;
+      } else if (PLC.M13_3) {
+        currentStep = "M13_3 (Trava Morsa e Fecha Porta Fresa)";
+        guide = `Aguardando: Timer Aperto (ET=${Timers.Timer_Morsa_Fecha.ET}ms), Porta Fechada e Robô em Home.`;
+      } else if (PLC.M14) {
+        currentStep = "M14 (Fresamento CNC dos 4 Furos)";
+        guide = `Aguardando: LinuxCNC da Fresa emitir pulso M30 de fim de fresamento (T9).`;
+      } else if (PLC.M15) {
+        currentStep = "M15 (Fresamento Concluído)";
+        guide = `Aguardando: Porta Fresa Abrir (T10), Robô Livre (M1) e Cabine Visão 2 Livre (M16) para iniciar M17_1.`;
+      } else if (PLC.M17_1) {
+        currentStep = "M17_1 (Robô Entra na Fresa e Trava Garra na Peça)";
+        guide = `Morsa FECHADA. Aguardando: Robô acoplar e confirmar garra travada via pulso DO10_1 (T10_1).`;
+      } else if (PLC.M17_2) {
+        currentStep = "M17_2 (Morsa Abre e Robô Translada p/ Visão 2)";
+        guide = `Morsa ABERTA. Aguardando: Timer Morsa (ET=${Timers.Timer_Morsa_Descarga.ET}ms) e Robô posicionar na Visão 2 via DO10_1 (T10_2).`;
+      } else if (PLC.M17_3) {
+        currentStep = "M17_3 (Robô Solta Peça e Recua para Home)";
+        guide = `Aguardando: Robô em Home (DO10_2=1).`;
+      } else if (PLC.M18) {
+        currentStep = "M18 (Inspeção 2 OpenCV Ativa)";
+        guide = `Aguardando: Câmera emitir pulso OK 2 (Palete) ou NOK 2 (Sucata 2).`;
+      } else if (PLC.M19_1) {
+        currentStep = "M19_1 (Robô Coleta Peça Aprovada Final)";
+        guide = `Aguardando: Robô segurar via DO10_1.`;
+      } else if (PLC.M19_2) {
+        currentStep = "M19_2 (Robô Leva Peça ao Palete)";
+        guide = `Aguardando: Robô posicionar sobre palete via DO10_1.`;
+      } else if (PLC.M19_3) {
+        currentStep = "M19_3 (Robô Solta no Palete e Volta Home)";
+        guide = `Aguardando: Robô em Home (DO10_2=1).`;
+      } else if (PLC.M20) {
+        currentStep = "M20 (Peça Entregue no Palete de Aprovadas)";
+        guide = `🎉 CICLO COMPLETO COM SUCESSO! Peça 100% conforme.`;
+      } else if (PLC.M21_1) {
+        currentStep = "M21_1 (Robô Coleta Refugo da Fresa)";
+        guide = `Aguardando: Robô segurar via DO10_1.`;
+      } else if (PLC.M21_2) {
+        currentStep = "M21_2 (Robô Translada até Sucata 2)";
+        guide = `Aguardando: Robô posicionar sobre calha 2 via DO10_1.`;
+      } else if (PLC.M21_3) {
+        currentStep = "M21_3 (Robô Solta Refugo e Volta Home)";
+        guide = `Aguardando: Robô em Home (DO10_2=1).`;
+      } else if (PLC.M22) {
+        currentStep = "M22 (Refugo Armazenado na Sucata 2)";
+        guide = `Ciclo encerrado na sucata da fresadora.`;
+      } else {
+        currentStep = "Standby (Aguardando Tarugo e Botão Start)";
+        guide = `Coloque a chave 'Sensor_Tarugo_Entrada' em ON e clique em 'PULSO' no T_Start.`;
+      }
+
+      if (currentStep !== lastActiveStep) {
+        logDiag(`[ETAPA] Novo estado ativo: ${currentStep}`, "diag-info");
+        logDiag(`[AVANÇO] ${guide}`, "diag-success");
+        alerts.forEach(a => logDiag(a, "diag-alert"));
+        lastActiveStep = currentStep;
+      }
+    }
+
+    function logDiag(msg, cssClass) {
+      let box = document.getElementById("diagOutput");
+      let d = document.createElement("div");
+      d.className = cssClass || "diag-info";
+      let time = new Date().toLocaleTimeString();
+      d.textContent = `[${time}] ${msg}`;
+      box.insertBefore(d, box.firstChild);
+      if (box.children.length > 50) box.removeChild(box.lastChild);
+    }
+
+    // ==============================================================================
+    // SIMULAÇÃO AUTOMÁTICA PASSO A PASSO
+    // ==============================================================================
+    function autoStep() {
+      // Avança a simulação automaticamente dependendo do que o passo atual estiver esperando
+      if (!PLC.M0 && !PLC.M4_1 && !PLC.M5 && !PLC.M14 && !PLC.M20) {
+        document.getElementById("Sensor_Tarugo_Entrada").checked = true;
+        pulseSensor("T_Start");
+        return;
+      }
+
+      if (PLC.M4_1) {
+        document.getElementById("Timer_Castanha_Abre").checked = true;
+        toggleDoorTorno(true);
+        scanCycle(50);
+        return;
+      }
+
+      if (PLC.M4_2) {
+        document.getElementById("Timer_Castanha_Abre").checked = false;
+        pulseSensor("Robo_Handshake_DO10_1");
+        return;
+      }
+
+      if (PLC.M4_3) {
+        document.getElementById("Timer_Castanha_Fecha").checked = true;
+        toggleDoorTorno(false);
+        document.getElementById("Robo_Em_Home_DO10_2").checked = true;
+        scanCycle(50);
+        return;
+      }
+
+      if (PLC.M5) {
+        document.getElementById("Timer_Castanha_Fecha").checked = false;
+        pulseSensor("LinuxCNC_FimTorneamento_M30");
+        toggleDoorTorno(true);
+        return;
+      }
+
+      if (PLC.M8_1) {
+        document.getElementById("Timer_Castanha_Descarga").checked = true;
+        pulseSensor("Robo_Handshake_DO10_1");
+        return;
+      }
+
+      if (PLC.M8_2) {
+        document.getElementById("Timer_Castanha_Descarga").checked = false;
+        pulseSensor("Robo_Handshake_DO10_1");
+        return;
+      }
+
+      if (PLC.M8_3) {
+        document.getElementById("Robo_Em_Home_DO10_2").checked = true;
+        scanCycle(50);
+        return;
+      }
+
+      if (PLC.M9) {
+        pulseSensor("OpenCV_Torno_Aprovado_OK1");
+        return;
+      }
+
+      if (PLC.M13_1) {
+        document.getElementById("Timer_Morsa_Abre").checked = true;
+        toggleDoorFresa(true);
+        scanCycle(50);
+        return;
+      }
+
+      if (PLC.M13_2) {
+        document.getElementById("Timer_Morsa_Abre").checked = false;
+        pulseSensor("Robo_Handshake_DO10_1");
+        return;
+      }
+
+      if (PLC.M13_3) {
+        document.getElementById("Timer_Morsa_Fecha").checked = true;
+        toggleDoorFresa(false);
+        document.getElementById("Robo_Em_Home_DO10_2").checked = true;
+        scanCycle(50);
+        return;
+      }
+
+      if (PLC.M14) {
+        document.getElementById("Timer_Morsa_Fecha").checked = false;
+        pulseSensor("LinuxCNC_FimFresamento_M30");
+        toggleDoorFresa(true);
+        return;
+      }
+
+      if (PLC.M17_1) {
+        document.getElementById("Timer_Morsa_Descarga").checked = true;
+        pulseSensor("Robo_Handshake_DO10_1");
+        return;
+      }
+
+      if (PLC.M17_2) {
+        document.getElementById("Timer_Morsa_Descarga").checked = false;
+        pulseSensor("Robo_Handshake_DO10_1");
+        return;
+      }
+
+      if (PLC.M17_3) {
+        document.getElementById("Robo_Em_Home_DO10_2").checked = true;
+        scanCycle(50);
+        return;
+      }
+
+      if (PLC.M18) {
+        pulseSensor("OpenCV_Final_Aprovado_OK2");
+        return;
+      }
+
+      if (PLC.M19_1) {
+        pulseSensor("Robo_Handshake_DO10_1");
+        return;
+      }
+
+      if (PLC.M19_2) {
+        pulseSensor("Robo_Handshake_DO10_1");
+        return;
+      }
+
+      if (PLC.M19_3) {
+        document.getElementById("Robo_Em_Home_DO10_2").checked = true;
+        scanCycle(50);
+        return;
+      }
+    }
+
+    function toggleAutoRun() {
+      let btn = document.getElementById("btnAutoRun");
+      if (autoRunInterval) {
+        clearInterval(autoRunInterval);
+        autoRunInterval = null;
+        btn.textContent = "⚡ Simulação Contínua: OFF";
+        btn.classList.remove("btn-success");
+      } else {
+        autoRunInterval = setInterval(() => {
+          autoStep();
+        }, 1200);
+        btn.textContent = "⚡ Simulação Contínua: ON";
+        btn.classList.add("btn-success");
+      }
+    }
+
+    function resetPLC() {
+      if (autoRunInterval) toggleAutoRun();
+      for (let k in PLC) {
+        if (k.startsWith("M") || k.startsWith("T") || k.startsWith("Out_") || k.startsWith("Rotina")) {
+          PLC[k] = false;
+        }
+      }
+      PLC.M1 = true;
+      PLC.M3 = true;
+      PLC.M7 = true;
+      PLC.M12 = true;
+      PLC.M16 = true;
+      PLC.Sensor_PortaTorno_Aberta = true;
+      PLC.Sensor_PortaTorno_Fechada = false;
+      PLC.Sensor_PortaFresa_Aberta = true;
+      PLC.Sensor_PortaFresa_Fechada = false;
+      PLC.Robo_Em_Home_DO10_2 = true;
+
+      document.getElementById("Sensor_Tarugo_Entrada").checked = false;
+      document.getElementById("Timer_Castanha_Abre").checked = false;
+      document.getElementById("Timer_Castanha_Fecha").checked = false;
+      document.getElementById("Timer_Castanha_Descarga").checked = false;
+      document.getElementById("Timer_Morsa_Abre").checked = false;
+      document.getElementById("Timer_Morsa_Fecha").checked = false;
+      document.getElementById("Timer_Morsa_Descarga").checked = false;
+      toggleDoorTorno(true);
+      toggleDoorFresa(true);
+      document.getElementById("Robo_Em_Home_DO10_2").checked = true;
+
+      for (let k in Timers) {
+        Timers[k].ET = 0;
+        Timers[k].DN = false;
+      }
+      logDiag("[RESET] Sistema reinicializado para as condições de repouso.", "diag-info");
+      scanCycle(50);
+    }
+
+    // Inicialização do loop de scan de 50ms
+    setInterval(() => {
+      scanCycle(50);
+    }, 50);
+
+    window.onload = () => {
+      resetPLC();
+      logDiag("Supervisório carregado com sucesso. Pronto para teste do Ladder.", "diag-success");
+    };
+  </script>
+</body>
+</html>

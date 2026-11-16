@@ -575,7 +575,11 @@ js_logic = f"""
 """
 
 # Montagem final do arquivo HTML
-with open("c:/Users/compu/Documents/Vinicius/SSH_linuxCNC/Denford_Mirac_PC/PetriNet/backup_antiga_etapa1/Visualizador_Simulador_Celula.html", "r", encoding="utf-8") as f:
+base_dir = os.path.dirname(os.path.abspath(__file__))
+backup_html = os.path.join(base_dir, "backup_antiga_etapa1", "Visualizador_Simulador_Celula.html")
+target_html = os.path.join(base_dir, "Visualizador_Simulador_Celula.html")
+
+with open(backup_html, "r", encoding="utf-8") as f:
     orig_html = f.read()
 
 # Substituir SVG
@@ -590,7 +594,7 @@ script_end = tail_part.find('</script>')
 
 full_html = header_part + svg_full + tail_part[:script_start] + js_logic + tail_part[script_end:]
 
-with open("c:/Users/compu/Documents/Vinicius/SSH_linuxCNC/Denford_Mirac_PC/PetriNet/Visualizador_Simulador_Celula.html", "w", encoding="utf-8") as f:
+with open(target_html, "w", encoding="utf-8") as f:
     f.write(full_html)
 
 print("HTML Visualizador_Simulador_Celula.html gerado com sucesso!")

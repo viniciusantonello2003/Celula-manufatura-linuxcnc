@@ -48,6 +48,17 @@ Sempre que novas atividades, ensaios de bancada, diagnósticos de hardware, prog
   - Mapeia todas as modificações realizadas.
   - Confirma que o Google Drive e o repositório estão sincronizados, permitindo ao usuário desligar ou mudar de computador em total segurança.
 
+## Diretriz Estrita de Ajustes Finos: Modo de Planejamento (Plan Mode) Obrigatório para Máquina de Estados e Ladder
+Como o projeto atingiu a fase de maturação e ajustes finos:
+**Toda vez que uma solicitação envolver criar, alterar ou editar a Máquina de Estados (Rede de Petri, scripts geradores, XML, simulador HTML) ou a Lógica Ladder (`PI4_teste.rungs`, mapeamento de variáveis, rotinas de controle):**
+1. **Entrar obrigatoriamente em Modo de Planejamento (Plan Mode)** antes de executar qualquer edição em arquivo.
+2. **Apresentar uma proposta prévia detalhada** contendo:
+   - **Objetivo do Ajuste Fino**: O que será alterado e por qual motivo técnico.
+   - **Elementos Impactados**: Quais Lugares ($P_x$), Transições ($T_x$), tags ou Rungs do Ladder serão modificadas.
+   - **Diferenças Exatas**: O antes e o depois das linhas ou parâmetros.
+   - **Impacto no Sistema**: Garantia de que as propriedades formais (1-Safe, invariantes de recursos do robô e integridade da lógica) serão rigorosamente mantidas.
+3. **Solicitar autorização expressa do usuário Vinicius** e aguardar a sua aprovação antes de aplicar qualquer alteração nos arquivos do projeto.
+
 ## Diretriz de Segurança: Comandos no Terminal do Computador Linux (SSH / Local)
 Toda vez que uma solicitação envolver executar comandos no terminal do computador Linux (seja remotamente via SSH ou no terminal da máquina física):
 1. **Entrar obrigatoriamente em Modo de Planejamento (Plan Mode)** antes de qualquer execução.
