@@ -1,0 +1,91 @@
+﻿Name;Path;Data Type;Logical Address;Comment
+EnableIn;Default tag table;BOOL;%M10.0;Enable Input - System Defined Parameter
+EnableOut;Default tag table;BOOL;%M10.1;Enable Output - System Defined Parameter
+T_Start;Default tag table;BOOL;%M10.2;Botao de Partida / Start do Ciclo
+Botao_Emergencia_NF;Default tag table;BOOL;%M10.3;Botao de Parada de Emergencia Cogumelo (Contato NF - Normal Fechado, 1 = Seguro, 0 = Acionado)
+Botao_Reset_Rearme;Default tag table;BOOL;%M10.4;Botao de Rearme / Reset do Circuito de Seguranca (Contato NA - Normal Aberto)
+Botao_Pausa;Default tag table;BOOL;%M10.5;Botao de Pausa de Ciclo Operacional (Contato NA - Normal Aberto)
+Sensor_Tarugo_Entrada;Default tag table;BOOL;%M10.6;Sensor optico de peca presente na bancada de entrada
+Sensor_PortaTorno_Aberta;Default tag table;BOOL;%M10.7;Fim de curso indutivo da porta aberta do Torno Mirac
+Sensor_PortaTorno_Fechada;Default tag table;BOOL;%M11.0;Fim de curso indutivo da porta fechada do Torno Mirac
+LinuxCNC_FimTorneamento_M30;Default tag table;BOOL;%M11.1;Retorno LinuxCNC fim de torneamento M30 (halui.program.is-idle)
+Sensor_PortaFresa_Aberta;Default tag table;BOOL;%M11.2;Fim de curso indutivo da porta aberta da Fresadora Triac
+Sensor_PortaFresa_Fechada;Default tag table;BOOL;%M11.3;Fim de curso indutivo da porta fechada da Fresadora Triac
+LinuxCNC_FimFresamento_M30;Default tag table;BOOL;%M11.4;Retorno LinuxCNC fim de furacao M30 (halui.program.is-idle)
+Robo_Handshake_DO10_1;Default tag table;BOOL;%M11.5;Retorno fisico DO10_1 do Robo ABB (entrada %I0.1 do CLP) confirmando fim da movimentacao programada
+Robo_Em_Home_DO10_2;Default tag table;BOOL;%M11.6;Retorno fisico DO10_2 do Robo ABB (entrada %I0.2 do CLP) confirmando robo em posicao segura Home
+OpenCV_Torno_Aprovado_OK1;Default tag table;BOOL;%M11.7;Flag OpenCV Inspecao 1 Aprovada (diametros e tolerancias OK)
+OpenCV_Torno_Reprovado_NOK1;Default tag table;BOOL;%M12.0;Flag OpenCV Inspecao 1 Reprovada (fora de cota -> Sucata 1)
+OpenCV_Final_Aprovado_OK2;Default tag table;BOOL;%M12.1;Flag OpenCV Inspecao 2 Aprovada (4 furos conformes -> Palete OK)
+OpenCV_Final_Reprovado_NOK2;Default tag table;BOOL;%M12.2;Flag OpenCV Inspecao 2 Reprovada (defeito furacao -> Sucata 2)
+Timer_Castanha_Abre;Default tag table;BOOL;%M12.3;Confirmacao manual / Fim de curso placa do Torno Aberta
+Timer_Castanha_Fecha;Default tag table;BOOL;%M12.4;Confirmacao manual / Fim de curso placa do Torno Fechada
+Timer_Castanha_Descarga;Default tag table;BOOL;%M12.5;Confirmacao manual / Fim de curso placa do Torno Aberta na Descarga
+Timer_Morsa_Abre;Default tag table;BOOL;%M12.6;Confirmacao manual / Fim de curso morsa da Fresa Aberta
+Timer_Morsa_Fecha;Default tag table;BOOL;%M12.7;Confirmacao manual / Fim de curso morsa da Fresa Fechada
+Timer_Morsa_Descarga;Default tag table;BOOL;%M13.0;Confirmacao manual / Fim de curso morsa da Fresa Aberta na Descarga
+Out_Sinalizacao_Emergencia;Default tag table;BOOL;%M13.1;Saida fisica de alarme / torre luminosa indicando Parada de Emergencia ativa
+Out_Torno_AbrePorta;Default tag table;BOOL;%M13.2;Comando eletrovalvula pneumatica para abrir porta do Torno Mirac
+Out_Torno_FechaPorta;Default tag table;BOOL;%M13.3;Comando eletrovalvula pneumatica para fechar porta do Torno Mirac (Intertravado com Robo em Home)
+Out_Torno_AbreCastanha;Default tag table;BOOL;%M13.4;Comando eletrovalvula pneumatica para abrir placa de castanhas
+Out_Torno_FechaCastanha;Default tag table;BOOL;%M13.5;Comando eletrovalvula pneumatica para fechar e travar castanhas
+Out_LinuxCNC_Torneamento_Start;Default tag table;BOOL;%M13.6;Disparo de inicio de usinagem G-code no LinuxCNC do Torno
+Out_Fresa_AbrePorta;Default tag table;BOOL;%M13.7;Comando eletrovalvula pneumatica para abrir porta da Fresadora
+Out_Fresa_FechaPorta;Default tag table;BOOL;%M14.0;Comando eletrovalvula pneumatica para fechar porta da Fresadora (Intertravado com Robo em Home)
+Out_Fresa_AbreMorsa;Default tag table;BOOL;%M14.1;Comando eletrovalvula pneumatica para abrir morsa da Fresadora
+Out_Fresa_FechaMorsa;Default tag table;BOOL;%M14.2;Comando eletrovalvula pneumatica para travar morsa da Fresadora
+Out_LinuxCNC_Fresamento_Start;Default tag table;BOOL;%M14.3;Disparo de inicio de furacao G-code no LinuxCNC da Fresadora
+Out_Robo_Bit0_Q0_2;Default tag table;BOOL;%M14.4;Saida fisica %Q0.2 (DI10_9 no Robo) - Bit 0 de selecao de rotina
+Out_Robo_Bit1_Q0_3;Default tag table;BOOL;%M14.5;Saida fisica %Q0.3 (DI10_10 no Robo) - Bit 1 de selecao de rotina
+Out_Robo_Bit2_Q0_4;Default tag table;BOOL;%M14.6;Saida fisica %Q0.4 (DI10_11 no Robo) - Bit 2 de selecao de rotina
+Out_Robo_Bit3_Q0_5;Default tag table;BOOL;%M14.7;Saida fisica %Q0.5 (DI10_12 no Robo) - Bit 3 de selecao de rotina
+Out_Robo_Start_Q0_6;Default tag table;BOOL;%M15.0;Saida fisica %Q0.6 (DI10_13 no Robo) - Habilitacao / Start de Rotina
+Out_OpenCV_Trigger_Insp1;Default tag table;BOOL;%M15.1;Gatilho de disparo de captura e analise na Estacao de Visao 1
+Out_OpenCV_Trigger_Insp2;Default tag table;BOOL;%M15.2;Gatilho de disparo de captura e analise na Cabine de Visao 2
+M0;Default tag table;BOOL;%M15.3;Memoria P0 (Peca Detectada na Entrada)
+M1;Default tag table;BOOL;%M15.4;Memoria P1 (Robo ABB Livre / Standby em Home)
+M2;Default tag table;BOOL;%M15.5;Memoria P2 (Robo ABB Operando / Em Movimento)
+M3;Default tag table;BOOL;%M15.6;Memoria P3 (Torno Mirac Livre / Aguardando Carga)
+M5;Default tag table;BOOL;%M15.7;Memoria P5 (Torneamento em Andamento no LinuxCNC)
+M6;Default tag table;BOOL;%M16.0;Memoria P6 (Torneamento Concluido / Aguarda Descarga)
+M7;Default tag table;BOOL;%M16.1;Memoria P7 (Estacao Inspecao 1 Livre)
+M9;Default tag table;BOOL;%M16.2;Memoria P9 (Inspecao Dimensional 1 OpenCV em Andamento)
+M11;Default tag table;BOOL;%M16.3;Memoria P11 (Caixa de Sucata 1 do Torno)
+M12;Default tag table;BOOL;%M16.4;Memoria P12 (Fresadora Triac Livre / Aguardando Carga)
+M14;Default tag table;BOOL;%M16.5;Memoria P14 (Fresamento dos 4 Furos em Andamento)
+M15;Default tag table;BOOL;%M16.6;Memoria P15 (Fresamento Concluido / Aguarda Descarga)
+M16;Default tag table;BOOL;%M16.7;Memoria P16 (Cabine Inspecao 2 Livre)
+M18;Default tag table;BOOL;%M17.0;Memoria P18 (Inspecao Final 2 OpenCV em Andamento)
+M20;Default tag table;BOOL;%M17.1;Memoria P20 (Palete de Pecas Aprovadas Conformes)
+M22;Default tag table;BOOL;%M17.2;Memoria P22 (Caixa de Sucata 2 da Fresa)
+Circuito_Seguranca_OK;Default tag table;BOOL;%M17.3;Flag interna de seguranca armada e ciclo autorizado (NR-12 / IEC 60204-1)
+T0;Default tag table;BOOL;%M17.4;Transicao T0 (Partida de ciclo com peca na entrada)
+T0_1;Default tag table;BOOL;%M17.5;Transicao T0_1 (Porta Torno aberta + Castanha aberta via Timer 2s)
+T1;Default tag table;BOOL;%M17.6;Transicao T1 (Castanha fechada via Timer 2s + Porta fechada + Robo Home DO10_2)
+T3_2;Default tag table;BOOL;%M17.7;Transicao T3_2 (Placa aberta via Timer 2s + Robo posicionou na Visao 1 via DO10_1)
+T7_1;Default tag table;BOOL;%M18.0;Transicao T7_1 (Morsa Fresa aberta via Timer 2s + Porta Fresa aberta)
+T8;Default tag table;BOOL;%M18.1;Transicao T8 (Morsa travada via Timer 2s + Porta Fresa fechada + Robo Home DO10_2)
+T10_2;Default tag table;BOOL;%M18.2;Transicao T10_2 (Morsa aberta via Timer 2s + Robo posicionou na Visao 2 via DO10_1)
+Rotina1_Carga_Torno;Default tag table;BOOL;%M18.3;Flag ativa durante a tarefa de carga do Torno Mirac
+Rotina2_Descarga_Torno;Default tag table;BOOL;%M18.4;Flag ativa durante a tarefa de descarregamento do Torno p/ Visao 1
+Rotina3_Descarte_Sucata1;Default tag table;BOOL;%M18.5;Flag ativa durante o descarte de peca reprovada na Sucata 1
+Rotina4_Carga_Fresa;Default tag table;BOOL;%M18.6;Flag ativa durante a tarefa de carga da Fresadora Triac
+Rotina5_Descarga_Fresa;Default tag table;BOOL;%M18.7;Flag ativa durante o descarregamento da Fresa p/ Visao 2
+Rotina6_Entrega_Palete_OK;Default tag table;BOOL;%M19.0;Flag ativa durante a entrega no Palete de Pecas Aprovadas
+Rotina7_Descarte_Sucata2;Default tag table;BOOL;%M19.1;Flag ativa durante o descarte de peca defeituosa na Sucata 2
+M4_1;Default tag table;BOOL;%M19.2;Memoria P4_1 (Torno - Abre Porta e Castanha)
+M4_2;Default tag table;BOOL;%M19.3;Memoria P4_2 (Torno - Robo Alimenta Peca)
+M4_3;Default tag table;BOOL;%M19.4;Memoria P4_3 (Torno - Fecha Castanha e Porta)
+M8_1;Default tag table;BOOL;%M19.5;Memoria P8_1 (Torno - Robo Engata Garra na Peca)
+M8_2;Default tag table;BOOL;%M19.6;Memoria P8_2 (Descarga Torno - Placa Abre e Leva p/ Insp 1)
+M8_3;Default tag table;BOOL;%M19.7;Memoria P8_3 (Descarga Torno - Solta no Berco e Home)
+M10;Default tag table;BOOL;%M20.0;Memoria P10 (Sucata 1 - Robo Descarta Refugo do Torno)
+M13_1;Default tag table;BOOL;%M20.1;Memoria P13_1 (Fresa - Abre Porta e Morsa)
+M13_2;Default tag table;BOOL;%M20.2;Memoria P13_2 (Fresa - Robo Alimenta Peca)
+M13_3;Default tag table;BOOL;%M20.3;Memoria P13_3 (Fresa - Fecha Morsa e Porta)
+M17_1;Default tag table;BOOL;%M20.4;Memoria P17_1 (Fresa - Robo Engata Garra na Peca)
+M17_2;Default tag table;BOOL;%M20.5;Memoria P17_2 (Descarga Fresa - Morsa Abre e Leva p/ Insp 2)
+M17_3;Default tag table;BOOL;%M20.6;Memoria P17_3 (Descarga Fresa - Solta na Mesa e Home)
+M19;Default tag table;BOOL;%M20.7;Memoria P19 (Palete OK - Robo Paletiza Peca Aprovada)
+M21;Default tag table;BOOL;%M21.0;Memoria P21 (Sucata 2 - Robo Descarta Refugo da Fresa)
+Out_OpenCV_Peca_Removida;Default tag table;BOOL;%M21.1;Aviso de peca removida da bancada de inspecao para o Sistema de Visao OpenCV

@@ -7,7 +7,7 @@ MODULE TesteEnxuto4Rotinas
     ! DI10_10 -> Rotina 2
     ! DI10_11 -> Rotina 3
     ! DI10_12 -> Rotina 4
-    ! DO10_1  -> Pulso de Fim de Ciclo (0.5s)
+    ! DO10_10 -> Pulso de Fim de Ciclo (0.5s) -> %I0.1 do Twido
     ! =========================================================================
 
     ! Pontos base (no pendant basta ir no Jogging e dar ModPos em cada um)
@@ -41,9 +41,9 @@ MODULE TesteEnxuto4Rotinas
                 WaitDI DI10_12, 0;
             ENDIF
 
-            ! Retorna ao Home e da o pulso de confirmacao para o CLP
+            ! Retorna ao Home e da o pulso de confirmacao para o CLP (%I0.1)
             MoveJ pHome, v200, fine, tool0;
-            PulseDO \PLength:=0.5, DO10_1;
+            PulseDO \PLength:=0.5, DO10_10;
 
         ENDWHILE
     ENDPROC

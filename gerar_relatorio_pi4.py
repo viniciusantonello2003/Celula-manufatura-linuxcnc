@@ -653,7 +653,7 @@ def create_report():
     )
 
     # Salvando documento .docx localmente
-    out_docx_local = r"c:\Users\compu\Documents\Vinicius\SSH_linuxCNC\documentacao\Relatorio_Consolidado_Atividades_PI4.docx"
+    out_docx_local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "documentacao", "Relatorio_Consolidado_Atividades_PI4.docx")
     doc.save(out_docx_local)
     print(f"Documento DOCX salvo com sucesso em: {out_docx_local}")
 

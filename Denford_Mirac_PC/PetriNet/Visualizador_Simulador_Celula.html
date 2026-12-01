@@ -140,6 +140,19 @@
         Reset M₀
       </button>
 
+      <!-- BOTOES NR-12: EMERGENCIA, PAUSA E REARME -->
+      <button id="btnEStop" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white font-bold text-xs shadow-md border border-red-500 transition flex items-center gap-1">
+        <span>🛑 E-Stop</span>
+      </button>
+
+      <button id="btnPause" class="px-2.5 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 text-amber-300 font-semibold text-xs border border-amber-500/40 transition flex items-center gap-1">
+        <span>⏸️ Pausa</span>
+      </button>
+
+      <button id="btnRearme" class="px-2.5 py-1.5 rounded-lg bg-cyan-700/40 hover:bg-cyan-600/60 text-cyan-200 font-semibold text-xs border border-cyan-500/40 transition flex items-center gap-1" title="Rearmar circuito de seguranca">
+        <span>🔄 Rearme</span>
+      </button>
+
       <button id="btnAuto" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5">
         <span id="autoIcon">▶</span>
         <span id="autoText">Auto-Execução</span>
@@ -264,7 +277,7 @@
 
     <!-- SVG Viewport -->
     <div id="viewport" class="w-full h-full grab-cursor overflow-hidden flex items-center justify-center">
-            <svg id="svgPetri" viewBox="-120 0 4750 700" class="w-full h-full select-none" style="transform-origin: 0 0;">
+            <svg id="svgPetri" viewBox="-120 0 4410 700" class="w-full h-full select-none" style="transform-origin: 0 0;">
         <defs>
           <marker id="arr-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#94a3b8" />
@@ -283,54 +296,54 @@
           </pattern>
         </defs>
 
-        <rect x="-120" y="0" width="4750" height="700" fill="url(#grid)" />
+        <rect x="-120" y="0" width="4410" height="700" fill="url(#grid)" />
 
         <!-- ==================== ARCOS COM ROTEAMENTO ORTOGONAL PCB ==================== -->
         <g id="arcs">
           <g stroke="#94a3b8" stroke-width="2.2" fill="none" marker-end="url(#arr-flow)">
-            <line x1="-30" y1="275" x2="58" y2="275" /> <line x1="90" y1="275" x2="158" y2="275" /> <line x1="170" y1="275" x2="258" y2="275" /> <line x1="290" y1="275" x2="358" y2="275" /> <line x1="370" y1="275" x2="458" y2="275" /> <line x1="490" y1="275" x2="558" y2="275" /> <line x1="570" y1="275" x2="658" y2="275" /> <line x1="690" y1="275" x2="758" y2="275" /> <line x1="770" y1="275" x2="858" y2="275" /> <line x1="890" y1="275" x2="958" y2="275" /> <line x1="970" y1="275" x2="1058" y2="275" /> <line x1="1090" y1="275" x2="1158" y2="275" /> <line x1="1170" y1="275" x2="1258" y2="275" /> <line x1="1290" y1="275" x2="1358" y2="275" /> <line x1="1370" y1="275" x2="1458" y2="275" /> <line x1="1490" y1="275" x2="1558" y2="275" /> <line x1="1570" y1="275" x2="1658" y2="275" /> <line x1="1690" y1="275" x2="1758" y2="275" /> <line x1="1770" y1="275" x2="1858" y2="275" /> <path d="M 1890 275 L 1920 275 L 1920 430 L 1978 430" /> <line x1="1990" y1="430" x2="2078" y2="430" /> <line x1="2110" y1="430" x2="2178" y2="430" /> <line x1="2190" y1="430" x2="2278" y2="430" /> <line x1="2310" y1="430" x2="2378" y2="430" /> <line x1="2390" y1="430" x2="2478" y2="430" /> <line x1="2510" y1="430" x2="2578" y2="430" /> <line x1="2590" y1="430" x2="2678" y2="430" /> <line x1="1890" y1="275" x2="1978" y2="275" /> <line x1="1990" y1="275" x2="2078" y2="275" /> <line x1="2110" y1="275" x2="2178" y2="275" /> <line x1="2190" y1="275" x2="2278" y2="275" /> <line x1="2310" y1="275" x2="2378" y2="275" /> <line x1="2390" y1="275" x2="2478" y2="275" /> <line x1="2510" y1="275" x2="2578" y2="275" /> <line x1="2590" y1="275" x2="2678" y2="275" /> <line x1="2710" y1="275" x2="2778" y2="275" /> <line x1="2790" y1="275" x2="2878" y2="275" /> <line x1="2910" y1="275" x2="2978" y2="275" /> <line x1="2990" y1="275" x2="3078" y2="275" /> <line x1="3110" y1="275" x2="3178" y2="275" /> <line x1="3190" y1="275" x2="3278" y2="275" /> <line x1="3310" y1="275" x2="3378" y2="275" /> <line x1="3390" y1="275" x2="3478" y2="275" /> <line x1="3510" y1="275" x2="3578" y2="275" /> <line x1="3590" y1="275" x2="3678" y2="275" /> <path d="M 3710 275 L 3740 275 L 3740 160 L 3798 160" /> <line x1="3810" y1="160" x2="3898" y2="160" /> <line x1="3930" y1="160" x2="3998" y2="160" /> <line x1="4010" y1="160" x2="4098" y2="160" /> <line x1="4130" y1="160" x2="4198" y2="160" /> <line x1="4210" y1="160" x2="4298" y2="160" /> <line x1="4330" y1="160" x2="4398" y2="160" /> <line x1="4410" y1="160" x2="4498" y2="160" /> <path d="M 3710 275 L 3740 275 L 3740 390 L 3798 390" /> <line x1="3810" y1="390" x2="3898" y2="390" /> <line x1="3930" y1="390" x2="3998" y2="390" /> <line x1="4010" y1="390" x2="4098" y2="390" /> <line x1="4130" y1="390" x2="4198" y2="390" /> <line x1="4210" y1="390" x2="4298" y2="390" /> <line x1="4330" y1="390" x2="4398" y2="390" /> <line x1="4410" y1="390" x2="4498" y2="390" />
+            <line x1="-30" y1="275" x2="58" y2="275" /> <line x1="90" y1="275" x2="158" y2="275" /> <line x1="170" y1="275" x2="258" y2="275" /> <line x1="290" y1="275" x2="358" y2="275" /> <line x1="370" y1="275" x2="458" y2="275" /> <line x1="490" y1="275" x2="558" y2="275" /> <line x1="570" y1="275" x2="658" y2="275" /> <line x1="690" y1="275" x2="758" y2="275" /> <line x1="770" y1="275" x2="858" y2="275" /> <line x1="890" y1="275" x2="958" y2="275" /> <line x1="970" y1="275" x2="1058" y2="275" /> <line x1="1090" y1="275" x2="1158" y2="275" /> <line x1="1170" y1="275" x2="1258" y2="275" /> <line x1="1290" y1="275" x2="1358" y2="275" /> <line x1="1370" y1="275" x2="1458" y2="275" /> <line x1="1490" y1="275" x2="1558" y2="275" /> <line x1="1570" y1="275" x2="1658" y2="275" /> <line x1="1690" y1="275" x2="1758" y2="275" /> <line x1="1770" y1="275" x2="1858" y2="275" /> <path d="M 1890 275 L 1920 275 L 1920 430 L 1978 430" /> <line x1="1990" y1="430" x2="2098" y2="430" /> <line x1="2130" y1="430" x2="2218" y2="430" /> <line x1="2230" y1="430" x2="2338" y2="430" /> <line x1="1890" y1="275" x2="1978" y2="275" /> <line x1="1990" y1="275" x2="2078" y2="275" /> <line x1="2110" y1="275" x2="2178" y2="275" /> <line x1="2190" y1="275" x2="2278" y2="275" /> <line x1="2310" y1="275" x2="2378" y2="275" /> <line x1="2390" y1="275" x2="2478" y2="275" /> <line x1="2510" y1="275" x2="2578" y2="275" /> <line x1="2590" y1="275" x2="2678" y2="275" /> <line x1="2710" y1="275" x2="2778" y2="275" /> <line x1="2790" y1="275" x2="2878" y2="275" /> <line x1="2910" y1="275" x2="2978" y2="275" /> <line x1="2990" y1="275" x2="3078" y2="275" /> <line x1="3110" y1="275" x2="3178" y2="275" /> <line x1="3190" y1="275" x2="3278" y2="275" /> <line x1="3310" y1="275" x2="3378" y2="275" /> <line x1="3390" y1="275" x2="3478" y2="275" /> <line x1="3510" y1="275" x2="3578" y2="275" /> <line x1="3590" y1="275" x2="3678" y2="275" /> <path d="M 3710 275 L 3740 275 L 3740 160 L 3798 160" /> <line x1="3810" y1="160" x2="3918" y2="160" /> <line x1="3950" y1="160" x2="4038" y2="160" /> <line x1="4050" y1="160" x2="4158" y2="160" /> <path d="M 3710 275 L 3740 275 L 3740 390 L 3798 390" /> <line x1="3810" y1="390" x2="3918" y2="390" /> <line x1="3950" y1="390" x2="4038" y2="390" /> <line x1="4050" y1="390" x2="4158" y2="390" />
           </g>
           <g stroke="#38bdf8" stroke-width="2" fill="none" marker-end="url(#arr-mach)">
-            <path d="M 860 85 L 165 50 L 165 258" /> <path d="M 1365 260 L 1365 85 L 892 85" /> <path d="M 1860 85 L 1165 50 L 1165 258" /> <path d="M 1985 260 L 1985 85 L 1892 85" /> <path d="M 2385 415 L 2385 50 L 1880 50 L 1880 68" /> <path d="M 2680 85 L 1985 50 L 1985 258" /> <path d="M 3185 260 L 3185 85 L 2712 85" /> <path d="M 3680 85 L 2985 50 L 2985 258" /> <path d="M 4205 145 L 4205 85 L 3712 85" /> <path d="M 4205 375 L 4205 50 L 3700 50 L 3700 68" />
+            <path d="M 860 85 L 165 50 L 165 258" /> <path d="M 1365 260 L 1365 85 L 892 85" /> <path d="M 1860 85 L 1165 50 L 1165 258" /> <path d="M 2185 260 L 2185 85 L 1892 85" /> <path d="M 2225 415 L 2225 50 L 1880 50 L 1880 68" /> <path d="M 2680 85 L 1985 50 L 1985 258" /> <path d="M 3185 260 L 3185 85 L 2712 85" /> <path d="M 3680 85 L 2985 50 L 2985 258" /> <path d="M 4045 145 L 4045 85 L 3712 85" /> <path d="M 4045 375 L 4045 50 L 3700 50 L 3700 68" />
           </g>
           <g stroke="#4ade80" stroke-width="1.9" fill="none" marker-end="url(#arr-rob-start)">
-            <path d="M 165 290 L 165 470 L 2400.0 485" /> <path d="M 1165 290 L 1165 470 L 2400.0 485" /> <path d="M 1985 445 L 1985 470 L 2400.0 485" /> <path d="M 1985 290 L 1985 470 L 2400.0 485" /> <path d="M 2985 290 L 2985 470 L 2400.0 485" /> <path d="M 3805 175 L 3805 470 L 2400.0 485" /> <path d="M 3805 405 L 3805 470 L 2400.0 485" />
+            <path d="M 165 290 L 165 470 L 2230.0 485" /> <path d="M 1165 290 L 1165 470 L 2230.0 485" /> <path d="M 1985 445 L 1985 470 L 2230.0 485" /> <path d="M 1985 290 L 1985 470 L 2230.0 485" /> <path d="M 2985 290 L 2985 470 L 2230.0 485" /> <path d="M 3805 175 L 3805 470 L 2230.0 485" /> <path d="M 3805 405 L 3805 470 L 2230.0 485" /> <path d="M 2020.0 575 L 765 575 L 765 292" stroke-dasharray="3,3" /> <path d="M 2020.0 575 L 1765 575 L 1765 292" stroke-dasharray="3,3" /> <path d="M 2020.0 575 L 2225 575 L 2225 447" stroke-dasharray="3,3" /> <path d="M 2020.0 575 L 2585 575 L 2585 292" stroke-dasharray="3,3" /> <path d="M 2020.0 575 L 3585 575 L 3585 292" stroke-dasharray="3,3" /> <path d="M 2020.0 575 L 4045 575 L 4045 177" stroke-dasharray="3,3" /> <path d="M 2020.0 575 L 4045 575 L 4045 407" stroke-dasharray="3,3" />
           </g>
           <g stroke="#fb923c" stroke-width="1.9" fill="none" marker-end="url(#arr-rob-end)">
-            <path d="M 765 290 L 765 560 L 2160.0 575" /> <path d="M 1765 290 L 1765 560 L 2160.0 575" /> <path d="M 2585 445 L 2585 560 L 2160.0 575" /> <path d="M 2585 290 L 2585 560 L 2160.0 575" /> <path d="M 3585 290 L 3585 560 L 2160.0 575" /> <path d="M 4405 175 L 4405 560 L 2160.0 575" /> <path d="M 4405 405 L 4405 560 L 2160.0 575" /> <path d="M 2160.0 575 L 155 560 L 155 275 L 158 275" /> <path d="M 2160.0 575 L 1155 560 L 1155 275 L 1158 275" /> <path d="M 2160.0 575 L 1975 560 L 1975 430 L 1978 430" /> <path d="M 2160.0 575 L 1975 560 L 1975 275 L 1978 275" /> <path d="M 2160.0 575 L 2975 560 L 2975 275 L 2978 275" /> <path d="M 2160.0 575 L 3795 560 L 3795 160 L 3798 160" /> <path d="M 2160.0 575 L 3795 560 L 3795 390 L 3798 390" />
+            <path d="M 765 290 L 765 560 L 1990.0 575" /> <path d="M 1765 290 L 1765 560 L 1990.0 575" /> <path d="M 2225 445 L 2225 560 L 1990.0 575" /> <path d="M 2585 290 L 2585 560 L 1990.0 575" /> <path d="M 3585 290 L 3585 560 L 1990.0 575" /> <path d="M 4045 175 L 4045 560 L 1990.0 575" /> <path d="M 4045 405 L 4045 560 L 1990.0 575" />
           </g>
         </g>
 
         <!-- ==================== LUGARES ==================== -->
         <g id="places">
           <g id="gp_P3" transform="translate(860, 70)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
   <circle id="tk_P3" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
-  <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P3: Torno Mirac Livre</text>
+  <text x="15" y="-8" font-size="11" font-weight="700" text-anchor="middle" fill="#38bdf8">P3: Torno Livre</text>
 </g> <g id="gp_P7" transform="translate(1860, 70)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
-  <circle id="tk_P7" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
-  <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P7: Estação Inspeção 1 Livre</text>
+  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#c084fc" stroke-width="2" />
+  <circle id="tk_P7" cx="15" cy="15" r="5.5" fill="#c084fc" class="token-dot" />
+  <text x="15" y="-8" font-size="11" font-weight="700" text-anchor="middle" fill="#c084fc">P7: Insp 1 Livre</text>
 </g> <g id="gp_P12" transform="translate(2680, 70)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
-  <circle id="tk_P12" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
-  <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P12: Fresa Triac Livre</text>
+  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#fbbf24" stroke-width="2" />
+  <circle id="tk_P12" cx="15" cy="15" r="5.5" fill="#fbbf24" class="token-dot" />
+  <text x="15" y="-8" font-size="11" font-weight="700" text-anchor="middle" fill="#fbbf24">P12: Fresa Livre</text>
 </g> <g id="gp_P16" transform="translate(3680, 70)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
-  <circle id="tk_P16" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
-  <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P16: Cabine Inspeção 2 Livre</text>
-</g> <g id="gp_P2" transform="translate(2400.0, 480)">
-  <circle cx="15" cy="15" r="18" fill="#431407" stroke="#fb923c" stroke-width="3" />
+  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#c084fc" stroke-width="2" />
+  <circle id="tk_P16" cx="15" cy="15" r="5.5" fill="#c084fc" class="token-dot" />
+  <text x="15" y="-8" font-size="11" font-weight="700" text-anchor="middle" fill="#c084fc">P16: Insp 2 Livre</text>
+</g> <g id="gp_P2" transform="translate(2230.0, 480)">
+  <circle cx="15" cy="15" r="18" fill="#0f172a" stroke="#fb923c" stroke-width="3" />
   <circle id="tk_P2" cx="15" cy="15" r="6" fill="#fb923c" class="token-dot hidden" />
   <text x="15" y="48" font-size="12" font-weight="700" text-anchor="middle" fill="#fb923c">P2: Robô ABB Operando</text>
-</g> <g id="gp_P1" transform="translate(2160.0, 560)">
-  <circle cx="15" cy="15" r="18" fill="#064e3b" stroke="#22c55e" stroke-width="3" />
+</g> <g id="gp_P1" transform="translate(1990.0, 560)">
+  <circle cx="15" cy="15" r="18" fill="#0f172a" stroke="#4ade80" stroke-width="3" />
   <circle id="tk_P1" cx="15" cy="15" r="6" fill="#4ade80" class="token-dot" />
   <text x="15" y="48" font-size="12" font-weight="700" text-anchor="middle" fill="#4ade80">P1: Robô ABB Livre</text>
 </g> <g id="gp_P0" transform="translate(60, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#94a3b8" stroke-width="2" />
   <circle id="tk_P0" cx="15" cy="15" r="5.5" fill="#f8fafc" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f8fafc">P0: Peça Detectada</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f8fafc">P0: Peca Detectada</text>
 </g> <g id="gp_P4_1" transform="translate(260, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
   <circle id="tk_P4_1" cx="15" cy="15" r="5.5" fill="#7dd3fc" class="token-dot hidden" />
@@ -338,7 +351,7 @@
 </g> <g id="gp_P4_2" transform="translate(460, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
   <circle id="tk_P4_2" cx="15" cy="15" r="5.5" fill="#7dd3fc" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#7dd3fc">P4_2: Robô Alimenta Torno</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#7dd3fc">P4_2: Robo Alimenta Torno</text>
 </g> <g id="gp_P4_3" transform="translate(660, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
   <circle id="tk_P4_3" cx="15" cy="15" r="5.5" fill="#7dd3fc" class="token-dot hidden" />
@@ -350,36 +363,28 @@
 </g> <g id="gp_P6" transform="translate(1060, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
   <circle id="tk_P6" cx="15" cy="15" r="5.5" fill="#cbd5e1" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#cbd5e1">P6: Torno Concluído</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#cbd5e1">P6: Torno Concluido</text>
 </g> <g id="gp_P8_1" transform="translate(1260, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
   <circle id="tk_P8_1" cx="15" cy="15" r="5.5" fill="#7dd3fc" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#7dd3fc">P8_1: Robô Engata Garra</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#7dd3fc">P8_1: Robo Engata Garra</text>
 </g> <g id="gp_P8_2" transform="translate(1460, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
   <circle id="tk_P8_2" cx="15" cy="15" r="5.5" fill="#7dd3fc" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#7dd3fc">P8_2: Placa Abre + Leva Visão 1</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#7dd3fc">P8_2: Placa Abre + Leva Visao 1</text>
 </g> <g id="gp_P8_3" transform="translate(1660, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
   <circle id="tk_P8_3" cx="15" cy="15" r="5.5" fill="#7dd3fc" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#7dd3fc">P8_3: Robô Solta + Home</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#7dd3fc">P8_3: Robo Solta + Home</text>
 </g> <g id="gp_P9" transform="translate(1860, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
   <circle id="tk_P9" cx="15" cy="15" r="5.5" fill="#cbd5e1" class="token-dot hidden" />
   <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#cbd5e1">P9: Inspecionando 1 (OpenCV)</text>
-</g> <g id="gp_P10_1" transform="translate(2080, 415)">
+</g> <g id="gp_P10" transform="translate(2100, 415)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
-  <circle id="tk_P10_1" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f87171">P10_1: Robô Pega Refugo 1</text>
-</g> <g id="gp_P10_2" transform="translate(2280, 415)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
-  <circle id="tk_P10_2" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f87171">P10_2: Robô Leva p/ Sucata 1</text>
-</g> <g id="gp_P10_3" transform="translate(2480, 415)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
-  <circle id="tk_P10_3" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f87171">P10_3: Robô Solta + Home</text>
-</g> <g id="gp_P11" transform="translate(2680, 415)">
+  <circle id="tk_P10" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f87171">P10: Robo Descarta Sucata 1</text>
+</g> <g id="gp_P11" transform="translate(2340, 415)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
   <circle id="tk_P11" cx="15" cy="15" r="5.5" fill="#fca5a5" class="token-dot hidden" />
   <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fca5a5">P11: Caixa Sucata Torno</text>
@@ -390,7 +395,7 @@
 </g> <g id="gp_P13_2" transform="translate(2280, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
   <circle id="tk_P13_2" cx="15" cy="15" r="5.5" fill="#fcd34d" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fcd34d">P13_2: Robô Alimenta Fresa</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fcd34d">P13_2: Robo Alimenta Fresa</text>
 </g> <g id="gp_P13_3" transform="translate(2480, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
   <circle id="tk_P13_3" cx="15" cy="15" r="5.5" fill="#fcd34d" class="token-dot hidden" />
@@ -402,52 +407,36 @@
 </g> <g id="gp_P15" transform="translate(2880, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
   <circle id="tk_P15" cx="15" cy="15" r="5.5" fill="#cbd5e1" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#cbd5e1">P15: Fresa Concluída</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#cbd5e1">P15: Fresa Concluida</text>
 </g> <g id="gp_P17_1" transform="translate(3080, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
   <circle id="tk_P17_1" cx="15" cy="15" r="5.5" fill="#fcd34d" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fcd34d">P17_1: Robô Engata Garra</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fcd34d">P17_1: Robo Engata Garra</text>
 </g> <g id="gp_P17_2" transform="translate(3280, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
   <circle id="tk_P17_2" cx="15" cy="15" r="5.5" fill="#fcd34d" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fcd34d">P17_2: Morsa Abre + Leva Visão 2</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fcd34d">P17_2: Morsa Abre + Leva Visao 2</text>
 </g> <g id="gp_P17_3" transform="translate(3480, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
   <circle id="tk_P17_3" cx="15" cy="15" r="5.5" fill="#fcd34d" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fcd34d">P17_3: Robô Solta + Home</text>
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fcd34d">P17_3: Robo Solta + Home</text>
 </g> <g id="gp_P18" transform="translate(3680, 260)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#64748b" stroke-width="2" />
   <circle id="tk_P18" cx="15" cy="15" r="5.5" fill="#cbd5e1" class="token-dot hidden" />
   <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#cbd5e1">P18: Inspecionando 2 (OpenCV)</text>
-</g> <g id="gp_P19_1" transform="translate(3900, 145)">
+</g> <g id="gp_P19" transform="translate(3920, 145)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#22c55e" stroke-width="2" />
-  <circle id="tk_P19_1" cx="15" cy="15" r="5.5" fill="#4ade80" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#4ade80">P19_1: Robô Pega Peça Conforme</text>
-</g> <g id="gp_P19_2" transform="translate(4100, 145)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#22c55e" stroke-width="2" />
-  <circle id="tk_P19_2" cx="15" cy="15" r="5.5" fill="#4ade80" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#4ade80">P19_2: Robô Leva p/ Palete OK</text>
-</g> <g id="gp_P19_3" transform="translate(4300, 145)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#22c55e" stroke-width="2" />
-  <circle id="tk_P19_3" cx="15" cy="15" r="5.5" fill="#4ade80" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#4ade80">P19_3: Robô Solta + Home</text>
-</g> <g id="gp_P20" transform="translate(4500, 145)">
+  <circle id="tk_P19" cx="15" cy="15" r="5.5" fill="#4ade80" class="token-dot hidden" />
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#4ade80">P19: Robo Paletiza Peca Aprovada</text>
+</g> <g id="gp_P20" transform="translate(4160, 145)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#22c55e" stroke-width="2" />
   <circle id="tk_P20" cx="15" cy="15" r="5.5" fill="#86efac" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#86efac">P20: Palete Peças Aprovadas</text>
-</g> <g id="gp_P21_1" transform="translate(3900, 375)">
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#86efac">P20: Palete Pecas Aprovadas</text>
+</g> <g id="gp_P21" transform="translate(3920, 375)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
-  <circle id="tk_P21_1" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f87171">P21_1: Robô Pega Refugo 2</text>
-</g> <g id="gp_P21_2" transform="translate(4100, 375)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
-  <circle id="tk_P21_2" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f87171">P21_2: Robô Leva p/ Sucata 2</text>
-</g> <g id="gp_P21_3" transform="translate(4300, 375)">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
-  <circle id="tk_P21_3" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
-  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f87171">P21_3: Robô Solta + Home</text>
-</g> <g id="gp_P22" transform="translate(4500, 375)">
+  <circle id="tk_P21" cx="15" cy="15" r="5.5" fill="#f87171" class="token-dot hidden" />
+  <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#f87171">P21: Robo Descarta Sucata 2</text>
+</g> <g id="gp_P22" transform="translate(4160, 375)">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
   <circle id="tk_P22" cx="15" cy="15" r="5.5" fill="#fca5a5" class="token-dot hidden" />
   <text x="15" y="46" font-size="10.5" font-weight="600" text-anchor="middle" fill="#fca5a5">P22: Caixa Sucata Fresa</text>
@@ -467,88 +456,70 @@
   <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#38bdf8">T0_1: Porta/Castanha Abertas</text>
 </g> <g id="tr_T0_2" class="t-node disabled" onclick="userFire('T0_2')" transform="translate(560, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#38bdf8">T0_2: Peça na Placa Torno</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#38bdf8">T0_2: Peca na Placa Torno</text>
 </g> <g id="tr_T1" class="t-node disabled" onclick="userFire('T1')" transform="translate(760, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
   <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T1: Castanha/Porta OK + Home</text>
 </g> <g id="tr_T2" class="t-node disabled" onclick="userFire('T2')" transform="translate(960, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T2: Fim Torneamento M30 (Porta Abre em M6)</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T2: Fim Torneamento M30 (Porta Abre)</text>
 </g> <g id="tr_T3" class="t-node disabled" onclick="userFire('T3')" transform="translate(1160, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T3: Porta Aberta + Robô/Insp 1 Livres</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T3: Porta Aberta + Robo Livre</text>
 </g> <g id="tr_T3_1" class="t-node disabled" onclick="userFire('T3_1')" transform="translate(1360, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#38bdf8">T3_1: Garra Travada na Peça (DO10_1)</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#38bdf8">T3_1: Garra Travada (DO10_1)</text>
 </g> <g id="tr_T3_2" class="t-node disabled" onclick="userFire('T3_2')" transform="translate(1560, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#38bdf8">T3_2: Placa Aberta (Timer) + Peça na Visão 1</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#38bdf8">T3_2: Placa Aberta (Timer) + Peca Visao 1</text>
 </g> <g id="tr_T4" class="t-node disabled" onclick="userFire('T4')" transform="translate(1760, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T4: Robô Home -> Inicia Insp 1</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T4: Robo Home -> Inicia Insp 1</text>
 </g> <g id="tr_T5" class="t-node disabled" onclick="userFire('T5')" transform="translate(1980, 415)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T5: Reprovação Torno (NOK 1)</text>
-</g> <g id="tr_T5_1" class="t-node disabled" onclick="userFire('T5_1')" transform="translate(2180, 415)">
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T5: Reprovacao Torno (NOK 1)</text>
+</g> <g id="tr_T6" class="t-node disabled" onclick="userFire('T6')" transform="translate(2220, 415)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T5_1: Refugo Seguro</text>
-</g> <g id="tr_T5_2" class="t-node disabled" onclick="userFire('T5_2')" transform="translate(2380, 415)">
-  <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T5_2: Robô sobre Sucata 1</text>
-</g> <g id="tr_T6" class="t-node disabled" onclick="userFire('T6')" transform="translate(2580, 415)">
-  <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T6: Robô Home -> Fim Sucata 1</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T6: Robo Home -> Fim Sucata 1</text>
 </g> <g id="tr_T7" class="t-node disabled" onclick="userFire('T7')" transform="translate(1980, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T7: Aprovado Torno (OK 1) ➔ Fresa</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T7: Aprovado Torno (OK 1) -> Fresa</text>
 </g> <g id="tr_T7_1" class="t-node disabled" onclick="userFire('T7_1')" transform="translate(2180, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
   <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#f59e0b">T7_1: Fresa Aberta</text>
 </g> <g id="tr_T7_2" class="t-node disabled" onclick="userFire('T7_2')" transform="translate(2380, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#f59e0b">T7_2: Peça na Morsa Fresa</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#f59e0b">T7_2: Peca na Morsa Fresa</text>
 </g> <g id="tr_T8" class="t-node disabled" onclick="userFire('T8')" transform="translate(2580, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
   <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T8: Morsa/Porta OK + Home</text>
 </g> <g id="tr_T9" class="t-node disabled" onclick="userFire('T9')" transform="translate(2780, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T9: Fim Fresamento M30 (Porta Abre em M15)</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T9: Fim Fresamento M30 (Porta Abre)</text>
 </g> <g id="tr_T10" class="t-node disabled" onclick="userFire('T10')" transform="translate(2980, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T10: Porta Aberta + Robô/Insp 2 Livres</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T10: Porta Aberta + Robo Livre</text>
 </g> <g id="tr_T10_1" class="t-node disabled" onclick="userFire('T10_1')" transform="translate(3180, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#f59e0b">T10_1: Garra Travada na Peça (DO10_1)</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#f59e0b">T10_1: Garra Travada (DO10_1)</text>
 </g> <g id="tr_T10_2" class="t-node disabled" onclick="userFire('T10_2')" transform="translate(3380, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#f59e0b">T10_2: Morsa Aberta (Timer) + Peça na Visão 2</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#f59e0b">T10_2: Morsa Aberta (Timer) + Peca Visao 2</text>
 </g> <g id="tr_T11" class="t-node disabled" onclick="userFire('T11')" transform="translate(3580, 260)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T11: Robô Home -> Inicia Insp 2</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T11: Robo Home -> Inicia Insp 2</text>
 </g> <g id="tr_T12" class="t-node disabled" onclick="userFire('T12')" transform="translate(3800, 145)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T12: Aprovação Final (OK 2)</text>
-</g> <g id="tr_T12_1" class="t-node disabled" onclick="userFire('T12_1')" transform="translate(4000, 145)">
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T12: Aprovacao Final (OK 2)</text>
+</g> <g id="tr_T13" class="t-node disabled" onclick="userFire('T13')" transform="translate(4040, 145)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T12_1: Peça Segura</text>
-</g> <g id="tr_T12_2" class="t-node disabled" onclick="userFire('T12_2')" transform="translate(4200, 145)">
-  <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T12_2: Robô sobre Palete OK</text>
-</g> <g id="tr_T13" class="t-node disabled" onclick="userFire('T13')" transform="translate(4400, 145)">
-  <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T13: Robô Home -> Concluído</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#22c55e">T13: Robo Home -> Concluido</text>
 </g> <g id="tr_T14" class="t-node disabled" onclick="userFire('T14')" transform="translate(3800, 375)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T14: Reprovação Final (NOK 2)</text>
-</g> <g id="tr_T14_1" class="t-node disabled" onclick="userFire('T14_1')" transform="translate(4000, 375)">
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T14: Reprovacao Final (NOK 2)</text>
+</g> <g id="tr_T15" class="t-node disabled" onclick="userFire('T15')" transform="translate(4040, 375)">
   <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T14_1: Refugo Seguro</text>
-</g> <g id="tr_T14_2" class="t-node disabled" onclick="userFire('T14_2')" transform="translate(4200, 375)">
-  <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T14_2: Robô sobre Sucata 2</text>
-</g> <g id="tr_T15" class="t-node disabled" onclick="userFire('T15')" transform="translate(4400, 375)">
-  <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T15: Robô Home -> Fim Sucata 2</text>
+  <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#ef4444">T15: Robo Home -> Fim Sucata 2</text>
 </g>
         </g>
       </svg>
@@ -593,6 +564,19 @@
       <button id="btnReset" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition font-medium text-xs border border-slate-700 flex items-center gap-1.5 shadow-sm">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
         Reset M₀
+      </button>
+
+      <!-- BOTOES NR-12: EMERGENCIA, PAUSA E REARME -->
+      <button id="btnEStop" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white font-bold text-xs shadow-md border border-red-500 transition flex items-center gap-1">
+        <span>🛑 E-Stop</span>
+      </button>
+
+      <button id="btnPause" class="px-2.5 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 text-amber-300 font-semibold text-xs border border-amber-500/40 transition flex items-center gap-1">
+        <span>⏸️ Pausa</span>
+      </button>
+
+      <button id="btnRearme" class="px-2.5 py-1.5 rounded-lg bg-cyan-700/40 hover:bg-cyan-600/60 text-cyan-200 font-semibold text-xs border border-cyan-500/40 transition flex items-center gap-1" title="Rearmar circuito de seguranca">
+        <span>🔄 Rearme</span>
       </button>
 
       <button id="btnAuto" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5">
@@ -1054,12 +1038,12 @@
 
           <g id="tr_T2" class="t-node disabled" onclick="userFire('T2')" transform="translate(960, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T2: Fim Torneamento M30 (Porta Abre)</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T2: Fim Torneamento</text>
           </g>
 
           <g id="tr_T3" class="t-node disabled" onclick="userFire('T3')" transform="translate(1160, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T3: Porta Aberta -> Descarga Torno</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T3: Retira Torno + Leva Insp 1</text>
           </g>
 
           <g id="tr_T4" class="t-node disabled" onclick="userFire('T4')" transform="translate(1360, 260)">
@@ -1091,13 +1075,13 @@
 
           <g id="tr_T9" class="t-node disabled" onclick="userFire('T9')" transform="translate(2040, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T9: Fim Fresamento M30 (Porta Abre)</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T9: Fim Fresamento</text>
           </g>
 
           <!-- Stage 4: Insp 2 -->
           <g id="tr_T10" class="t-node disabled" onclick="userFire('T10')" transform="translate(2260, 260)">
             <rect x="0" y="0" width="10" height="30" rx="2" fill="#0f172a" />
-            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T10: Porta Aberta -> Descarga Fresa</text>
+            <text x="5" y="-10" font-size="10" font-weight="600" text-anchor="middle" fill="#94a3b8">T10: Retira Fresa + Leva Insp 2</text>
           </g>
 
           <g id="tr_T11" class="t-node disabled" onclick="userFire('T11')" transform="translate(2480, 260)">
@@ -1220,8 +1204,8 @@
   </div>
 
   <script>
-    // Petri Net State (37 Places) — P0 inicia em 0 e aguarda o disparo de T_In
-    let M = { P3: 1, P7: 1, P12: 1, P16: 1, P1: 1, P2: 0, P0: 0, P4_1: 0, P4_2: 0, P4_3: 0, P5: 0, P6: 0, P8_1: 0, P8_2: 0, P8_3: 0, P9: 0, P10_1: 0, P10_2: 0, P10_3: 0, P11: 0, P13_1: 0, P13_2: 0, P13_3: 0, P14: 0, P15: 0, P17_1: 0, P17_2: 0, P17_3: 0, P18: 0, P19_1: 0, P19_2: 0, P19_3: 0, P20: 0, P21_1: 0, P21_2: 0, P21_3: 0, P22: 0 };
+    // Petri Net State (31 Places) — P0 inicia em 0 e aguarda o disparo de T_In
+    let M = { P3: 1, P7: 1, P12: 1, P16: 1, P1: 1, P2: 0, P0: 0, P4_1: 0, P4_2: 0, P4_3: 0, P5: 0, P6: 0, P8_1: 0, P8_2: 0, P8_3: 0, P9: 0, P10: 0, P11: 0, P13_1: 0, P13_2: 0, P13_3: 0, P14: 0, P15: 0, P17_1: 0, P17_2: 0, P17_3: 0, P18: 0, P19: 0, P20: 0, P21: 0, P22: 0 };
 
     let countNOK1 = 0;
     let countOK1 = 0;
@@ -1247,7 +1231,7 @@
 
     function fitToScreen() {
       const vRect = viewport.getBoundingClientRect();
-      const sWidth = 4750;
+      const sWidth = 4410;
       const sHeight = 700;
       scale = Math.min((vRect.width - 40) / sWidth, (vRect.height - 40) / sHeight);
       panX = (vRect.width - sWidth * scale) / 2;
@@ -1307,7 +1291,7 @@
       }
     };
 
-    // Condicoes de Habilitacao (31 Transicoes)
+    // Condicoes de Habilitacao (25 Transicoes)
     function isEn(t) {
       if (t === 'T_In') return M.P0 === 0;
       // Torno Carga
@@ -1324,9 +1308,7 @@
       if (t === 'T4') return M.P8_3 >= 1 && M.P2 >= 1;
       // Inspecao 1
       if (t === 'T5') return M.P9 >= 1 && M.P1 >= 1; // NOK 1
-      if (t === 'T5_1') return M.P10_1 >= 1 && M.P2 >= 1;
-      if (t === 'T5_2') return M.P10_2 >= 1 && M.P2 >= 1;
-      if (t === 'T6') return M.P10_3 >= 1 && M.P2 >= 1;
+      if (t === 'T6') return M.P10 >= 1 && M.P2 >= 1; // Fim Sucata 1
       // Carga Fresa
       if (t === 'T7') return M.P9 >= 1 && M.P1 >= 1 && M.P12 >= 1; // OK 1 -> Fresa
       if (t === 'T7_1') return M.P13_1 >= 1 && M.P2 >= 1;
@@ -1341,14 +1323,10 @@
       if (t === 'T11') return M.P17_3 >= 1 && M.P2 >= 1;
       // Inspecao 2 - Palete OK
       if (t === 'T12') return M.P18 >= 1 && M.P1 >= 1; // OK 2 -> Palete
-      if (t === 'T12_1') return M.P19_1 >= 1 && M.P2 >= 1;
-      if (t === 'T12_2') return M.P19_2 >= 1 && M.P2 >= 1;
-      if (t === 'T13') return M.P19_3 >= 1 && M.P2 >= 1;
+      if (t === 'T13') return M.P19 >= 1 && M.P2 >= 1; // Fim Palete OK
       // Inspecao 2 - Sucata Fresa
       if (t === 'T14') return M.P18 >= 1 && M.P1 >= 1; // NOK 2
-      if (t === 'T14_1') return M.P21_1 >= 1 && M.P2 >= 1;
-      if (t === 'T14_2') return M.P21_2 >= 1 && M.P2 >= 1;
-      if (t === 'T15') return M.P21_3 >= 1 && M.P2 >= 1;
+      if (t === 'T15') return M.P21 >= 1 && M.P2 >= 1; // Fim Sucata 2
       return false;
     }
 
@@ -1386,10 +1364,10 @@
       } else if (t === 'T3') {
         M.P6 = 0; M.P7 = 0; M.P1 = 0;
         M.P8_1 = 1; M.P2 = 1;
-        logText = "T3: Insp 1 livre! Robô entra no torno e engata garra na peça usinada (P8_1=1, placa fechada).";
+        logText = "T3: Insp 1 livre! Robô engaja para descarregar torno (P8_1=1).";
       } else if (t === 'T3_1') {
         M.P8_1 = 0; M.P8_2 = 1; M.P3 = 1;
-        logText = "T3_1: Garra travada! Placa abre com segurança e robô translada p/ Insp 1 (TORNO P3 LIBERADO!).";
+        logText = "T3_1: Castanha abre! Robô translada para Insp 1 (TORNO P3 LIBERADO!).";
       } else if (t === 'T3_2') {
         M.P8_2 = 0; M.P8_3 = 1;
         logText = "T3_2: Peça assentada no berço de Insp 1. Robô solta e recua (P8_3=1).";
@@ -1399,19 +1377,13 @@
         logText = "T4: Robô em Home! Câmera 1 OpenCV afere diâmetros (P9=1).";
       } else if (t === 'T5') {
         M.P9 = 0; M.P1 = 0;
-        M.P10_1 = 1; M.P2 = 1;
-        logText = "T5 [DECISÃO 1]: REPROVADO no Torno (NOK 1)! Robô engaja para refugo (P10_1=1).";
-      } else if (t === 'T5_1') {
-        M.P10_1 = 0; M.P10_2 = 1;
-        logText = "T5_1: Refugo seguro pela garra! Robô translada p/ Sucata 1 (P10_2=1).";
-      } else if (t === 'T5_2') {
-        M.P10_2 = 0; M.P10_3 = 1; M.P7 = 1;
-        logText = "T5_2: Robô sobre Sucata 1. Solta peça (INSP 1 P7 LIBERADA!).";
+        M.P10 = 1; M.P2 = 1;
+        logText = "T5 [DECISÃO 1]: REPROVADO no Torno (NOK 1)! Robô executa rotina contínua de descarte para Sucata 1 (P10=1).";
       } else if (t === 'T6') {
-        M.P10_3 = 0; M.P2 = 0;
-        M.P11 = 1; M.P1 = 1;
+        M.P10 = 0; M.P2 = 0;
+        M.P11 = 1; M.P1 = 1; M.P7 = 1;
         countNOK1++;
-        logText = "T6: Peça na Caixa de Sucata 1 (P11=1)! Robô em Home: P2(0)➔P1(1).";
+        logText = "T6: Peça descartada na Caixa de Sucata 1 (P11=1)! Robô em Home (P1=1) e Insp 1 liberada (P7=1).";
       } else if (t === 'T7') {
         M.P9 = 0; M.P1 = 0; M.P12 = 0;
         M.P13_1 = 1; M.P2 = 1;
@@ -1433,10 +1405,10 @@
       } else if (t === 'T10') {
         M.P15 = 0; M.P16 = 0; M.P1 = 0;
         M.P17_1 = 1; M.P2 = 1;
-        logText = "T10: Insp 2 livre! Robô entra na fresa e engata garra na peça (P17_1=1, morsa fechada).";
+        logText = "T10: Insp 2 livre! Robô engaja para descarregar a Fresa (P17_1=1).";
       } else if (t === 'T10_1') {
         M.P17_1 = 0; M.P17_2 = 1; M.P12 = 1;
-        logText = "T10_1: Garra travada! Morsa abre com segurança e robô translada p/ Insp 2 (FRESA P12 LIBERADA!).";
+        logText = "T10_1: Morsa abre! Robô translada para Insp 2 (FRESA P12 LIBERADA!).";
       } else if (t === 'T10_2') {
         M.P17_2 = 0; M.P17_3 = 1;
         logText = "T10_2: Peça assentada na mesa de Insp 2. Robô solta e recua (P17_3=1).";
@@ -1446,34 +1418,22 @@
         logText = "T11: Robô em Home! Câmera 2 OpenCV afere furação e acabamento (P18=1).";
       } else if (t === 'T12') {
         M.P18 = 0; M.P1 = 0;
-        M.P19_1 = 1; M.P2 = 1;
-        logText = "T12 [DECISÃO 2]: APROVADO Final (OK 2)! Robô engaja para Palete Conforme (P19_1=1).";
-      } else if (t === 'T12_1') {
-        M.P19_1 = 0; M.P19_2 = 1;
-        logText = "T12_1: Flange boa segura pelo robô! Translada para Palete OK (P19_2=1).";
-      } else if (t === 'T12_2') {
-        M.P19_2 = 0; M.P19_3 = 1; M.P16 = 1;
-        logText = "T12_2: Robô sobre Palete. Solta peça (INSP 2 P16 LIBERADA!).";
+        M.P19 = 1; M.P2 = 1;
+        logText = "T12 [DECISÃO 2]: APROVADO Final (OK 2)! Robô executa rotina contínua de entrega no Palete de Aprovados (P19=1).";
       } else if (t === 'T13') {
-        M.P19_3 = 0; M.P2 = 0;
-        M.P20 = 1; M.P1 = 1;
+        M.P19 = 0; M.P2 = 0;
+        M.P20 = 1; M.P1 = 1; M.P16 = 1;
         countOK2++;
-        logText = "T13: Flange entregue no Palete de Peças Aprovadas (P20=1)! Robô em Home.";
+        logText = "T13: Peça conforme entregue no Palete de Peças Aprovadas (P20=1)! Robô em Home (P1=1) e Insp 2 liberada (P16=1).";
       } else if (t === 'T14') {
         M.P18 = 0; M.P1 = 0;
-        M.P21_1 = 1; M.P2 = 1;
-        logText = "T14 [DECISÃO 2]: REPROVADO na Furação (NOK 2)! Robô engaja para refugo (P21_1=1).";
-      } else if (t === 'T14_1') {
-        M.P21_1 = 0; M.P21_2 = 1;
-        logText = "T14_1: Refugo 2 seguro pela garra! Translada para Sucata 2 (P21_2=1).";
-      } else if (t === 'T14_2') {
-        M.P21_2 = 0; M.P21_3 = 1; M.P16 = 1;
-        logText = "T14_2: Robô sobre Sucata 2. Solta peça (INSP 2 P16 LIBERADA!).";
+        M.P21 = 1; M.P2 = 1;
+        logText = "T14 [DECISÃO 2]: REPROVADO na Fresadora (NOK 2)! Robô executa rotina contínua de descarte para Sucata 2 (P21=1).";
       } else if (t === 'T15') {
-        M.P21_3 = 0; M.P2 = 0;
-        M.P22 = 1; M.P1 = 1;
+        M.P21 = 0; M.P2 = 0;
+        M.P22 = 1; M.P1 = 1; M.P16 = 1;
         countNOK2++;
-        logText = "T15: Peça na Caixa de Sucata da Fresa (P22=1)! Robô em Home.";
+        logText = "T15: Peça descartada na Caixa de Sucata da Fresa (P22=1)! Robô em Home (P1=1) e Insp 2 liberada (P16=1).";
       }
 
       addLog(logText);
@@ -1655,7 +1615,7 @@
       }
 
       // Atualiza visual das Transicoes
-      const allT = ['T_In', 'T0', 'T0_1', 'T0_2', 'T1', 'T2', 'T3', 'T3_1', 'T3_2', 'T4', 'T5', 'T5_1', 'T5_2', 'T6', 'T7', 'T7_1', 'T7_2', 'T8', 'T9', 'T10', 'T10_1', 'T10_2', 'T11', 'T12', 'T12_1', 'T12_2', 'T13', 'T14', 'T14_1', 'T14_2', 'T15'];
+      const allT = ['T_In', 'T0', 'T0_1', 'T0_2', 'T1', 'T2', 'T3', 'T3_1', 'T3_2', 'T4', 'T5', 'T6', 'T7', 'T7_1', 'T7_2', 'T8', 'T9', 'T10', 'T10_1', 'T10_2', 'T11', 'T12', 'T13', 'T14', 'T15'];
       for (const tId of allT) {
         const el = document.getElementById(`tr_${tId}`);
         if (el) {
@@ -1682,9 +1642,93 @@
       document.getElementById('vectorConsole').innerText = `M(t) = [ ${vText} ]`;
     }
 
+    // =========================================================================
+    // GESTAO DO CIRCUITO DE SEGURANCA NR-12 NO SIMULADOR
+    // =========================================================================
+    let safetyOK = true;
+    let estopActive = false;
+    let pauseActive = false;
+
+    const bannerElem = document.getElementById('emergencyBanner');
+    const btnEStop = document.getElementById('btnEStop');
+    const btnPause = document.getElementById('btnPause');
+    const btnRearme = document.getElementById('btnRearme');
+
+    function updateSafetyUI() {
+      if (!safetyOK) {
+        if (bannerElem) bannerElem.classList.remove('hidden');
+        if (autoInterval) {
+          clearInterval(autoInterval);
+          autoInterval = null;
+          document.getElementById('autoIcon').innerText = '▶';
+          document.getElementById('autoText').innerText = 'Auto-Execução';
+          btnAuto.className = "px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition flex items-center gap-1.5";
+        }
+      } else {
+        if (bannerElem) bannerElem.classList.add('hidden');
+      }
+    }
+
+    if (btnEStop) {
+      btnEStop.onclick = () => {
+        estopActive = !estopActive;
+        if (estopActive) {
+          safetyOK = false;
+          btnEStop.className = "px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold text-xs shadow-lg border-2 border-white animate-pulse transition flex items-center gap-1";
+          addLog("🛑 [EMERGÊNCIA] Botão de Emergência Cogumelo acionado! Corte imediato de avanço.");
+        } else {
+          btnEStop.className = "px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white font-bold text-xs shadow-md border border-red-500 transition flex items-center gap-1";
+          addLog("⚠️ [SEGURANÇA] Botão de Emergência liberado. Pressione REARME para habilitar ciclo (Anti-Restart).");
+        }
+        updateSafetyUI();
+      };
+    }
+
+    if (btnPause) {
+      btnPause.onclick = () => {
+        pauseActive = !pauseActive;
+        if (pauseActive) {
+          safetyOK = false;
+          btnPause.className = "px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs border border-amber-300 transition flex items-center gap-1";
+          addLog("⏸️ [PAUSA] Ciclo pausado temporariamente pelo operador.");
+        } else {
+          btnPause.className = "px-2.5 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600/50 text-amber-300 font-semibold text-xs border border-amber-500/40 transition flex items-center gap-1";
+          if (!estopActive) {
+            safetyOK = true;
+            addLog("▶️ [RETOMADA] Pausa liberada. Ciclo operacional normalizado.");
+          }
+        }
+        updateSafetyUI();
+      };
+    }
+
+    window.rearmarSeguranca = () => {
+      if (btnRearme) btnRearme.click();
+    };
+
+    if (btnRearme) {
+      btnRearme.onclick = () => {
+        if (estopActive) {
+          addLog("❌ [REARME FALHOU] O Botão de Emergência ainda está pressionado! Libere o botão antes de rearmar.");
+          return;
+        }
+        if (pauseActive) {
+          addLog("❌ [REARME FALHOU] Ciclo está pausado. Desative a pausa para rearmar.");
+          return;
+        }
+        safetyOK = true;
+        updateSafetyUI();
+        addLog("✅ [REARME OK] Circuito de segurança rearmado com sucesso (NR-12). Avanço liberado.");
+      };
+    }
+
     // Botao Avancar Passo
     document.getElementById('btnStep').onclick = () => {
-      const allT = ['T_In', 'T0', 'T0_1', 'T0_2', 'T1', 'T2', 'T3', 'T3_1', 'T3_2', 'T4', 'T5', 'T5_1', 'T5_2', 'T6', 'T7', 'T7_1', 'T7_2', 'T8', 'T9', 'T10', 'T10_1', 'T10_2', 'T11', 'T12', 'T12_1', 'T12_2', 'T13', 'T14', 'T14_1', 'T14_2', 'T15'];
+      if (!safetyOK) {
+        addLog("⚠️ [INTERTRAVAMENTO] Movimento bloqueado por Parada de Emergência ou Pausa. Rearme o circuito.");
+        return;
+      }
+      const allT = ['T_In', 'T0', 'T0_1', 'T0_2', 'T1', 'T2', 'T3', 'T3_1', 'T3_2', 'T4', 'T5', 'T6', 'T7', 'T7_1', 'T7_2', 'T8', 'T9', 'T10', 'T10_1', 'T10_2', 'T11', 'T12', 'T13', 'T14', 'T15'];
       const enabledList = allT.filter(t => t !== 'T_In' && isEn(t));
 
       if (enabledList.length === 0 && isEn('T_In')) {
@@ -1774,14 +1818,14 @@
 
     document.getElementById('btnReset').onclick = () => {
       if (autoInterval) document.getElementById('btnAuto').click();
-      M = { P3: 1, P7: 1, P12: 1, P16: 1, P1: 1, P2: 0, P0: 0, P4_1: 0, P4_2: 0, P4_3: 0, P5: 0, P6: 0, P8_1: 0, P8_2: 0, P8_3: 0, P9: 0, P10_1: 0, P10_2: 0, P10_3: 0, P11: 0, P13_1: 0, P13_2: 0, P13_3: 0, P14: 0, P15: 0, P17_1: 0, P17_2: 0, P17_3: 0, P18: 0, P19_1: 0, P19_2: 0, P19_3: 0, P20: 0, P21_1: 0, P21_2: 0, P21_3: 0, P22: 0 };
+      M = { P3: 1, P7: 1, P12: 1, P16: 1, P1: 1, P2: 0, P0: 0, P4_1: 0, P4_2: 0, P4_3: 0, P5: 0, P6: 0, P8_1: 0, P8_2: 0, P8_3: 0, P9: 0, P10: 0, P11: 0, P13_1: 0, P13_2: 0, P13_3: 0, P14: 0, P15: 0, P17_1: 0, P17_2: 0, P17_3: 0, P18: 0, P19: 0, P20: 0, P21: 0, P22: 0 };
       addLog("Sistema reinicializado para M₀ (P0=0, aguardando sensor T_In).");
       document.getElementById('lblAction').innerText = "Sistema reinicializado. M₀ carregado (P0=0). Dispare T_In (Sensor de Peça) para iniciar.";
       update();
     };
 
     update();
-    addLog("Simulador da Célula IFSC inicializado com sucesso. Modelo Espelho 1:1 Ladder Ativo (37 Lugares, 31 Transições).");
+    addLog("Simulador da Célula IFSC inicializado com sucesso. Modelo Espelho 1:1 Ladder Ativo (31 Lugares, 25 Transições).");
 </script>
 </body>
 </html>

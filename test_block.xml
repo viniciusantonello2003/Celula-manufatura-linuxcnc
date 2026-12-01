@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V15" />
+  <SW.Blocks.FB ID="0">
+    <AttributeList>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v3">
+          <Section Name="Input" />
+          <Section Name="Output" />
+          <Section Name="InOut" />
+          <Section Name="Static" />
+          <Section Name="Temp" />
+          <Section Name="Constant" />
+        </Sections>
+      </Interface>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>FB_Test_LAD</Name>
+      <Number>15</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+    </AttributeList>
+    <ObjectList>
+      <SW.Blocks.CompileUnit ID="100" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v2">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="21"><Symbol><Component Name="Botao_Reset_Rearme" /></Symbol></Access>
+                <Part Name="Contact" UId="22" />
+                <Access Scope="GlobalVariable" UId="23"><Symbol><Component Name="Circuito_Seguranca_OK" /></Symbol></Access>
+                <Part Name="Contact" UId="24" />
+                <Access Scope="GlobalVariable" UId="25"><Symbol><Component Name="Circuito_Seguranca_OK" /></Symbol></Access>
+                <Part Name="Coil" UId="26" />
+              </Parts>
+              <Wires>
+                
+        <Wire UId="30"><Powerrail /><NameCon UId="22" Name="in" /><NameCon UId="24" Name="in" /></Wire>
+        <Wire UId="31"><IdentCon UId="21" /><NameCon UId="22" Name="operand" /></Wire>
+        <Wire UId="32"><IdentCon UId="23" /><NameCon UId="24" Name="operand" /></Wire>
+        <Wire UId="33"><IdentCon UId="25" /><NameCon UId="26" Name="operand" /></Wire>
+        <Wire UId="34"><NameCon UId="26" Name="in" /><NameCon UId="22" Name="out" /><NameCon UId="24" Name="out" /></Wire>
+    
+              </Wires>
+            </FlgNet>
+          </NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="101" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="102" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>Teste Paralelo Simples</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.FB>
+</Document>

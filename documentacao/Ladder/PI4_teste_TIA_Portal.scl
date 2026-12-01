@@ -10,6 +10,9 @@ VERSION : 0.1
    VAR_INPUT
       EnableIn : Bool; // Enable Input - System Defined Parameter
       T_Start : Bool; // Botao de Partida / Start do Ciclo
+      Botao_Emergencia_NF : Bool; // Botao de Parada de Emergencia Cogumelo (Contato NF - Normal Fechado, 1 = Seguro, 0 = Acionado)
+      Botao_Reset_Rearme : Bool; // Botao de Rearme / Reset do Circuito de Seguranca (Contato NA - Normal Aberto)
+      Botao_Pausa : Bool; // Botao de Pausa de Ciclo Operacional (Contato NA - Normal Aberto)
       Sensor_Tarugo_Entrada : Bool; // Sensor optico de peca presente na bancada de entrada
       Sensor_PortaTorno_Aberta : Bool; // Fim de curso indutivo da porta aberta do Torno Mirac
       Sensor_PortaTorno_Fechada : Bool; // Fim de curso indutivo da porta fechada do Torno Mirac
@@ -23,16 +26,17 @@ VERSION : 0.1
       OpenCV_Torno_Reprovado_NOK1 : Bool; // Flag OpenCV Inspecao 1 Reprovada (fora de cota -> Sucata 1)
       OpenCV_Final_Aprovado_OK2 : Bool; // Flag OpenCV Inspecao 2 Aprovada (4 furos conformes -> Palete OK)
       OpenCV_Final_Reprovado_NOK2 : Bool; // Flag OpenCV Inspecao 2 Reprovada (defeito furacao -> Sucata 2)
-      Timer_Castanha_Abre : Bool; // Confirmacao manual / Fim de curso placa do Torno Aberta
-      Timer_Castanha_Fecha : Bool; // Confirmacao manual / Fim de curso placa do Torno Fechada
-      Timer_Castanha_Descarga : Bool; // Confirmacao manual / Fim de curso placa do Torno Aberta na Descarga
-      Timer_Morsa_Abre : Bool; // Confirmacao manual / Fim de curso morsa da Fresa Aberta
-      Timer_Morsa_Fecha : Bool; // Confirmacao manual / Fim de curso morsa da Fresa Fechada
-      Timer_Morsa_Descarga : Bool; // Confirmacao manual / Fim de curso morsa da Fresa Aberta na Descarga
+      Timer_Castanha_Abre : Bool; // Saida Q do temporizador TON (2.0s) de abertura da placa do Torno
+      Timer_Castanha_Fecha : Bool; // Saida Q do temporizador TON (2.0s) de fechamento da placa do Torno
+      Timer_Castanha_Descarga : Bool; // Saida Q do temporizador TON (2.0s) de abertura da placa do Torno na Descarga
+      Timer_Morsa_Abre : Bool; // Saida Q do temporizador TON (4.5s) de abertura da morsa da Fresa
+      Timer_Morsa_Fecha : Bool; // Saida Q do temporizador TON (4.5s) de fechamento da morsa da Fresa
+      Timer_Morsa_Descarga : Bool; // Saida Q do temporizador TON (4.5s) de abertura da morsa da Fresa na Descarga
    END_VAR
 
    VAR_OUTPUT
       EnableOut : Bool; // Enable Output - System Defined Parameter
+      Out_Sinalizacao_Emergencia : Bool; // Saida fisica de alarme / torre luminosa indicando Parada de Emergencia ativa
       Out_Torno_AbrePorta : Bool; // Comando eletrovalvula pneumatica para abrir porta do Torno Mirac
       Out_Torno_FechaPorta : Bool; // Comando eletrovalvula pneumatica para fechar porta do Torno Mirac (Intertravado com Robo em Home)
       Out_Torno_AbreCastanha : Bool; // Comando eletrovalvula pneumatica para abrir placa de castanhas
@@ -46,10 +50,11 @@ VERSION : 0.1
       Out_Robo_Bit0_Q0_2 : Bool; // Saida fisica %Q0.2 (DI10_9 no Robo) - Bit 0 de selecao de rotina
       Out_Robo_Bit1_Q0_3 : Bool; // Saida fisica %Q0.3 (DI10_10 no Robo) - Bit 1 de selecao de rotina
       Out_Robo_Bit2_Q0_4 : Bool; // Saida fisica %Q0.4 (DI10_11 no Robo) - Bit 2 de selecao de rotina
-      Out_Robo_Bit3_Q0_5 : Bool; // Saida fisica %Q0.5 (DI10_12 no Robo) - Bit 3 de selecao de rotina
+      Out_Robo_Bit3_Q0_5 : Bool; // Saida fisica %Q0.5 (DI10_12 no Robo) - Strobe de permissao de soltura/avanco apos confirmacao de valvula (Castanha/Morsa)
       Out_Robo_Start_Q0_6 : Bool; // Saida fisica %Q0.6 (DI10_13 no Robo) - Habilitacao / Start de Rotina
       Out_OpenCV_Trigger_Insp1 : Bool; // Gatilho de disparo de captura e analise na Estacao de Visao 1
       Out_OpenCV_Trigger_Insp2 : Bool; // Gatilho de disparo de captura e analise na Cabine de Visao 2
+      Out_OpenCV_Peca_Removida : Bool; // Aviso de peca removida da bancada de inspecao para o Sistema de Visao OpenCV
       M0 : Bool; // Memoria P0 (Peca Detectada na Entrada)
       M1 : Bool; // Memoria P1 (Robo ABB Livre / Standby em Home)
       M2 : Bool; // Memoria P2 (Robo ABB Operando / Em Movimento)
@@ -72,36 +77,14 @@ VERSION : 0.1
       // --- TEMPORIZADORES PADRÃO IEC (IEC_TIMER / TON) ---
 
       // --- FLAGS DE MEMÓRIA DE ESTADOS (M_n) E TRANSIÇÕES (T_n) ---
+      Circuito_Seguranca_OK : Bool; // Flag interna de seguranca armada e ciclo autorizado (NR-12 / IEC 60204-1)
       T0 : Bool; // Transicao T0 (Partida de ciclo com peca na entrada)
       T0_1 : Bool; // Transicao T0_1 (Porta Torno aberta + Castanha aberta via Timer 2s)
-      T0_2 : Bool; // Transicao T0_2 (Robo posicionou peca nas castanhas via DO10_1)
       T1 : Bool; // Transicao T1 (Castanha fechada via Timer 2s + Porta fechada + Robo Home DO10_2)
-      T2 : Bool; // Transicao T2 (Fim Torneamento LinuxCNC M30 + Porta Torno aberta)
-      T3 : Bool; // Transicao T3 (Torno pronto para descarga + Porta aberta)
-      T3_1 : Bool; // Transicao T3_1 (Robo travou garra na peca do Torno via DO10_1)
       T3_2 : Bool; // Transicao T3_2 (Placa aberta via Timer 2s + Robo posicionou na Visao 1 via DO10_1)
-      T4 : Bool; // Transicao T4 (Robo recuado em Home DO10_2 -> Dispara Inspecao 1)
-      T5 : Bool; // Transicao T5 (Decisao NOK 1 -> Peca reprovada no Torno)
-      T5_1 : Bool; // Transicao T5_1 (Robo travou garra sobre Refugo 1 via DO10_1)
-      T5_2 : Bool; // Transicao T5_2 (Robo posicionado sobre calha Sucata 1 via DO10_1)
-      T6 : Bool; // Transicao T6 (Refugo solto + Robo em Home DO10_2 -> Libera Insp 1)
-      T7 : Bool; // Transicao T7 (Decisao OK 1 -> Peca aprovada no Torno para Fresa)
       T7_1 : Bool; // Transicao T7_1 (Morsa Fresa aberta via Timer 2s + Porta Fresa aberta)
-      T7_2 : Bool; // Transicao T7_2 (Robo posicionou peca na morsa da Fresa via DO10_1)
       T8 : Bool; // Transicao T8 (Morsa travada via Timer 2s + Porta Fresa fechada + Robo Home DO10_2)
-      T9 : Bool; // Transicao T9 (Fim Fresamento LinuxCNC M30 + Porta Fresa aberta)
-      T10 : Bool; // Transicao T10 (Fresa pronta para descarga + Porta aberta)
-      T10_1 : Bool; // Transicao T10_1 (Robo travou garra na peca da Fresa via DO10_1)
       T10_2 : Bool; // Transicao T10_2 (Morsa aberta via Timer 2s + Robo posicionou na Visao 2 via DO10_1)
-      T11 : Bool; // Transicao T11 (Robo recuado em Home DO10_2 -> Dispara Inspecao 2)
-      T12 : Bool; // Transicao T12 (Decisao OK 2 -> Peca aprovada final para Palete)
-      T12_1 : Bool; // Transicao T12_1 (Robo travou garra sobre peca aprovada via DO10_1)
-      T12_2 : Bool; // Transicao T12_2 (Robo posicionado sobre o Palete OK via DO10_1)
-      T13 : Bool; // Transicao T13 (Peca entregue + Robo em Home DO10_2 -> Concluido)
-      T14 : Bool; // Transicao T14 (Decisao NOK 2 -> Peca reprovada na furacao)
-      T14_1 : Bool; // Transicao T14_1 (Robo travou garra sobre Refugo 2 via DO10_1)
-      T14_2 : Bool; // Transicao T14_2 (Robo posicionado sobre calha Sucata 2 via DO10_1)
-      T15 : Bool; // Transicao T15 (Refugo 2 solto + Robo em Home DO10_2 -> Libera Insp 2)
       Rotina1_Carga_Torno : Bool; // Flag ativa durante a tarefa de carga do Torno Mirac
       Rotina2_Descarga_Torno : Bool; // Flag ativa durante a tarefa de descarregamento do Torno p/ Visao 1
       Rotina3_Descarte_Sucata1 : Bool; // Flag ativa durante o descarte de peca reprovada na Sucata 1
@@ -115,21 +98,15 @@ VERSION : 0.1
       M8_1 : Bool; // Memoria P8_1 (Torno - Robo Engata Garra na Peca)
       M8_2 : Bool; // Memoria P8_2 (Descarga Torno - Placa Abre e Leva p/ Insp 1)
       M8_3 : Bool; // Memoria P8_3 (Descarga Torno - Solta no Berco e Home)
-      M10_1 : Bool; // Memoria P10_1 (Sucata 1 - Robo Pega Refugo)
-      M10_2 : Bool; // Memoria P10_2 (Sucata 1 - Robo Leva p/ Descarte)
-      M10_3 : Bool; // Memoria P10_3 (Sucata 1 - Robo Solta e Volta Home)
+      M10 : Bool; // Memoria P10 (Sucata 1 - Robo Descarta Refugo do Torno)
       M13_1 : Bool; // Memoria P13_1 (Fresa - Abre Porta e Morsa)
       M13_2 : Bool; // Memoria P13_2 (Fresa - Robo Alimenta Peca)
       M13_3 : Bool; // Memoria P13_3 (Fresa - Fecha Morsa e Porta)
       M17_1 : Bool; // Memoria P17_1 (Fresa - Robo Engata Garra na Peca)
       M17_2 : Bool; // Memoria P17_2 (Descarga Fresa - Morsa Abre e Leva p/ Insp 2)
       M17_3 : Bool; // Memoria P17_3 (Descarga Fresa - Solta na Mesa e Home)
-      M19_1 : Bool; // Memoria P19_1 (Palete OK - Robo Pega Peca Aprovada)
-      M19_2 : Bool; // Memoria P19_2 (Palete OK - Robo Leva ao Palete)
-      M19_3 : Bool; // Memoria P19_3 (Palete OK - Robo Solta e Volta Home)
-      M21_1 : Bool; // Memoria P21_1 (Sucata 2 - Robo Pega Refugo)
-      M21_2 : Bool; // Memoria P21_2 (Sucata 2 - Robo Leva p/ Descarte)
-      M21_3 : Bool; // Memoria P21_3 (Sucata 2 - Robo Solta e Volta Home)
+      M19 : Bool; // Memoria P19 (Palete OK - Robo Paletiza Peca Aprovada)
+      M21 : Bool; // Memoria P21 (Sucata 2 - Robo Descarta Refugo da Fresa)
    END_VAR
 
 BEGIN
@@ -138,100 +115,76 @@ BEGIN
    // ==============================================================================
 
    // ==============================================================================
-   // 1. AVALIAÇÃO DAS TRANSIÇÕES (SENSORES, BOTÕES E SINAIS DO ROBÔ)
+   // 0. GESTAO DO CIRCUITO DE SEGURANCA, PAUSA E REARME (NR-12 / IEC 60204-1)
    // ==============================================================================
-   #T0 := #T_Start AND #Sensor_Tarugo_Entrada;
-   #T0_1 := #Timer_Castanha_Abre AND #Sensor_PortaTorno_Aberta;
-   #T0_2 := #Robo_Handshake_DO10_1;
-   #T1 := #Timer_Castanha_Fecha AND #Sensor_PortaTorno_Fechada AND #Robo_Em_Home_DO10_2;
-   #T2 := #LinuxCNC_FimTorneamento_M30;
-   #T3 := #Sensor_PortaTorno_Aberta;
-   #T3_1 := #Robo_Handshake_DO10_1;
-   #T3_2 := #Timer_Castanha_Descarga AND #Robo_Handshake_DO10_1;
-   #T4 := #Robo_Em_Home_DO10_2;
-   #T5 := #OpenCV_Torno_Reprovado_NOK1;
-   #T5_1 := #Robo_Handshake_DO10_1;
-   #T5_2 := #Robo_Handshake_DO10_1;
-   #T6 := #Robo_Em_Home_DO10_2;
-   #T7 := #OpenCV_Torno_Aprovado_OK1;
-   #T7_1 := #Timer_Morsa_Abre AND #Sensor_PortaFresa_Aberta;
-   #T7_2 := #Robo_Handshake_DO10_1;
-   #T8 := #Timer_Morsa_Fecha AND #Sensor_PortaFresa_Fechada AND #Robo_Em_Home_DO10_2;
-   #T9 := #LinuxCNC_FimFresamento_M30;
-   #T10 := #Sensor_PortaFresa_Aberta;
-   #T10_1 := #Robo_Handshake_DO10_1;
-   #T10_2 := #Timer_Morsa_Descarga AND #Robo_Handshake_DO10_1;
-   #T11 := #Robo_Em_Home_DO10_2;
-   #T12 := #OpenCV_Final_Aprovado_OK2;
-   #T12_1 := #Robo_Handshake_DO10_1;
-   #T12_2 := #Robo_Handshake_DO10_1;
-   #T13 := #Robo_Em_Home_DO10_2;
-   #T14 := #OpenCV_Final_Reprovado_NOK2;
-   #T14_1 := #Robo_Handshake_DO10_1;
-   #T14_2 := #Robo_Handshake_DO10_1;
-   #T15 := #Robo_Em_Home_DO10_2;
+   #Circuito_Seguranca_OK := (#Botao_Reset_Rearme OR #Circuito_Seguranca_OK) AND #Botao_Emergencia_NF AND NOT #Botao_Pausa;
+   #Out_Sinalizacao_Emergencia := NOT #Circuito_Seguranca_OK;
+   // ==============================================================================
+   // 1. AVALIACAO DAS TRANSICOES COMPOSTAS (CONDICIONADAS AO CIRCUITO DE SEGURANCA)
+   // ==============================================================================
+   #T0 := #Circuito_Seguranca_OK AND #T_Start AND #Sensor_Tarugo_Entrada;
+   #T0_1 := #Circuito_Seguranca_OK AND #Timer_Castanha_Abre AND #Sensor_PortaTorno_Aberta;
+   #T1 := #Circuito_Seguranca_OK AND #Timer_Castanha_Fecha AND #Sensor_PortaTorno_Fechada AND #Robo_Em_Home_DO10_2;
+   #T3_2 := #Circuito_Seguranca_OK AND #Timer_Castanha_Descarga AND #Robo_Handshake_DO10_1;
+   #T7_1 := #Circuito_Seguranca_OK AND #Timer_Morsa_Abre AND #Sensor_PortaFresa_Aberta;
+   #T8 := #Circuito_Seguranca_OK AND #Timer_Morsa_Fecha AND #Sensor_PortaFresa_Fechada AND #Robo_Em_Home_DO10_2;
+   #T10_2 := #Circuito_Seguranca_OK AND #Timer_Morsa_Descarga AND #Robo_Handshake_DO10_1;
    // ==============================================================================
    // 2. RECURSOS COMPARTILHADOS E ROBÔ LIVRE/OPERANDO
    // ==============================================================================
    #M0 := (#T0 OR #M0) AND NOT #M4_1;
    #M3 := NOT #M4_1 AND NOT #M4_2 AND NOT #M4_3 AND NOT #M5 AND NOT #M6 AND NOT #M8_1;
-   #M7 := NOT #M8_2 AND NOT #M8_3 AND NOT #M9 AND NOT #M10_1 AND NOT #M13_1;
+   #M7 := NOT #M8_2 AND NOT #M8_3 AND NOT #M9 AND NOT #M10 AND NOT #M13_1;
    #M12 := NOT #M13_1 AND NOT #M13_2 AND NOT #M13_3 AND NOT #M14 AND NOT #M15 AND NOT #M17_1;
-   #M16 := NOT #M17_2 AND NOT #M17_3 AND NOT #M18 AND NOT #M19_1 AND NOT #M21_1;
+   #M16 := NOT #M17_2 AND NOT #M17_3 AND NOT #M18 AND NOT #M19 AND NOT #M21;
    // Comutação do Robô: Operando M2 e Livre M1 (Invariante M1 + M2 = 1)
-   #M2 := (#M4_1 OR #M4_2 OR #M4_3 OR #M8_1 OR #M8_2 OR #M8_3 OR #M10_1 OR #M10_2 OR #M10_3 OR #M13_1 OR #M13_2 OR #M13_3 OR #M17_1 OR #M17_2 OR #M17_3 OR #M19_1 OR #M19_2 OR #M19_3 OR #M21_1 OR #M21_2 OR #M21_3);
+   #M2 := (#M4_1 OR #M4_2 OR #M4_3 OR #M8_1 OR #M8_2 OR #M8_3 OR #M10 OR #M13_1 OR #M13_2 OR #M13_3 OR #M17_1 OR #M17_2 OR #M17_3 OR #M19 OR #M21);
    #M1 := NOT #M2;
    // ==============================================================================
    // 3. ETAPA 1: CARGA E USINAGEM DO TORNO MIRAC (MÉTODO DO SELO)
    // ==============================================================================
    #M4_1 := (#M0 AND #M1 AND #M3 AND #T0 OR #M4_1) AND NOT #M4_2;
    #M4_2 := (#M4_1 AND #T0_1 OR #M4_2) AND NOT #M4_3;
-   #M4_3 := (#M4_2 AND #T0_2 OR #M4_3) AND NOT #M5;
+   #M4_3 := (#M4_2 AND #Robo_Handshake_DO10_1 OR #M4_3) AND NOT #M5;
    #M5 := (#M4_3 AND #T1 OR #M5) AND NOT #M6;
-   #M6 := (#M5 AND #T2 OR #M6) AND NOT #M8_1;
+   #M6 := (#M5 AND #LinuxCNC_FimTorneamento_M30 OR #M6) AND NOT #M8_1;
    // ==============================================================================
    // 4. ETAPA 2: DESCARGA TORNO -> VISÃO 1 (LIBERA TORNO P3 NO PASSO M8_2)
    // ==============================================================================
-   #M8_1 := (#M6 AND #M1 AND #M7 AND #T3 OR #M8_1) AND NOT #M8_2;
-   #M8_2 := (#M8_1 AND #T3_1 OR #M8_2) AND NOT #M8_3;
+   #M8_1 := (#M6 AND #M1 AND #M7 AND #Sensor_PortaTorno_Aberta OR #M8_1) AND NOT #M8_2;
+   #M8_2 := (#M8_1 AND #Robo_Handshake_DO10_1 OR #M8_2) AND NOT #M8_3;
    #M8_3 := (#M8_2 AND #T3_2 OR #M8_3) AND NOT #M9;
-   #M9 := (#M8_3 AND #T4 OR #M9) AND NOT #M10_1 AND NOT #M13_1;
+   #M9 := (#M8_3 AND #Robo_Em_Home_DO10_2 OR #M9) AND NOT #M10 AND NOT #M13_1;
    // ==============================================================================
-   // 5. BIFURCAÇÃO 1: REPROVADO NO TORNO -> SUCATA 1 (NOK 1)
+   // 5. BIFURCAÇÃO 1: REPROVADO NO TORNO -> SUCATA 1 (NOK 1 - ROTINA DIRETA)
    // ==============================================================================
-   #M10_1 := (#M9 AND #M1 AND #T5 OR #M10_1) AND NOT #M10_2;
-   #M10_2 := (#M10_1 AND #T5_1 OR #M10_2) AND NOT #M10_3;
-   #M10_3 := (#M10_2 AND #T5_2 OR #M10_3) AND NOT #M11;
-   #M11 := (#M10_3 AND #T6 OR #M11);
+   #M10 := (#M9 AND #M1 AND #OpenCV_Torno_Reprovado_NOK1 OR #M10) AND NOT #M11;
+   #M11 := (#M10 AND #Robo_Handshake_DO10_1 OR #M11);
    // ==============================================================================
    // 6. ETAPA 3: APROVADO TORNO -> CARGA E USINAGEM FRESA TRIAC (OK 1)
    // ==============================================================================
-   #M13_1 := (#M9 AND #M1 AND #M12 AND #T7 OR #M13_1) AND NOT #M13_2;
+   #M13_1 := (#M9 AND #M1 AND #M12 AND #OpenCV_Torno_Aprovado_OK1 OR #M13_1) AND NOT #M13_2;
    #M13_2 := (#M13_1 AND #T7_1 OR #M13_2) AND NOT #M13_3;
-   #M13_3 := (#M13_2 AND #T7_2 OR #M13_3) AND NOT #M14;
+   #M13_3 := (#M13_2 AND #Robo_Handshake_DO10_1 OR #M13_3) AND NOT #M14;
    #M14 := (#M13_3 AND #T8 OR #M14) AND NOT #M15;
-   #M15 := (#M14 AND #T9 OR #M15) AND NOT #M17_1;
+   #M15 := (#M14 AND #LinuxCNC_FimFresamento_M30 OR #M15) AND NOT #M17_1;
    // ==============================================================================
    // 7. ETAPA 4: DESCARGA FRESA -> VISÃO 2 (LIBERA FRESA P12 NO PASSO M17_2)
    // ==============================================================================
-   #M17_1 := (#M15 AND #M1 AND #M16 AND #T10 OR #M17_1) AND NOT #M17_2;
-   #M17_2 := (#M17_1 AND #T10_1 OR #M17_2) AND NOT #M17_3;
+   #M17_1 := (#M15 AND #M1 AND #M16 AND #Sensor_PortaFresa_Aberta OR #M17_1) AND NOT #M17_2;
+   #M17_2 := (#M17_1 AND #Robo_Handshake_DO10_1 OR #M17_2) AND NOT #M17_3;
    #M17_3 := (#M17_2 AND #T10_2 OR #M17_3) AND NOT #M18;
-   #M18 := (#M17_3 AND #T11 OR #M18) AND NOT #M19_1 AND NOT #M21_1;
+   #M18 := (#M17_3 AND #Robo_Em_Home_DO10_2 OR #M18) AND NOT #M19 AND NOT #M21;
    // ==============================================================================
-   // 8. BIFURCAÇÃO 2: APROVADO FINAL -> PALETE DE PEÇAS BOAS (OK 2)
+   // 8. BIFURCAÇÃO 2: APROVADO FINAL -> PALETE DE PEÇAS BOAS (OK 2 - ROTINA DIRETA)
    // ==============================================================================
-   #M19_1 := (#M18 AND #M1 AND #T12 OR #M19_1) AND NOT #M19_2;
-   #M19_2 := (#M19_1 AND #T12_1 OR #M19_2) AND NOT #M19_3;
-   #M19_3 := (#M19_2 AND #T12_2 OR #M19_3) AND NOT #M20;
-   #M20 := (#M19_3 AND #T13 OR #M20);
+   #M19 := (#M18 AND #M1 AND #OpenCV_Final_Aprovado_OK2 OR #M19) AND NOT #M20;
+   #M20 := (#M19 AND #Robo_Handshake_DO10_1 OR #M20);
    // ==============================================================================
-   // 9. BIFURCAÇÃO 2: REPROVADO NA FRESA -> SUCATA 2 (NOK 2)
+   // 9. BIFURCAÇÃO 2: REPROVADO NA FRESA -> SUCATA 2 (NOK 2 - ROTINA DIRETA)
    // ==============================================================================
-   #M21_1 := (#M18 AND #M1 AND #T14 OR #M21_1) AND NOT #M21_2;
-   #M21_2 := (#M21_1 AND #T14_1 OR #M21_2) AND NOT #M21_3;
-   #M21_3 := (#M21_2 AND #T14_2 OR #M21_3) AND NOT #M22;
-   #M22 := (#M21_3 AND #T15 OR #M22);
+   #M21 := (#M18 AND #M1 AND #OpenCV_Final_Reprovado_NOK2 OR #M21) AND NOT #M22;
+   #M22 := (#M21 AND #Robo_Handshake_DO10_1 OR #M22);
    // ==============================================================================
    // 10. MAPEAMENTO DE SAÍDAS FÍSICAS E ATUADORES DA CÉLULA
    // ==============================================================================
@@ -249,22 +202,24 @@ BEGIN
    #Out_Fresa_AbreMorsa := (#M13_1 OR #M17_2);
    #Out_Fresa_FechaMorsa := (#M13_3 OR #M14);
    #Out_LinuxCNC_Fresamento_Start := #M14 AND #Sensor_PortaFresa_Fechada;
-   // Identificação das rotinas do robô (com porta aberta para segurança)
+   // Identificação das rotinas do robô (com porta aberta para segurança nas máquinas)
    #Rotina1_Carga_Torno := #M4_2 AND #Sensor_PortaTorno_Aberta;
    #Rotina2_Descarga_Torno := (#M8_1 OR #M8_2) AND #Sensor_PortaTorno_Aberta;
-   #Rotina3_Descarte_Sucata1 := #M10_2;
+   #Rotina3_Descarte_Sucata1 := #M10;
    #Rotina4_Carga_Fresa := #M13_2 AND #Sensor_PortaFresa_Aberta;
    #Rotina5_Descarga_Fresa := (#M17_1 OR #M17_2) AND #Sensor_PortaFresa_Aberta;
-   #Rotina6_Entrega_Palete_OK := #M19_2;
-   #Rotina7_Descarte_Sucata2 := #M21_2;
+   #Rotina6_Entrega_Palete_OK := #M19;
+   #Rotina7_Descarte_Sucata2 := #M21;
    // Saídas físicas para a placa DSQC 652 do robô (%Q0.2 a %Q0.6)
    #Out_Robo_Bit0_Q0_2 := (#Rotina1_Carga_Torno OR #Rotina3_Descarte_Sucata1 OR #Rotina5_Descarga_Fresa OR #Rotina7_Descarte_Sucata2);
    #Out_Robo_Bit1_Q0_3 := (#Rotina2_Descarga_Torno OR #Rotina3_Descarte_Sucata1 OR #Rotina6_Entrega_Palete_OK OR #Rotina7_Descarte_Sucata2);
    #Out_Robo_Bit2_Q0_4 := (#Rotina4_Carga_Fresa OR #Rotina5_Descarga_Fresa OR #Rotina6_Entrega_Palete_OK OR #Rotina7_Descarte_Sucata2);
-   #Out_Robo_Bit3_Q0_5 := NOT #EnableIn;
-   #Out_Robo_Start_Q0_6 := #M2;
+   #Out_Robo_Bit3_Q0_5 := (#M4_3 AND #Timer_Castanha_Fecha OR #M8_2 AND #Timer_Castanha_Descarga OR #M13_3 AND #Timer_Morsa_Fecha OR #M17_2 AND #Timer_Morsa_Descarga);
+   #Out_Robo_Start_Q0_6 := (#Rotina1_Carga_Torno OR #Rotina2_Descarga_Torno OR #Rotina3_Descarte_Sucata1 OR #Rotina4_Carga_Fresa OR #Rotina5_Descarga_Fresa OR #Rotina6_Entrega_Palete_OK OR #Rotina7_Descarte_Sucata2);
    // Gatilhos das estações de visão OpenCV
    #Out_OpenCV_Trigger_Insp1 := #M9 AND #Robo_Em_Home_DO10_2;
    #Out_OpenCV_Trigger_Insp2 := #M18 AND #Robo_Em_Home_DO10_2;
+   // Aviso de peca removida da bancada de inspecao para o Sistema de Visao
+   #Out_OpenCV_Peca_Removida := (#M10 OR #M13_1 OR #M19 OR #M21);
 
 END_FUNCTION_BLOCK

@@ -7,7 +7,6 @@ from gerar_expansao_completa import (
 )
 
 # Gerador do HTML interativo atualizado com todos os nós e transições
-# Lendo a base do HTML atual para manter design e funções
 base_dir = os.path.dirname(os.path.abspath(__file__))
 backup_html = os.path.join(base_dir, "backup_antiga_etapa1", "Visualizador_Simulador_Celula.html")
 if not os.path.exists(backup_html):
@@ -31,8 +30,6 @@ def connect_sequence(node_list, y_coord=275):
         n2 = node_list[i+1][0]
         c1 = coords[n1]
         c2 = coords[n2]
-        # Se for Transição, largura = 10, se for Lugar, raio = 16 (largura = 30)
-        # x start
         x1 = c1[0] + (10 if node_list[i][1] == 'T' else 30)
         x2 = c2[0] - 2
         lines.append(f'<line x1="{x1}" y1="{y_coord}" x2="{x2}" y2="{y_coord}" />')
@@ -64,24 +61,24 @@ flow_lines.extend(connect_sequence(nok2_nodes, y_coord=390))
 
 # 2. Arcos das Máquinas
 # Torno P3: entrega ficha em T0, recebe em T3_1 (quando robô segura peça e abre a placa)
-# Insp 1 P7: entrega em T3, recebe em T5_2 ou T7 (quando peça sai da estação)
+# Insp 1 P7: entrega em T3, recebe em T6 ou T7_1 (quando peça sai da estação)
 # Fresa Triac P12: entrega em T7, recebe em T10_1
-# Insp 2 P16: entrega em T10, recebe em T12_2 ou T14_2
+# Insp 2 P16: entrega em T10, recebe em T13 ou T15
 mach_lines = [
     # Torno P3
     f'<path d="M {coords["P3"][0]} 85 L {coords["T0"][0]+5} 50 L {coords["T0"][0]+5} 258" />',
     f'<path d="M {coords["T3_1"][0]+5} 260 L {coords["T3_1"][0]+5} 85 L {coords["P3"][0]+32} 85" />',
     # Insp 1 P7
     f'<path d="M {coords["P7"][0]} 85 L {coords["T3"][0]+5} 50 L {coords["T3"][0]+5} 258" />',
-    f'<path d="M {coords["T7"][0]+5} 260 L {coords["T7"][0]+5} 85 L {coords["P7"][0]+32} 85" />',
-    f'<path d="M {coords["T5_2"][0]+5} 415 L {coords["T5_2"][0]+5} 50 L {coords["P7"][0]+20} 50 L {coords["P7"][0]+20} 68" />',
+    f'<path d="M {coords["T7_1"][0]+5} 260 L {coords["T7_1"][0]+5} 85 L {coords["P7"][0]+32} 85" />',
+    f'<path d="M {coords["T6"][0]+5} 415 L {coords["T6"][0]+5} 50 L {coords["P7"][0]+20} 50 L {coords["P7"][0]+20} 68" />',
     # Fresa Triac P12
     f'<path d="M {coords["P12"][0]} 85 L {coords["T7"][0]+5} 50 L {coords["T7"][0]+5} 258" />',
     f'<path d="M {coords["T10_1"][0]+5} 260 L {coords["T10_1"][0]+5} 85 L {coords["P12"][0]+32} 85" />',
     # Insp 2 P16
     f'<path d="M {coords["P16"][0]} 85 L {coords["T10"][0]+5} 50 L {coords["T10"][0]+5} 258" />',
-    f'<path d="M {coords["T12_2"][0]+5} 145 L {coords["T12_2"][0]+5} 85 L {coords["P16"][0]+32} 85" />',
-    f'<path d="M {coords["T14_2"][0]+5} 375 L {coords["T14_2"][0]+5} 50 L {coords["P16"][0]+20} 50 L {coords["P16"][0]+20} 68" />'
+    f'<path d="M {coords["T13"][0]+5} 145 L {coords["T13"][0]+5} 85 L {coords["P16"][0]+32} 85" />',
+    f'<path d="M {coords["T15"][0]+5} 375 L {coords["T15"][0]+5} 50 L {coords["P16"][0]+20} 50 L {coords["P16"][0]+20} 68" />'
 ]
 
 # 3. Barramento Robô Operando P2 e Robô Livre P1
@@ -106,46 +103,46 @@ for t in end_trans:
     tx, ty = coords[t]
     # Arco de T disparando -> tira de P2 / coloca em P1
     rob_end_lines.append(f'<path d="M {tx+5} {ty+30} L {tx+5} 560 L {p1_x} 575" />')
-    # Arco de P1 alimentando as transições de início
-for t in start_trans:
-    tx, ty = coords[t]
-    rob_end_lines.append(f'<path d="M {p1_x} 575 L {tx-5} 560 L {tx-5} {ty+15} L {tx-2} {ty+15}" />')
+    # Arco de P1 alimentando o início das transições
+    rob_start_lines.append(f'<path d="M {p1_x+30} 575 L {tx+5} 575 L {tx+5} {ty+32}" stroke-dasharray="3,3" />')
 
 # Construção dos Elementos SVG dos Lugares
 place_svgs = []
-# Máquinas e Robô
+
+# Lugares de Recursos
 place_svgs.append(f'''<g id="gp_P3" transform="translate({coords['P3'][0]}, {coords['P3'][1]})">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
   <circle id="tk_P3" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
-  <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P3: Torno Mirac Livre</text>
+  <text x="15" y="-8" font-size="11" font-weight="700" text-anchor="middle" fill="#38bdf8">P3: Torno Livre</text>
 </g>''')
 
 place_svgs.append(f'''<g id="gp_P7" transform="translate({coords['P7'][0]}, {coords['P7'][1]})">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
-  <circle id="tk_P7" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
-  <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P7: Estação Inspeção 1 Livre</text>
+  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#c084fc" stroke-width="2" />
+  <circle id="tk_P7" cx="15" cy="15" r="5.5" fill="#c084fc" class="token-dot" />
+  <text x="15" y="-8" font-size="11" font-weight="700" text-anchor="middle" fill="#c084fc">P7: Insp 1 Livre</text>
 </g>''')
 
 place_svgs.append(f'''<g id="gp_P12" transform="translate({coords['P12'][0]}, {coords['P12'][1]})">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
-  <circle id="tk_P12" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
-  <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P12: Fresa Triac Livre</text>
+  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#fbbf24" stroke-width="2" />
+  <circle id="tk_P12" cx="15" cy="15" r="5.5" fill="#fbbf24" class="token-dot" />
+  <text x="15" y="-8" font-size="11" font-weight="700" text-anchor="middle" fill="#fbbf24">P12: Fresa Livre</text>
 </g>''')
 
 place_svgs.append(f'''<g id="gp_P16" transform="translate({coords['P16'][0]}, {coords['P16'][1]})">
-  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
-  <circle id="tk_P16" cx="15" cy="15" r="5.5" fill="#38bdf8" class="token-dot" />
-  <text x="15" y="-12" font-size="12" font-weight="700" text-anchor="middle" fill="#38bdf8">P16: Cabine Inspeção 2 Livre</text>
+  <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="#c084fc" stroke-width="2" />
+  <circle id="tk_P16" cx="15" cy="15" r="5.5" fill="#c084fc" class="token-dot" />
+  <text x="15" y="-8" font-size="11" font-weight="700" text-anchor="middle" fill="#c084fc">P16: Insp 2 Livre</text>
 </g>''')
 
+# Recursos do Robô P2 e P1
 place_svgs.append(f'''<g id="gp_P2" transform="translate({coords['P2'][0]}, {coords['P2'][1]})">
-  <circle cx="15" cy="15" r="18" fill="#431407" stroke="#fb923c" stroke-width="3" />
+  <circle cx="15" cy="15" r="18" fill="#0f172a" stroke="#fb923c" stroke-width="3" />
   <circle id="tk_P2" cx="15" cy="15" r="6" fill="#fb923c" class="token-dot hidden" />
   <text x="15" y="48" font-size="12" font-weight="700" text-anchor="middle" fill="#fb923c">P2: Robô ABB Operando</text>
 </g>''')
 
 place_svgs.append(f'''<g id="gp_P1" transform="translate({coords['P1'][0]}, {coords['P1'][1]})">
-  <circle cx="15" cy="15" r="18" fill="#064e3b" stroke="#22c55e" stroke-width="3" />
+  <circle cx="15" cy="15" r="18" fill="#0f172a" stroke="#4ade80" stroke-width="3" />
   <circle id="tk_P1" cx="15" cy="15" r="6" fill="#4ade80" class="token-dot" />
   <text x="15" y="48" font-size="12" font-weight="700" text-anchor="middle" fill="#4ade80">P1: Robô ABB Livre</text>
 </g>''')
@@ -159,7 +156,6 @@ def generate_places(node_list, y_offset=46):
             text_color = item[3]
             stroke_color = item[4]
             cx, cy = coords[p_id]
-            # y_text
             yt = -10 if y_offset < 0 else y_offset
             res.append(f'''<g id="gp_{p_id}" transform="translate({cx}, {cy})">
   <circle cx="15" cy="15" r="16" fill="#0f172a" stroke="{stroke_color}" stroke-width="2" />
@@ -251,4 +247,5 @@ svg_full = f'''      <svg id="svgPetri" viewBox="-120 0 {view_width} 700" class=
         </g>
       </svg>'''
 
-print("SVG gerado com sucesso!")
+if __name__ == '__main__':
+    print("SVG gerado com sucesso!")

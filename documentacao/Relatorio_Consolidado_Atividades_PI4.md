@@ -152,6 +152,126 @@ A infraestrutura de redes e comunicação sob minha configuração e teste compr
      - Robô ABB IRC5 (DSQC 652) e Rotinas Contínuas Atômicas: Mapeamento binário em duas camadas (identificação nominal das rotinas `Rotina1_Carga_Torno` a `Rotina7_Descarte_Sucata2` e codificação de hardware nas saídas `%Q0.2` a `%Q0.6`). Eliminei disparos duplicados (como a divisão anterior em múltiplos pulsos na descarga e inspeção), unificando cada transporte em uma única rotina contínua no RAPID acionada pela memória de estágio correspondente (`M4_2`, `M8_2`, `M10_2`, `M13_2`, `M17_2`, `M19_2`, `M21_2`), com retorno por `DO10_1` e `DO10_2`.
      - Estações de Visão OpenCV: Sinais de gatilho de captura `Out_OpenCV_Trigger_Insp1` e `Out_OpenCV_Trigger_Insp2` com intertravamento de robô em Home.
 
+### 3.13. Marco 13 (17 de Novembro de 2026): Arquitetura Híbrida de Estados no Ladder: Preservação de Sub-estados Mecânicos de Máquinas e Consolidação Anti-Cascata de Descarte e Palete
+* **Preservação dos Sub-estados Mecânicos de Usinagem:** Mantive rigorosamente desmembrados em 3 etapas sequenciais os ciclos de carga e descarga das máquinas CNC ({4\_1 \dots 3}$ e {8\_1 \dots 3}$ no Torno Mirac; {13\_1 \dots 3}$ e {17\_1 \dots 3}$ na Fresa Triac). Essa segregação é indispensável na física do processo para permitir que os temporizadores pneumáticos de 2s (Timer_Castanha_Abre, Timer_Castanha_Fecha, Timer_Morsa_Abre, Timer_Morsa_Fecha) atuem entre a aproximação da garra do robô e o comando das portas, garantindo que o spindle não gire com baixa pressão e a ferramenta não colida.
+* **Consolidação Anti-Cascata nas Estações sem Fixação Externa ({10}$, {19}$, {21}$):** Nas estações onde não existe placa pneumática ou morsa prendendo a peça (Sucata 1 {10}$, Palete de Aprovados {19}$ e Sucata 2 {21}$), a rotina do robô ABB IRC5 é contínua e indivisível (pega a peça, translada até o destino, deposita por gravidade, retorna ao repouso no Home e emite o pulso de confirmação DO10_1 apenas uma vez no final). A implementação anterior em sub-estados encadeados gerava condição de corrida (*scan-cycle ripple effect*), fazendo com que um único pulso de 500 ms ativasse múltiplos degraus na mesma varredura do CLP. A unificação em estados atômicos únicos eliminou definitivamente qualquer salto indesejado de estados.
+* **Blindagem do Strobe de Início do Robô (%Q0.6):** O pino %Q0.6 (Out_Robo_Start_Q0_6) foi condicionado exclusivamente às rotinas 1 a 7 ativas (Rotina1_Carga_Torno a Rotina7_Descarte_Sucata2), impedindo pulsos espúrios ao manipulador durante estados de espera ou transições internas.
+* **Validação Estática e Transpilação TIA Portal:** O linter formal erificador_ladder_petri.py atesta conformidade integral (60 rungs, integridade de selo em todas as 24 memórias de estado e 0 avisos/erros). O transpilador converter_ladder_tiaportal.py atualizou o bloco PI4_teste_TIA_Portal.scl para geração imediata no Siemens S7-1200 / S7-1500.
+
+### 3.14. Marco 14 (17 de Novembro de 2026): Implementação de Parada de Emergência (E-Stop), Pausa Operacional e Circuito de Rearme Seguro (NR-12 / IEC 60204-1)
+* **Arquitetura de Segurança Funcional Positiva (Fail-Safe):** Incorporei ao Ladder a entrada do botão cogumelo físico de emergência `Botao_Emergencia_NF` configurada com lógica Normalmente Fechada (se o circuito abrir ou o cabo for rompido, o sistema desarma imediatamente por segurança positiva).
+* **Gestão de Rearme Obrigatório (Reset NR-12):** Implementei o degrau mestre de auto-retenção do `Circuito_Seguranca_OK`. Ao pressionar a emergência ou acionar a pausa (`Botao_Pausa`), a permissão cai a zero. Após desarmar o cogumelo, o sistema NÃO religa sozinho: exige intervenção intencional do operador pelo botão `Botao_Reset_Rearme`.
+* **Corte Imediato de Movimento e Potência:** O sinal `Circuito_Seguranca_OK` atua em corte série sobre os comandos de usinagem LinuxCNC (`Out_LinuxCNC_Torneamento_Start`, `Out_LinuxCNC_Fresamento_Start`), o strobe do robô ABB (`Out_Robo_Start_Q0_6`) e válvulas solenoides de portas pneumáticas.
+* **Preservação de Pressão de Fixação e Retenção de Estados:** Os atuadores de fixação (castanha do Torno e morsa da Fresa) mantêm retenção de estado para não ejetar peças girando. A memória de estado corrente ($M_x$) permanece retida pelo selo, permitindo retomar a execução do ponto exato onde foi pausada sem perda de sincronismo.
+* **Integração no Gêmeo Digital:** Atualizei o simulador web com os botões interativos 🛑 E-Stop, ⏸️ Pausa e 🔄 Rearme, além de banner visual piscante de alerta.
+
+### 3.15. Marco 15 (23 de Novembro de 2026): Configuração dos Blocos Modbus TCP no TIA Portal e Integração do Sistema de Visão Computacional (Bancada de Inspeção)
+* **Expansão da Arquitetura Modbus no CLP Siemens S7-1200:** Criei no bloco global de dados `MB_DB [DB2]` os vetores de comunicação da bancada de inspeção `HR_INSP` (`Array[0..11] of Int`), preservando a consistência dos acessos aos registradores do Torno Mirac e Robô ABB.
+* **Implementação e Validação Online dos Blocos de Comunicação no `Main [OB1]`:**
+  - Network 5 (`Read Inspection Holding Registers`): Configurado com bloco `MB_CLIENT`, modo de leitura (`MB_MODE = 0`), disparado periodicamente pelo pulso de clock do sistema `%M100.3 "Clock_2Hz"`, apontando para o registrador `40001` com `CONNECT_ID = 5` no IP do computador da bancada (`172.16.144.187:1502`) e instância dedicada `%DB6 "MB_CLIENT_DB_4"`. Em monitoramento online no TIA Portal, o bloco atingiu status estável **`16#0000`**, lendo em tempo real os registradores do Python (`HR_INSP[0] = 1`, `HR_INSP[1] = 0`, `HR_INSP[2] = 1`).
+  - Network 6 (`Write Inspection Coils`): Configurado com bloco `MB_CLIENT`, modo de escrita (`MB_MODE = 1`), apontando para a Coil `1` com `CONNECT_ID = 6` e comprimento de 4 bits para envio das ordens de inspeção e reset de falhas.
+* **Criação do Rung 63 no Ladder (`PI4_teste.rungs`):**
+  - Adicionei a bobina `Out_OpenCV_Peca_Removida` (`%M21.1`) disparada em paralelo pelas memórias atômicas de descarte e transporte do robô (`M10`, `M13_1`, `M19`, `M21`), garantindo o aviso determinístico de liberação da bancada para a máquina de estados da visão.
+* **Comissionamento do Servidor Modbus da Estação de Visão Computacional (Python / PySide6):**
+  - Conexão e auditoria remota via SSH na máquina mestre (`172.16.144.187`).
+  - Localização e abertura do projeto `C:\Users\Aluno\Documents\Sistema de visão\Sistema-de-visao-PI\` no Visual Studio Code.
+  - Reconfiguração do arquivo `config/config.json`, migrando o subsistema de comunicação de `"mode": "simulacao"` para `"mode": "servidor"` na porta dedicada TCP `1502` e padronização das Coils de comando (Coil 0: `inspecao_torno`, Coil 1: `peca_removida`, Coil 2: `inspecao_fresa`, Coil 3: `reset_falha`).
+  - Criação de atalho de inicialização autônoma na Área de Trabalho (`INICIAR_SISTEMA_DE_VISAO.bat`) para execução da interface gráfica e início imediato da escuta de conexões industriais vindas do CLP.
+* **Compilação, Download e Ensaios em Hardware:**
+  - Compilação com 0 erros e 0 avisos no TIA Portal v15 e download com sucesso na CPU física S7-1200 (em modo RUN).
+  - Ensaios de forçamento via Watch Table e validação da aba *"Sinais Modbus"* na interface gráfica do sistema de visão.
+  - Elaboração do roteiro de continuidade consolidado em `documentacao/PONTO_DE_PARADA_E_PROXIMOS_PASSOS.md`.
+
+### 3.16. Marco 16 (24 de Novembro de 2026): Comissionamento do Mapeamento de Saídas da Célula, Solução de Conflito de Memória e Êxito no Acionamento Pneumático do Torno Mirac via CLP Siemens
+* **Padronização das Saídas da Célula no TIA Portal:**
+  - **Robô ABB IRB 140 (Opção A - Multiplexação Binária):** Estruturei a codificação binária de rotinas no Ladder enviada via Modbus TCP ao Twido (`"MB_DB".ABB_OUTPUTS[2..6]`): 3 bits de peso binário (`Bit 0` a `Bit 2`) e 1 bit de Start/Strobe de execução (`Bit 4` / `ABB_OUTPUTS[6]`), integrados deterministicamente ao módulo DSQC 652 do robô (`DI10_9` a `DI10_13`).
+  - **Sistema de Visão Computacional (OpenCV):** Mapeamento determinístico dos gatilhos de inspeção do Torno (`COILS_INSP_WRITE[0]`), aviso de peça removida da mesa (`COILS_INSP_WRITE[1]`) e inspeção da Fresa (`COILS_INSP_WRITE[2]`).
+  - **Torno CNC Denford Mirac PC (LinuxCNC):** Mapeamento do registrador de comando `40011` (`HR10` / `"MB_DB".HR_MIRAC_WRITE[0]`) através de acesso por fatiamento de bits (*Slice Access* `.%X` no S7-1200).
+* **Diagnóstico e Solução Crítica de Segurança (Feedback Loop no Modbus):**
+  - *Sintoma:* Ao habilitar a escrita na Network 4 (`enable_write = TRUE`), a interface gráfica AXIS do LinuxCNC começou a alternar intermitentemente os botões de Play e Pause (*chattering* contínuo).
+  - *Auditoria Remota via SSH:* Sob autorização expressa em Modo de Planejamento (Plan Mode), inspecionei o arquivo `/tmp/modbus_slave.log` no LinuxCNC (`172.16.145.141`), comprovando a recepção ininterrupta de requisições de escrita do CLP Siemens (`172.16.145.151`) gravando o valor `1` em `40011` a cada fração de segundo.
+  - *Identificação da Causa-Raiz:* Diagnostiquei um loop de realimentação acidental (*feedback loop*) no TIA Portal: a Network 3 (Leitura do Torno) estava configurada com `MB_DATA_PTR` apontando erroneamente para `"MB_DB".HR_MIRAC_WRITE` (Offset 28.0) em vez de `"MB_DB".HR_MIRAC` (Offset 4.0). Como o registrador lido do LinuxCNC continha o status de máquina energizada (`estop_ok = 1`), a Network 3 gravava `1` no buffer de escrita, e a Network 4 retransmitia ciclicamente esse `1` para o registrador de comando do torno, disparando o Play repetidamente.
+  - *Correção Estrutural:* Reconfigurei a Network 3 para apontar estritamente para `"MB_DB".HR_MIRAC` (`%DB2.DBX4.0`), rompendo imediatamente a realimentação e estabilizando o LinuxCNC em repouso absoluto.
+* **Validação do Mapeamento de Saídas (Network 28) e Acionamento Físico Real:**
+  - Criei no `Main [OB1]` a **Network 28: Mapeamento Saídas mirac**, vinculando as saídas lógicas do Ladder às bobinas de slice do buffer Modbus:
+    - `%M13.6 "Out_LinuxCNC_Torneamento_Start"` $\rightarrow$ `-( )-"MB_DB".HR_MIRAC_WRITE[0].%X0` *(Start G-code / valor 1)*
+    - `%M13.2 "Out_Torno_AbrePorta"` $\rightarrow$ `-( )-"MB_DB".HR_MIRAC_WRITE[0].%X4` *(Abrir Porta / valor 16)*
+    - `%M13.3 "Out_Torno_FechaPorta"` $\rightarrow$ `-( )-"MB_DB".HR_MIRAC_WRITE[0].%X5` *(Fechar Porta / valor 32)*
+  - Superei o comportamento de varredura do ciclo do CLP (onde bobinas ativas em degraus anteriores sobrescreviam alterações pontuais da Watch Table) adicionando um contato de ensaio em paralelo (`%M200.2 "teste_abrir_porta"`).
+  - **ÊXITO EXPERIMENTAL PLENO:** O sinal lógico gerado pelo CLP Siemens S7-1200 via Modbus TCP foi transmitido com sucesso na porta 1502, decodificado pelo tratador Python no LinuxCNC, converteu o comando no canal de hardware da máquina (`wsum.0.offset = 2`) e disparou fisicamente a eletroválvula pneumática, **abrindo a porta do Torno CNC Denford Mirac com perfeição no laboratório do IFSC**.
+
+### 3.17. Marco 17 (26 de Novembro de 2026): Diagnóstico de Hardware da Placa DSQC 652 e Comissionamento Pleno de Leitura e Escrita entre TIA Portal (S7-1200), CLP Twido e Robô ABB IRC5
+* **Diagnóstico Experimental da Placa ABB DSQC 652:**
+  - Durante os ensaios práticos de bancada na célula de manufatura, realizei o teste unitário de chaveamento elétrico dos sinais de retorno do manipulador industrial ABB IRB 140/120 para o CLP Schneider Twido (`172.16.145.150`).
+  - Constantei que as saídas digitais `DO10_1` e `DO10_2` (conector superior X1/X2 da placa DSQC 652) não comutavam as entradas do CLP Twido.
+  - Ao forçar metodicamente as saídas pelo FlexPendant, descobri que o chicote físico de 24V estava conectado a partir do segundo bloco de saídas da placa: `DO10_9` acionando a entrada `%I0.0` do Twido, `DO10_10` acionando `%I0.1`, e `DO10_11` acionando `%I0.2`.
+* **Solução de Engenharia e Preservação da Integridade Lógica:**
+  - Para evitar refatorações desnecessárias na lógica Ladder e nas Networks do TIA Portal, adotei uma solução de engenharia elegante: padronizei `DO10_10` para o sinal de Handshake / Fim de Ciclo e `DO10_11` para o sinal de Robô em Home Seguro.
+  - Isso manteve a compatibilidade 1:1 com as entradas `%I0.1` e `%I0.2` do CLP Twido e as tags do TIA Portal, exigindo ajuste exclusivo nos arquivos RAPID (`Robo_ABB_Ladder_Oficial.mod` e `Robo_ABB_Teste_Enxuto_4Rotinas.mod`).
+* **Validação Completa de Leitura e Escrita via TIA Portal:**
+  - **Escrita (Comandos do Mestre):** Validei o vetor `"MB_DB".ABB_OUTPUTS[2..6]` acionando deterministicamente as saídas `%Q0.2` a `%Q0.6` do Twido e os LEDs `DI10_9` a `DI10_13` no módulo DSQC 652 do robô.
+  - **Leitura (Feedback do Robô):** Ao forçar diretamente no FlexPendant as saídas `DO10_10` e `DO10_11`, o bloco `MB_CLIENT` (Network 1 do `OB1`) atualizou em tempo real os bits `"MB_DB".ABB_INPUTS[1]` e `"MB_DB".ABB_INPUTS[2]` para `TRUE` com monitoramento online estável no TIA Portal.
+  - **RESULTADO:** Comunicação industrial bidirecional entre o CLP Mestre Siemens S7-1200, CLP Twido e Robô ABB 100% comissionada e operacional.
+
+### 3.18. Marco 18 (26 de Novembro de 2026): Conexão SSH, Mapeamento Completo da Arquitetura de Comunicação e Engenharia Reversa do Servidor Modbus da Fresadora CNC Denford Triac
+* **Conexão Remota e Mapeamento de Configuração do LinuxCNC:**
+  - Sob autorização e credenciais de bancada (`cnc` / `cncpc`), conectei via SSH na estação de controle da Fresadora CNC Denford Triac (`172.16.145.201`).
+  - Identifiquei a configuração operacional ativa do LinuxCNC em execução no Debian RT (`/home/cnc/linuxcnc/configs/TRAIC_SPINDLE/TRAIC_SPINDLE.ini`).
+* **Engenharia Reversa e Análise do Servidor Modbus (`bridge_modbus_linuxcnc.py`):**
+  - Localizei e analisei integralmente o script de integração Modbus em Python 2 (`/home/cnc/bridge_modbus_linuxcnc.py`) desenvolvido para a Triac.
+  - Constantei que o servidor escuta por padrão na **porta TCP `5020`** (e não 502/1502), integrando-se diretamente ao interpretador LinuxCNC (`linuxcnc.command` e `linuxcnc.stat`) e ao HAL (`halcmd` e `hal.component`).
+* **Decodificação do Protocolo e Gestão Autônoma de Pulsos Pneumáticos:**
+  - O script implementa uma máquina de estados autônoma para temporização de válvulas no registrador `HR 5` (Offset 5 / W5), atuando diretamente no somador HAL `wsum.0.offset` e limpando o valor automaticamente após a execução:
+    - Valor `1`: Abrir Porta ($2{,}0\text{ s}$).
+    - Valor `2`: Fechar Porta ($2{,}0\text{ s}$).
+    - Valor `4`: Abrir Morsa Pneumática ($4{,}5\text{ s}$).
+    - Valor `8`: Fechar Morsa Pneumática ($4{,}5\text{ s}$).
+    - Valor `16`: Limpeza por ar comprimido ($1{,}5\text{ s}$).
+    - Valor `32`: Troca automática de ferramenta ($1{,}5\text{ s}$) conforme ferramenta alvo definida em `HR 6`.
+    - Valor `64`: Referenciar Carrossel ($1{,}5\text{ s}$).
+    - Valor `128`: Reset de Falhas ($1{,}0\text{ s}$).
+    - Valor `256`: **START USINAGEM G-CODE (AUTO_RUN)**, acionando diretamente o interpretador (`self.cnc_cmd.mode(linuxcnc.MODE_AUTO); self.cnc_cmd.auto(linuxcnc.AUTO_RUN, 0)`), conferindo disparo autônomo idêntico ao Torno Mirac.
+  - Mapeamento das leituras: `HR 1` (Status W1 / bitslice com sensores de porta aberta/fechada, morsa aberta/fechada, máquina pronta, falha e Bit 12 de Usinagem em Andamento `prog_running`), `HR 2` (RPM medido), `HR 3` (Spindle Ligado/Desligado) e `HR 8` (Circuito de Emergência/E-Stop).
+* **Documentação Técnica e Consolidação de Projeto:**
+  - Elaborei o manual completo de integração [ARQUITETURA_MODBUS_FRESADORA_TRIAC.md](file:///c:/Users/compu/Vinicius/PI4/PI4/documentacao/ARQUITETURA_MODBUS_FRESADORA_TRIAC.md) e realizei o download seguro do script original para a pasta de documentação, preparando a parametrização dos blocos `MB_CLIENT` no TIA Portal V15.
+
+---
+
+### 3.19. Marco 19 (26 de Novembro de 2026): Comissionamento Modbus TCP da Fresadora Triac no TIA Portal, Diagnóstico de Fila de Threads e Êxito no Acionamento Pneumático da Morsa via CLP S7-1200
+* **Parametrização das Redes no TIA Portal V15 (Networks 7, 8 e 10):**
+  - Configurei a **Network 7 (Read Triac Holding Registers)** com o bloco `MB_CLIENT`, modo de leitura (`MB_MODE = 0`), lendo 8 registradores a partir de `40001` no IP da fresadora (`172.16.145.201:5020`) com `CONNECT_ID = 7` e gravando no vetor `"MB_DB".HR_TRIAC`.
+  - Configurei a **Network 8 (Write Triac Holding Registers)** no modo de escrita (`MB_MODE = 1`) apontando para o endereço de comando da Triac com `CONNECT_ID = 8` e lendo de `"MB_DB".HR_TRIAC_WRITE[0]`.
+  - **Resolução de Conflitos Estruturais no TIA Portal:**
+    - *Conflito de ID de Conexão:* Os blocos haviam sido criados inicialmente com `CONNECT_ID = 3` e `4`, que já estavam em uso pelas rotinas do Torno Mirac. Corrigi para `CONNECT_ID = 7` e `8`, eliminando o erro fatal `16#80A4` de socket duplicado no S7-1200.
+    - *Offset de Endereçamento Modbus:* No S7-1200, a base `40001` corresponde ao offset 0. O registrador de comandos da Triac (`HR 5`) exigiu a parametrização de **`MB_DATA_ADDR = 40006`** ($40001 + 5 = 40006$).
+    - *Correção de Bobina Duplicada na Network 10 (Rung 3):* Substituí a bobina errônea de torneamento (`%M11.1`) pela tag exclusiva de fim de ciclo da fresa: **`%M11.4 "LinuxCNC_FimFresamento_M30"`**.
+* **Diagnóstico de Engenharia Reversa e Solução de Congestionamento de Threads:**
+  - Ao monitorar as redes online, os blocos atingiram status estável **`16#0000`** (confirmação Modbus OK), porém os atuadores não respondiam.
+  - Inspecionei o terminal do LinuxCNC via SSH e constatei que a porta da fresadora apresentava desabilitação mecânica/elétrica prévia de bancada (não atuando nem pelos botões da interface nativa PyVCP do LinuxCNC), enquanto a morsa pneumática operava normalmente.
+  - Ao inspecionar os processos do Linux (`ps -eLf`), diagnostiquei um gargalo crítico: o processo do servidor Modbus (`PID 4454`) acumulou **7.698 threads em fila de espera** bloqueadas em `time.sleep(2.0)`, gerando uma fila de atraso superior a 4 horas provocada pelo disparo contínuo de relógio.
+* **Refatoração Thread-Safe do Servidor e Êxito Experimental na Morsa:**
+  - Finalizei o processo congestionado (`pkill -9`) e refatorei o método `trigger_pulse_cmd` em `/home/cnc/bridge_modbus_linuxcnc.py`, introduzindo uma trava não-bloqueante (`if not self.pulse_lock.acquire(False): return`). Com isso, repetições de sinal enquanto uma válvula está em curso são descartadas instantaneamente, operando em tempo real com fila zero.
+  - Reiniciei o serviço limpo (PID 32141), zerando os buffers e restabelecendo a comunicação com latência inferior a 10 ms.
+  - Ao forçar o valor **`4` (Abrir Morsa)** em `"MB_DB".HR_TRIAC_WRITE[0]` pelo TIA Portal, o CLP transmitiu a ordem para a Triac, acionando o pino `wsum.0.offset = 4`, repassando para o CLP interno via `mb2hal` e provocando o **estalo físico imediato do relé e a abertura pneumática plena da morsa da Fresadora Triac (**COMISSIONAMENTO FÍSICO COM ÊXITO**)**.
+  - O fechamento da morsa (valor **`8`**) foi igualmente validado, concluindo com sucesso a integração de ambas as máquinas CNC da célula pelo CLP S7-1200.
+
+---
+
+### 3.20. Marco 20 (30 de Novembro de 2026): Arquitetura de Intertravamento Robô ABB $\leftrightarrow$ Máquinas CNC (Mirac e Triac) por Temporização Pneumática TON e Strobe de Liberação `%Q0.5` (`DI10_12`)
+* **Problema Físico de Causalidade e Eliminação de Simulações:**
+  - Identifiquei que a substituição dos timers de castanha e morsa por envio simultâneo de sinais ao robô geraria graves riscos de acidentes mecânicos (queda de peça na carga por abertura prematura da garra antes do aperto mecânico, e colisão por sobretorque na descarga se o robô puxasse a peça antes da abertura da placa).
+  - Reconheci formalmente que, devido à ausência de sensores indutivos de fim de curso nas castanhas do Torno Mirac e na morsa da Triac, o uso de blocos temporizadores `TON` (IEC Timers) é o padrão industrial oficial e obrigatório para validação de estabilização pneumática e conclusão de curso ($2{,}0\text{ s}$ no torno e $4{,}5\text{ s}$ na fresadora).
+* **Estruturação do Intertravamento e Strobe de Avanço no Ladder (`PI4_teste.rungs`):**
+  - Mapeei a saída física `%Q0.5` do CLP Twido (`"MB_DB".ABB_OUTPUTS[5]`), interligada à entrada digital `DI10_12` da placa DSQC 652 do robô ABB (anteriormente reservada/inativa), com a função semântica de **`Out_Robo_Bit3_Q0_5` (Strobe de Permissão de Avanço/Soltura)**.
+  - Sintetizei no Ladder a rung de liberação estrita vinculada aos sub-estados da máquina e à conclusão dos temporizadores:
+    $$\text{Out\_Robo\_Bit3\_Q0\_5} = \left( M_{4\_3} \cdot \text{Timer\_Castanha\_Fecha} \right) + \left( M_{8\_2} \cdot \text{Timer\_Castanha\_Descarga} \right) + \left( M_{13\_3} \cdot \text{Timer\_Morsa\_Fecha} \right) + \left( M_{17\_2} \cdot \text{Timer\_Morsa\_Descarga} \right)$$
+* **Sincronização no Controlador do Robô ABB (RAPID - `Robo_ABB_Ladder_Oficial.mod`):**
+  - Atualizei as rotinas de carga e descarga (`rRotina1_CargaTorno`, `rRotina2_TornoParaInsp1`, `rRotina4_CargaFresa`, `rRotina5_FresaParaInsp2`) inserindo a instrução de espera de hardware `WaitDI DI10_12, 1;`.
+  - Com isso, o robô permanece imobilizado nas posições de fixação até que o CLP Mestre assegure a estabilização pneumática da placa/morsa, abrindo a garra ou tracionando a peça somente em condições físicas seguras.
+* **Validação Estática e Compilação SCL:**
+  - Validei o código com o `verificador_ladder_petri.py` (0 erros críticos, 24/24 selos íntegros e espelhamento 1:1 rigoroso com a Rede de Petri 1-Safe).
+  - Regenerei o código mestre em SCL do TIA Portal (`PI4_teste_TIA_Portal.scl`) através de `converter_ladder_tiaportal.py`.
+
 ---
 
 ## 4. Catálogo de Softwares, Scripts e Modelos Desenvolvidos por Mim
@@ -206,7 +326,8 @@ Configuração física real que realizei para interligar as saídas e entradas d
 | **%Q0.4 (Twido)** | **DI10_11 (Robô ABB)** | Entrada de Sinal 3 | Bit 2 de seleção da rotina / Ciclo de descarga e transição para medição. |
 | **%Q0.5 (Twido)** | **DI10_12 (Robô ABB)** | Entrada de Sinal 4 | Bit 3 de seleção da rotina / Direcionamento para buffer de refugo/saída. |
 | **%Q0.6 (Twido)** | **DI10_13 (Robô ABB)** | Entrada de Sinal 5 | Bit 4 / Sinal de Habilitação de Execução (Strobe/Start Routine). |
-| **%I0.1 (Twido)** | **DO10_1 (Robô ABB)** | Saída de Sinal 1 | Sinal de Handshake: Confirmação de rotina concluída e robô em zona segura. |
+| **%I0.1 (Twido)** | **DO10_10 (Robô ABB)** | Saída de Sinal 2 | Sinal de Handshake: Confirmação de rotina concluída e término de ciclo (0.5s). |
+| **%I0.2 (Twido)** | **DO10_11 (Robô ABB)** | Saída de Sinal 3 | Sinal de Intertravamento: Robô em posição Home Segura (liberação de portas). |
 
 ### 5.3. Espelhamento 1:1 Rede de Petri $\leftrightarrow$ Lógica Ladder e Exportador SCL para Siemens TIA Portal
 
@@ -221,6 +342,22 @@ Para viabilizar a transição suave entre ferramentas de desenvolvimento sem per
 3. **Depuração e Auditoria Estática:**
    - Implementação da ferramenta `verificador_ladder_petri.py` (`verificar_ladder.bat`), que audita automaticamente a ausência de bobinas duplicadas, integridade das cadeias de avanço/desarme do selo e espelhamento com os 37 Lugares da Rede de Petri.
 
+### 5.4. Engenharia Reversa e Integração Autônoma com o Siemens TIA Portal v15 (18/11/2026)
+
+Em 18 de novembro de 2026, realizei a integração direta do programa de automação da Célula de Manufatura com o ambiente Siemens TIA Portal v15 executando no computador do laboratório (`FLN-4605Y02` / `172.16.144.187`):
+1. **Inspeção e Engenharia Reversa do Projeto Base do Professor (`C:\TIA Projects\PI 9`):**
+   - Através de rotinas automatizadas de varredura estática de streams zlib/RFC 1950 no banco de dados do projeto (`PEData.plf`), recuperei integralmente as configurações prévias de comunicação:
+     - Bloco global `MB_DB` contendo os vetores de comunicação: `ABB_INPUTS` (`Array[0..8] of Bool`), `ABB_OUTPUTS` (`Array[0..15] of Bool`), `HR_MIRAC` (`Array[0..11] of Int`) e `HR_MIRAC_WRITE` (`Array[0..8] of Int`).
+     - Quatro redes de comunicação Modbus TCP no `OB1` utilizando o bloco Siemens `MB_CLIENT` v3.1: Rede 1 (Leitura do Robô ABB), Rede 2 (Comandos do Robô ABB), Rede 3 (Leitura do Torno Mirac / LinuxCNC via Holding Registers) e Rede 4 (Escrita de Comandos para o Torno Mirac / LinuxCNC).
+     - Endereço IP de comunicação: `172.16.145.151`, porta `502`.
+2. **Desenvolvimento do Arquivo Consolidado `PI4_Integrado_Total.scl`:**
+   - Criei em `C:\TIA Projects\PI 9 Vinicius\` o arquivo mestre consolidado em SCL compatível com CLPs Siemens S7-1200 e S7-1500, unificando:
+     - O bloco de dados global `MB_DB`.
+     - O bloco funcional `FB_Controle_Celula_Petri`, com todas as transições da Rede de Petri 1-Safe, conservação estrita do robô ($M1 + M2 = 1$) e rotina de descarga segura anti-queda de peça ($M8\_1$ fecha garra com placa fechada, $M8\_2$ abre placa com garra fechada).
+     - O bloco de organização `Main` [OB1], que dispara as 4 instâncias de `MB_CLIENT` sincronizadas por pulsos de clock e interliga diretamente os comandos da máquina de estados aos vetores de I/O Modbus.
+3. **Preservação e Não-Interferência:**
+   - O projeto original do professor em `C:\TIA Projects\PI 9` foi mantido 100% intocado, concentrando todo o desenvolvimento exclusivamente no novo projeto do aluno em `C:\TIA Projects\PI 9 Vinicius\`.
+
 ---
 
 ## 6. Matriz de Problemas Técnicos, Diagnósticos e Soluções Adotadas
@@ -234,16 +371,22 @@ Para viabilizar a transição suave entre ferramentas de desenvolvimento sem per
 | **Código G (RS274NGC)** | Interpretador abortava com erro 'Nested comment found' e erro de ciclo em G18. | Comentários de sintaxe aninhada e ciclos enlatados G83 exigindo eixo Y inexistente. | Padronização de código sem comentários aninhados e conversão de G83 para blocos explícitos G1/G0 (**TESTE EXECUTADO COM SUCESSO**). |
 | **Redes Modbus TCP** | Servidor LinuxCNC não processava requisições de escrita do CLP mestre. | CLP emitia pacotes com Unit ID 255 e o servidor Modbus filtrava estritamente por ID 1. | Reconfiguração do tratador Modbus no LinuxCNC para modo promíscuo (**COMUNICAÇÃO CONCLUÍDA COM SUCESSO**). |
 | **Robô ABB IRC5** | Perda de programas na memória do Teach Pendant após reinicialização da célula. | Inexistência de backup local persistente de rotinas compactas de I/O. | Desenvolvimento de rotinas enxutas em RAPID preparadas para carga rápida via pendrive USB (**CÓDIGO TESTADO COM SUCESSO**). |
+| **TIA Portal / Openness** | Falha de permissão no token de segurança da sessão interativa do Windows. | Sessão de logon criada antes da adição da conta ao grupo 'Siemens TIA Openness'. | Engenharia reversa dos streams zlib de `PEData.plf` e geração do arquivo mestre SCL (`PI4_Integrado_Total.scl`) diretamente na pasta do projeto. |
+| **Comunicação TIA / Torno** | Oscilação contínua de Play/Pause no LinuxCNC e porta não abria. | Loop de realimentação Modbus: Network 3 salvava leitura de status (1) em `HR_MIRAC_WRITE`, e Network 4 ecoava como comando de Start (1). | Reconfiguração do ponteiro da Network 3 para `HR_MIRAC` e isolamento dos buffers (**COMISSIONAMENTO FÍSICO COM ÊXITO**). |
+| **Visão Computacional / Inspeção** | Falha de sincronismo e leitura de dados na bancada de inspeção (`172.16.144.187`). | Conflito de formato de registradores e necessidade de instâncias dedicadas para leitura e escrita na porta 1502. | Configuração das Networks 5 e 6 no TIA Portal com blocos `MB_CLIENT` dedicados (`CONNECT_ID = 5` e `6`, instâncias `%DB6` e `%DB7`), leitura estável em `40001` e escrita em Coils (**INTEGRAÇÃO E TESTE DE BANCADA CONCLUÍDOS COM ÊXITO**). |
+| **Robô ABB / CLP Twido** | Sinais de retorno `DO10_1` e `DO10_2` não comutavam as entradas do CLP Twido. | Chicote físico de 24V conectado no segundo bloco de saídas da placa DSQC 652 (`DO10_9` em diante). | Mapeamento de `DO10_10` para Handshake (`%I0.1`) e `DO10_11` para Home Seguro (`%I0.2`), preservando 100% o Ladder e TIA Portal (**COMISSIONAMENTO DE LEITURA E ESCRITA CONCLUÍDO COM ÊXITO**). |
+| **Comunicação TIA / Triac** | Status `16#0000` no CLP mas morsa não atuava e atraso massivo nos comandos. | Conflito de `CONNECT_ID` (3/4), offset Modbus (40005 vs 40006) e acúmulo de 7.698 threads no script Python por disparo contínuo do clock. | Reconfiguração dos IDs para 7/8, ajuste do endereço para `40006`, refatoração do Python com trava não-bloqueante (`acquire(False)`) e teste da morsa (**COMISSIONAMENTO FÍSICO COM ÊXITO**). |
+| **Intertravamento Garra / Máquinas** | Risco de queda de peça na carga e colisão mecânica por sobretorque na descarga. | Falta de sensores de fim de curso nas castanhas/morsa e necessidade de sincronismo causal estrito entre tempo de curso pneumático e movimentação do robô. | Parametrização de timers `TON` para validação de pressurização, mapeamento de `%Q0.5` (`DI10_12`) como strobe de permissão e inclusão de `WaitDI DI10_12, 1` nas rotinas RAPID (**SEGURANÇA MECÂNICA E LÓGICA CONCLUÍDA COM ÊXITO**). |
 
 ---
 
-## 7. Conclusões Pessoais e Roteiro para Redação do TCC / PI
+## 7. Conclusões Pessoais e Roteiro para Redação do PI 4
 
 A execução destas atividades no período de setembro a novembro de 2026 permitiu transformar um conjunto heterogêneo de equipamentos industriais em uma célula de manufatura totalmente integrada, robusta e aderente aos requisitos formais de controle de sistemas a eventos discretos (SED).
 
-A confirmação experimental de que os primeiros testes de Código G no torno, os testes do código de movimentação do Robô ABB e os testes de comunicação Modbus TCP e I/O digital (`%Q0.2` a `%Q0.6` e `%I0.1`) obtiveram êxito em bancada física fornece sustentação técnica e empírica incontestável para a redação da minha contribuição na monografia final e para a defesa perante a banca examinadora do IFSC.
+A confirmação experimental de que os primeiros testes de Código G no torno, os testes do código de movimentação do Robô ABB e os testes de comunicação Modbus TCP e I/O digital (`%Q0.2` a `%Q0.6` e `%I0.1`) obtiveram êxito em bancada física fornece sustentação técnica e empírica incontestável para a redação da minha contribuição no relatório final de PI 4 e para a defesa perante a banca examinadora do IFSC.
 
-Para a composição do documento final escrito do Projeto Integrador (TCC / Relatório Final de PI 4), recomenda-se estruturar as seções sob minha responsabilidade da seguinte forma:
+Para a composição do documento final escrito do Projeto Integrador 4 (Relatório Final de PI 4), recomenda-se estruturar as seções sob minha responsabilidade da seguinte forma:
 
 * **Capítulo 1 - Introdução e Objetivos:** Contextualização da modernização do torno Denford Mirac PC e integração do manipulador ABB IRB 140/120. Apresentar os objetivos gerais e específicos da célula de manufatura automatizada.
 * **Capítulo 2 - Fundamentação Teórica e Estado da Arte:** Fundamentação teórica de Redes de Petri Interpretadas para Controle, propriedades formais (vivacidade, segurança 1-Safe, invariantes de recursos), protocolos de redes industriais (Modbus TCP, barramentos Ethernet) e arquitetura aberta LinuxCNC (HAL e Motion).

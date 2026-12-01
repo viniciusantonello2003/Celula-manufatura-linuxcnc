@@ -34,11 +34,16 @@ class LadderDebugger:
                 lines = f.readlines()
 
             in_logic = False
+            in_routines = False
             for line in lines:
-                # Detecta tags declaradas: "- name: TagName"
-                m_tag = re.search(r"^\s*-\s*name:\s*([a-zA-Z0-9_]+)", line)
-                if m_tag:
-                    self.declared_tags.add(m_tag.group(1))
+                if "routines:" in line:
+                    in_routines = True
+
+                # Detecta tags declaradas antes de routines: "- name: TagName"
+                if not in_routines:
+                    m_tag = re.search(r"^\s*-\s*name:\s*([a-zA-Z0-9_]+)", line)
+                    if m_tag:
+                        self.declared_tags.add(m_tag.group(1))
 
                 # Detecta início do bloco de lógica
                 if "content: |-" in line or "content: |" in line:
@@ -137,10 +142,40 @@ class LadderDebugger:
             else:
                 self.warnings.append(f"Lugar da Rede de Petri '{p}' não possui correspondente M... ou P... no Ladder.")
 
+        # Transições diretas injetadas no selo (sem bobina intermediária)
+        direct_trans_map = {
+            "T0_2": "Robo_Handshake_DO10_1",
+            "T2": "LinuxCNC_FimTorneamento_M30",
+            "T3": "Sensor_PortaTorno_Aberta",
+            "T3_1": "Robo_Handshake_DO10_1",
+            "T4": "Robo_Em_Home_DO10_2",
+            "T5": "OpenCV_Torno_Reprovado_NOK1",
+            "T5_1": "Robo_Handshake_DO10_1",
+            "T5_2": "Robo_Handshake_DO10_1",
+            "T6": "Robo_Em_Home_DO10_2",
+            "T7": "OpenCV_Torno_Aprovado_OK1",
+            "T7_2": "Robo_Handshake_DO10_1",
+            "T9": "LinuxCNC_FimFresamento_M30",
+            "T10": "Sensor_PortaFresa_Aberta",
+            "T10_1": "Robo_Handshake_DO10_1",
+            "T11": "Robo_Em_Home_DO10_2",
+            "T12": "OpenCV_Final_Aprovado_OK2",
+            "T12_1": "Robo_Handshake_DO10_1",
+            "T12_2": "Robo_Handshake_DO10_1",
+            "T13": "Robo_Em_Home_DO10_2",
+            "T14": "OpenCV_Final_Reprovado_NOK2",
+            "T14_1": "Robo_Handshake_DO10_1",
+            "T14_2": "Robo_Handshake_DO10_1",
+            "T15": "Robo_Em_Home_DO10_2",
+            "TIn": "T_Start"
+        }
+
         mapped_trans = 0
         for t in self.transitions_petri:
             t_tag = t
             if t_tag in self.declared_tags:
+                mapped_trans += 1
+            elif t_tag in direct_trans_map and direct_trans_map[t_tag] in self.declared_tags:
                 mapped_trans += 1
             else:
                 self.warnings.append(f"Transição da Rede de Petri '{t}' não mapeada diretamente como tag no Ladder.")

@@ -1,0 +1,13 @@
+import paramiko
+
+client = paramiko.SSHClient()
+client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.connect('172.16.144.187', username='ChefeLab', password='pi9lam2')
+
+stdin, stdout, stderr = client.exec_command('ipconfig')
+content = stdout.read().decode('cp1252', errors='replace')
+client.close()
+
+for line in content.splitlines():
+    if 'IPv4' in line or 'Adaptador' in line:
+        print(line)

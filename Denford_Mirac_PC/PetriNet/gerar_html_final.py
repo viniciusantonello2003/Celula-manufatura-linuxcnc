@@ -114,9 +114,7 @@ js_logic = f"""
       if (t === 'T4') return M.P8_3 >= 1 && M.P2 >= 1;
       // Inspecao 1
       if (t === 'T5') return M.P9 >= 1 && M.P1 >= 1; // NOK 1
-      if (t === 'T5_1') return M.P10_1 >= 1 && M.P2 >= 1;
-      if (t === 'T5_2') return M.P10_2 >= 1 && M.P2 >= 1;
-      if (t === 'T6') return M.P10_3 >= 1 && M.P2 >= 1;
+      if (t === 'T6') return M.P10 >= 1 && M.P2 >= 1; // Fim Sucata 1
       // Carga Fresa
       if (t === 'T7') return M.P9 >= 1 && M.P1 >= 1 && M.P12 >= 1; // OK 1 -> Fresa
       if (t === 'T7_1') return M.P13_1 >= 1 && M.P2 >= 1;
@@ -131,14 +129,10 @@ js_logic = f"""
       if (t === 'T11') return M.P17_3 >= 1 && M.P2 >= 1;
       // Inspecao 2 - Palete OK
       if (t === 'T12') return M.P18 >= 1 && M.P1 >= 1; // OK 2 -> Palete
-      if (t === 'T12_1') return M.P19_1 >= 1 && M.P2 >= 1;
-      if (t === 'T12_2') return M.P19_2 >= 1 && M.P2 >= 1;
-      if (t === 'T13') return M.P19_3 >= 1 && M.P2 >= 1;
+      if (t === 'T13') return M.P19 >= 1 && M.P2 >= 1; // Fim Palete OK
       // Inspecao 2 - Sucata Fresa
       if (t === 'T14') return M.P18 >= 1 && M.P1 >= 1; // NOK 2
-      if (t === 'T14_1') return M.P21_1 >= 1 && M.P2 >= 1;
-      if (t === 'T14_2') return M.P21_2 >= 1 && M.P2 >= 1;
-      if (t === 'T15') return M.P21_3 >= 1 && M.P2 >= 1;
+      if (t === 'T15') return M.P21 >= 1 && M.P2 >= 1; // Fim Sucata 2
       return false;
     }}
 
@@ -189,19 +183,13 @@ js_logic = f"""
         logText = "T4: Robô em Home! Câmera 1 OpenCV afere diâmetros (P9=1).";
       }} else if (t === 'T5') {{
         M.P9 = 0; M.P1 = 0;
-        M.P10_1 = 1; M.P2 = 1;
-        logText = "T5 [DECISÃO 1]: REPROVADO no Torno (NOK 1)! Robô engaja para refugo (P10_1=1).";
-      }} else if (t === 'T5_1') {{
-        M.P10_1 = 0; M.P10_2 = 1;
-        logText = "T5_1: Refugo seguro pela garra! Robô translada p/ Sucata 1 (P10_2=1).";
-      }} else if (t === 'T5_2') {{
-        M.P10_2 = 0; M.P10_3 = 1; M.P7 = 1;
-        logText = "T5_2: Robô sobre Sucata 1. Solta peça (INSP 1 P7 LIBERADA!).";
+        M.P10 = 1; M.P2 = 1;
+        logText = "T5 [DECISÃO 1]: REPROVADO no Torno (NOK 1)! Robô executa rotina contínua de descarte para Sucata 1 (P10=1).";
       }} else if (t === 'T6') {{
-        M.P10_3 = 0; M.P2 = 0;
-        M.P11 = 1; M.P1 = 1;
+        M.P10 = 0; M.P2 = 0;
+        M.P11 = 1; M.P1 = 1; M.P7 = 1;
         countNOK1++;
-        logText = "T6: Peça na Caixa de Sucata 1 (P11=1)! Robô em Home: P2(0)➔P1(1).";
+        logText = "T6: Peça descartada na Caixa de Sucata 1 (P11=1)! Robô em Home (P1=1) e Insp 1 liberada (P7=1).";
       }} else if (t === 'T7') {{
         M.P9 = 0; M.P1 = 0; M.P12 = 0;
         M.P13_1 = 1; M.P2 = 1;
@@ -236,34 +224,22 @@ js_logic = f"""
         logText = "T11: Robô em Home! Câmera 2 OpenCV afere furação e acabamento (P18=1).";
       }} else if (t === 'T12') {{
         M.P18 = 0; M.P1 = 0;
-        M.P19_1 = 1; M.P2 = 1;
-        logText = "T12 [DECISÃO 2]: APROVADO Final (OK 2)! Robô engaja para Palete Conforme (P19_1=1).";
-      }} else if (t === 'T12_1') {{
-        M.P19_1 = 0; M.P19_2 = 1;
-        logText = "T12_1: Flange boa segura pelo robô! Translada para Palete OK (P19_2=1).";
-      }} else if (t === 'T12_2') {{
-        M.P19_2 = 0; M.P19_3 = 1; M.P16 = 1;
-        logText = "T12_2: Robô sobre Palete. Solta peça (INSP 2 P16 LIBERADA!).";
+        M.P19 = 1; M.P2 = 1;
+        logText = "T12 [DECISÃO 2]: APROVADO Final (OK 2)! Robô executa rotina contínua de entrega no Palete de Aprovados (P19=1).";
       }} else if (t === 'T13') {{
-        M.P19_3 = 0; M.P2 = 0;
-        M.P20 = 1; M.P1 = 1;
+        M.P19 = 0; M.P2 = 0;
+        M.P20 = 1; M.P1 = 1; M.P16 = 1;
         countOK2++;
-        logText = "T13: Flange entregue no Palete de Peças Aprovadas (P20=1)! Robô em Home.";
+        logText = "T13: Peça conforme entregue no Palete de Peças Aprovadas (P20=1)! Robô em Home (P1=1) e Insp 2 liberada (P16=1).";
       }} else if (t === 'T14') {{
         M.P18 = 0; M.P1 = 0;
-        M.P21_1 = 1; M.P2 = 1;
-        logText = "T14 [DECISÃO 2]: REPROVADO na Furação (NOK 2)! Robô engaja para refugo (P21_1=1).";
-      }} else if (t === 'T14_1') {{
-        M.P21_1 = 0; M.P21_2 = 1;
-        logText = "T14_1: Refugo 2 seguro pela garra! Translada para Sucata 2 (P21_2=1).";
-      }} else if (t === 'T14_2') {{
-        M.P21_2 = 0; M.P21_3 = 1; M.P16 = 1;
-        logText = "T14_2: Robô sobre Sucata 2. Solta peça (INSP 2 P16 LIBERADA!).";
+        M.P21 = 1; M.P2 = 1;
+        logText = "T14 [DECISÃO 2]: REPROVADO na Fresadora (NOK 2)! Robô executa rotina contínua de descarte para Sucata 2 (P21=1).";
       }} else if (t === 'T15') {{
-        M.P21_3 = 0; M.P2 = 0;
-        M.P22 = 1; M.P1 = 1;
+        M.P21 = 0; M.P2 = 0;
+        M.P22 = 1; M.P1 = 1; M.P16 = 1;
         countNOK2++;
-        logText = "T15: Peça na Caixa de Sucata da Fresa (P22=1)! Robô em Home.";
+        logText = "T15: Peça descartada na Caixa de Sucata da Fresa (P22=1)! Robô em Home (P1=1) e Insp 2 liberada (P16=1).";
       }}
 
       addLog(logText);
@@ -597,4 +573,4 @@ full_html = header_part + svg_full + tail_part[:script_start] + js_logic + tail_
 with open(target_html, "w", encoding="utf-8") as f:
     f.write(full_html)
 
-print("HTML Visualizador_Simulador_Celula.html gerado com sucesso!")
+print(f"HTML Visualizador_Simulador_Celula.html gerado com sucesso ({len(all_places)} Lugares, {len(all_transitions)} Transições)!")

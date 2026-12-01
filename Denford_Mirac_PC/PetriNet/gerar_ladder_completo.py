@@ -10,7 +10,7 @@ ladder_content = r"""version: 6
 origin: studio
 aoi:
   name: PI4_teste
-  description: Rede de Petri Espelho 1:1 Selo, Anti-Colisao Porta e Disparo Unico de Rotinas Robo (IFSC)
+  description: Rede de Petri Espelho 1:1 Selo, Anti-Colisao Porta e Rotinas Modulares Robo (IFSC)
   parameters:
     - name: EnableIn
       description: Enable Input - System Defined Parameter
@@ -24,6 +24,19 @@ aoi:
     # --- COMANDO GERAL DE CICLO ---
     - name: T_Start
       description: Botao de Partida / Start do Ciclo
+      usage: input
+      dataType: BOOL
+    # --- BOTOES E COMANDOS DE SEGURANCA E PAUSA (NR-12 / IEC 60204-1) ---
+    - name: Botao_Emergencia_NF
+      description: Botao de Parada de Emergencia Cogumelo (Contato NF - Normal Fechado, 1 = Seguro, 0 = Acionado)
+      usage: input
+      dataType: BOOL
+    - name: Botao_Reset_Rearme
+      description: Botao de Rearme / Reset do Circuito de Seguranca (Contato NA - Normal Aberto)
+      usage: input
+      dataType: BOOL
+    - name: Botao_Pausa
+      description: Botao de Pausa de Ciclo Operacional (Contato NA - Normal Aberto)
       usage: input
       dataType: BOOL
     # --- SENSOR DE BANCADA E ALIMENTACAO ---
@@ -57,7 +70,7 @@ aoi:
       description: Retorno LinuxCNC fim de furacao M30 (halui.program.is-idle)
       usage: input
       dataType: BOOL
-    # --- RETORNOS FISICOS DO ROBO ABB IRC5 (MODULO DSQC 652 / HANDSHAKE) ---
+    # --- RETORNOS FISICOS DO ROBO ABB (PLACA DSQC 652: %I0.1 E %I0.2) ---
     - name: Robo_Handshake_DO10_1
       description: Retorno fisico DO10_1 do Robo ABB (entrada %I0.1 do CLP) confirmando fim da movimentacao programada
       usage: input
@@ -83,10 +96,39 @@ aoi:
       description: Flag OpenCV Inspecao 2 Reprovada (defeito furacao -> Sucata 2)
       usage: input
       dataType: BOOL
+    # --- CONFIRMACOES MANUAIS DE TEMPO / FIM DE CURSO PNEUMATICO ---
+    - name: Timer_Castanha_Abre
+      description: Confirmacao manual / Fim de curso placa do Torno Aberta
+      usage: input
+      dataType: BOOL
+    - name: Timer_Castanha_Fecha
+      description: Confirmacao manual / Fim de curso placa do Torno Fechada
+      usage: input
+      dataType: BOOL
+    - name: Timer_Castanha_Descarga
+      description: Confirmacao manual / Fim de curso placa do Torno Aberta na Descarga
+      usage: input
+      dataType: BOOL
+    - name: Timer_Morsa_Abre
+      description: Confirmacao manual / Fim de curso morsa da Fresa Aberta
+      usage: input
+      dataType: BOOL
+    - name: Timer_Morsa_Fecha
+      description: Confirmacao manual / Fim de curso morsa da Fresa Fechada
+      usage: input
+      dataType: BOOL
+    - name: Timer_Morsa_Descarga
+      description: Confirmacao manual / Fim de curso morsa da Fresa Aberta na Descarga
+      usage: input
+      dataType: BOOL
     # ==============================================================================
     # SAIDAS FISICAS E COMANDOS DE ATUADORES DA CELULA DE MANUFATURA
     # ==============================================================================
     # --- ATUADORES DO TORNO CNC DENFORD MIRAC PC ---
+    - name: Out_Sinalizacao_Emergencia
+      description: Saida fisica de alarme / torre luminosa indicando Parada de Emergencia ativa
+      usage: output
+      dataType: BOOL
     - name: Out_Torno_AbrePorta
       description: Comando eletrovalvula pneumatica para abrir porta do Torno Mirac
       usage: output
@@ -224,115 +266,31 @@ aoi:
       usage: output
       dataType: BOOL
   localTags:
-    # --- TEMPORIZADORES DE 2s PARA ATUADORES SEM SENSOR DE CURSO FISICO ---
-    - name: Timer_Castanha_Abre
-      description: Temporizador 2s para abertura completa da placa do Torno
-      dataType: TIMER
-    - name: Timer_Castanha_Fecha
-      description: Temporizador 2s para aperto seguro da peca nas castanhas
-      dataType: TIMER
-    - name: Timer_Castanha_Descarga
-      description: Temporizador 2s para desaperto das castanhas na descarga
-      dataType: TIMER
-    - name: Timer_Morsa_Abre
-      description: Temporizador 2s para abertura completa da morsa da Fresa
-      dataType: TIMER
-    - name: Timer_Morsa_Fecha
-      description: Temporizador 2s para aperto seguro da peca na morsa da Fresa
-      dataType: TIMER
-    - name: Timer_Morsa_Descarga
-      description: Temporizador 2s para desaperto da morsa na descarga da Fresa
-      dataType: TIMER
-    # --- TAGS BOOLEANAS DAS CONDICOES DE TRANSICAO (COMPOSICAO DE SENSORES) ---
+    # --- FLAG DO CIRCUITO DE SEGURANCA ARMADO ---
+    - name: Circuito_Seguranca_OK
+      description: Flag interna de seguranca armada e ciclo autorizado (NR-12 / IEC 60204-1)
+      dataType: BOOL
+    # --- TAGS BOOLEANAS DAS CONDICOES DE TRANSICAO COMPOSTAS (COMPOSICAO DE SENSORES) ---
     - name: T0
       description: Transicao T0 (Partida de ciclo com peca na entrada)
       dataType: BOOL
     - name: T0_1
       description: Transicao T0_1 (Porta Torno aberta + Castanha aberta via Timer 2s)
       dataType: BOOL
-    - name: T0_2
-      description: Transicao T0_2 (Robo posicionou peca nas castanhas via DO10_1)
-      dataType: BOOL
     - name: T1
       description: Transicao T1 (Castanha fechada via Timer 2s + Porta fechada + Robo Home DO10_2)
       dataType: BOOL
-    - name: T2
-      description: Transicao T2 (Fim Torneamento LinuxCNC M30 + Porta Torno aberta)
-      dataType: BOOL
-    - name: T3
-      description: Transicao T3 (Torno pronto para descarga + Porta aberta)
-      dataType: BOOL
-    - name: T3_1
-      description: Transicao T3_1 (Robo travou garra via DO10_1 + Castanha aberta via Timer 2s)
-      dataType: BOOL
     - name: T3_2
-      description: Transicao T3_2 (Robo posicionou peca no berco da Visao 1 via DO10_1)
-      dataType: BOOL
-    - name: T4
-      description: Transicao T4 (Robo recuado em Home DO10_2 -> Dispara Inspecao 1)
-      dataType: BOOL
-    - name: T5
-      description: Transicao T5 (Decisao NOK 1 -> Peca reprovada no Torno)
-      dataType: BOOL
-    - name: T5_1
-      description: Transicao T5_1 (Robo travou garra sobre Refugo 1 via DO10_1)
-      dataType: BOOL
-    - name: T5_2
-      description: Transicao T5_2 (Robo posicionado sobre calha Sucata 1 via DO10_1)
-      dataType: BOOL
-    - name: T6
-      description: Transicao T6 (Refugo solto + Robo em Home DO10_2 -> Libera Insp 1)
-      dataType: BOOL
-    - name: T7
-      description: Transicao T7 (Decisao OK 1 -> Peca aprovada no Torno para Fresa)
+      description: Transicao T3_2 (Placa aberta via Timer 2s + Robo posicionou na Visao 1 via DO10_1)
       dataType: BOOL
     - name: T7_1
       description: Transicao T7_1 (Morsa Fresa aberta via Timer 2s + Porta Fresa aberta)
       dataType: BOOL
-    - name: T7_2
-      description: Transicao T7_2 (Robo posicionou peca na morsa da Fresa via DO10_1)
-      dataType: BOOL
     - name: T8
       description: Transicao T8 (Morsa travada via Timer 2s + Porta Fresa fechada + Robo Home DO10_2)
       dataType: BOOL
-    - name: T9
-      description: Transicao T9 (Fim Fresamento LinuxCNC M30 + Porta Fresa aberta)
-      dataType: BOOL
-    - name: T10
-      description: Transicao T10 (Fresa pronta para descarga + Porta aberta)
-      dataType: BOOL
-    - name: T10_1
-      description: Transicao T10_1 (Robo travou garra via DO10_1 + Morsa aberta via Timer 2s)
-      dataType: BOOL
     - name: T10_2
-      description: Transicao T10_2 (Robo posicionou peca na mesa da Visao 2 via DO10_1)
-      dataType: BOOL
-    - name: T11
-      description: Transicao T11 (Robo recuado em Home DO10_2 -> Dispara Inspecao 2)
-      dataType: BOOL
-    - name: T12
-      description: Transicao T12 (Decisao OK 2 -> Peca aprovada final para Palete)
-      dataType: BOOL
-    - name: T12_1
-      description: Transicao T12_1 (Robo travou garra sobre peca aprovada via DO10_1)
-      dataType: BOOL
-    - name: T12_2
-      description: Transicao T12_2 (Robo posicionado sobre o Palete OK via DO10_1)
-      dataType: BOOL
-    - name: T13
-      description: Transicao T13 (Peca entregue + Robo em Home DO10_2 -> Concluido)
-      dataType: BOOL
-    - name: T14
-      description: Transicao T14 (Decisao NOK 2 -> Peca reprovada na furacao)
-      dataType: BOOL
-    - name: T14_1
-      description: Transicao T14_1 (Robo travou garra sobre Refugo 2 via DO10_1)
-      dataType: BOOL
-    - name: T14_2
-      description: Transicao T14_2 (Robo posicionado sobre calha Sucata 2 via DO10_1)
-      dataType: BOOL
-    - name: T15
-      description: Transicao T15 (Refugo 2 solto + Robo em Home DO10_2 -> Libera Insp 2)
+      description: Transicao T10_2 (Morsa aberta via Timer 2s + Robo posicionou na Visao 2 via DO10_1)
       dataType: BOOL
     # --- FLAGS LOCAIS DE ROTINAS DO ROBO ABB ---
     - name: Rotina1_Carga_Torno
@@ -367,22 +325,16 @@ aoi:
       description: Memoria P4_3 (Torno - Fecha Castanha e Porta)
       dataType: BOOL
     - name: M8_1
-      description: Memoria P8_1 (Torno - Robo Pega e Abre Placa)
+      description: Memoria P8_1 (Torno - Robo Engata Garra na Peca)
       dataType: BOOL
     - name: M8_2
-      description: Memoria P8_2 (Descarga Torno - Leva p/ Insp 1)
+      description: Memoria P8_2 (Descarga Torno - Placa Abre e Leva p/ Insp 1)
       dataType: BOOL
     - name: M8_3
       description: Memoria P8_3 (Descarga Torno - Solta no Berco e Home)
       dataType: BOOL
-    - name: M10_1
-      description: Memoria P10_1 (Sucata 1 - Robo Pega Refugo)
-      dataType: BOOL
-    - name: M10_2
-      description: Memoria P10_2 (Sucata 1 - Robo Leva p/ Descarte)
-      dataType: BOOL
-    - name: M10_3
-      description: Memoria P10_3 (Sucata 1 - Robo Solta e Volta Home)
+    - name: M10
+      description: Memoria P10 (Sucata 1 - Robo Descarta Refugo do Torno)
       dataType: BOOL
     - name: M13_1
       description: Memoria P13_1 (Fresa - Abre Porta e Morsa)
@@ -394,187 +346,143 @@ aoi:
       description: Memoria P13_3 (Fresa - Fecha Morsa e Porta)
       dataType: BOOL
     - name: M17_1
-      description: Memoria P17_1 (Fresa - Robo Pega e Abre Morsa)
+      description: Memoria P17_1 (Fresa - Robo Engata Garra na Peca)
       dataType: BOOL
     - name: M17_2
-      description: Memoria P17_2 (Descarga Fresa - Leva p/ Insp 2)
+      description: Memoria P17_2 (Descarga Fresa - Morsa Abre e Leva p/ Insp 2)
       dataType: BOOL
     - name: M17_3
       description: Memoria P17_3 (Descarga Fresa - Solta na Mesa e Home)
       dataType: BOOL
-    - name: M19_1
-      description: Memoria P19_1 (Palete OK - Robo Pega Peca Aprovada)
+    - name: M19
+      description: Memoria P19 (Palete OK - Robo Paletiza Peca Aprovada)
       dataType: BOOL
-    - name: M19_2
-      description: Memoria P19_2 (Palete OK - Robo Leva ao Palete)
-      dataType: BOOL
-    - name: M19_3
-      description: Memoria P19_3 (Palete OK - Robo Solta e Volta Home)
-      dataType: BOOL
-    - name: M21_1
-      description: Memoria P21_1 (Sucata 2 - Robo Pega Refugo)
-      dataType: BOOL
-    - name: M21_2
-      description: Memoria P21_2 (Sucata 2 - Robo Leva p/ Descarte)
-      dataType: BOOL
-    - name: M21_3
-      description: Memoria P21_3 (Sucata 2 - Robo Solta e Volta Home)
+    - name: M21
+      description: Memoria P21 (Sucata 2 - Robo Descarta Refugo da Fresa)
       dataType: BOOL
   routines:
     Logic:
       type: ld
       content: |-
         // ==============================================================================
-        // 1. TEMPORIZADORES DE 2s PARA ATUADORES PNEUMATICOS SEM SENSOR DE CURSO FISICO
+        // 0. GESTAO DO CIRCUITO DE SEGURANCA, PAUSA E REARME (NR-12 / IEC 60204-1)
         // ==============================================================================
-        XIC(M4_1)TON(Timer_Castanha_Abre,2000,0);
-        XIC(M4_3)TON(Timer_Castanha_Fecha,2000,0);
-        XIC(M8_1)TON(Timer_Castanha_Descarga,2000,0);
-        XIC(M13_1)TON(Timer_Morsa_Abre,2000,0);
-        XIC(M13_3)TON(Timer_Morsa_Fecha,2000,0);
-        XIC(M17_1)TON(Timer_Morsa_Descarga,2000,0);
+        [XIC(Botao_Reset_Rearme),XIC(Circuito_Seguranca_OK)]XIC(Botao_Emergencia_NF)XIO(Botao_Pausa)OTE(Circuito_Seguranca_OK);
+        XIO(Circuito_Seguranca_OK)OTE(Out_Sinalizacao_Emergencia);
+
         // ==============================================================================
-        // 2. RUNGS DE AVALIACAO DAS TRANSIÇÕES (SENSORES REAIS + HANDSHAKE ROBO ABB)
+        // 1. AVALIACAO DAS TRANSICOES COMPOSTAS (CONDICIONADAS AO CIRCUITO DE SEGURANCA)
         // ==============================================================================
-        [XIC(T_Start)XIC(Sensor_Tarugo_Entrada)]OTE(T0);
-        [XIC(Timer_Castanha_Abre.DN)XIC(Sensor_PortaTorno_Aberta)]OTE(T0_1);
-        XIC(Robo_Handshake_DO10_1)OTE(T0_2);
-        [XIC(Timer_Castanha_Fecha.DN)XIC(Sensor_PortaTorno_Fechada)XIC(Robo_Em_Home_DO10_2)]OTE(T1);
-        [XIC(LinuxCNC_FimTorneamento_M30)XIC(Sensor_PortaTorno_Aberta)]OTE(T2);
-        XIC(Sensor_PortaTorno_Aberta)OTE(T3);
-        [XIC(Robo_Handshake_DO10_1)XIC(Timer_Castanha_Descarga.DN)]OTE(T3_1);
-        XIC(Robo_Handshake_DO10_1)OTE(T3_2);
-        XIC(Robo_Em_Home_DO10_2)OTE(T4);
-        XIC(OpenCV_Torno_Reprovado_NOK1)OTE(T5);
-        XIC(Robo_Handshake_DO10_1)OTE(T5_1);
-        XIC(Robo_Handshake_DO10_1)OTE(T5_2);
-        XIC(Robo_Em_Home_DO10_2)OTE(T6);
-        XIC(OpenCV_Torno_Aprovado_OK1)OTE(T7);
-        [XIC(Timer_Morsa_Abre.DN)XIC(Sensor_PortaFresa_Aberta)]OTE(T7_1);
-        XIC(Robo_Handshake_DO10_1)OTE(T7_2);
-        [XIC(Timer_Morsa_Fecha.DN)XIC(Sensor_PortaFresa_Fechada)XIC(Robo_Em_Home_DO10_2)]OTE(T8);
-        [XIC(LinuxCNC_FimFresamento_M30)XIC(Sensor_PortaFresa_Aberta)]OTE(T9);
-        XIC(Sensor_PortaFresa_Aberta)OTE(T10);
-        [XIC(Robo_Handshake_DO10_1)XIC(Timer_Morsa_Descarga.DN)]OTE(T10_1);
-        XIC(Robo_Handshake_DO10_1)OTE(T10_2);
-        XIC(Robo_Em_Home_DO10_2)OTE(T11);
-        XIC(OpenCV_Final_Aprovado_OK2)OTE(T12);
-        XIC(Robo_Handshake_DO10_1)OTE(T12_1);
-        XIC(Robo_Handshake_DO10_1)OTE(T12_2);
-        XIC(Robo_Em_Home_DO10_2)OTE(T13);
-        XIC(OpenCV_Final_Reprovado_NOK2)OTE(T14);
-        XIC(Robo_Handshake_DO10_1)OTE(T14_1);
-        XIC(Robo_Handshake_DO10_1)OTE(T14_2);
-        XIC(Robo_Em_Home_DO10_2)OTE(T15);
+        XIC(Circuito_Seguranca_OK)XIC(T_Start)XIC(Sensor_Tarugo_Entrada)OTE(T0);
+        XIC(Circuito_Seguranca_OK)XIC(Timer_Castanha_Abre)XIC(Sensor_PortaTorno_Aberta)OTE(T0_1);
+        XIC(Circuito_Seguranca_OK)XIC(Timer_Castanha_Fecha)XIC(Sensor_PortaTorno_Fechada)XIC(Robo_Em_Home_DO10_2)OTE(T1);
+        XIC(Circuito_Seguranca_OK)XIC(Timer_Castanha_Descarga)XIC(Robo_Handshake_DO10_1)OTE(T3_2);
+        XIC(Circuito_Seguranca_OK)XIC(Timer_Morsa_Abre)XIC(Sensor_PortaFresa_Aberta)OTE(T7_1);
+        XIC(Circuito_Seguranca_OK)XIC(Timer_Morsa_Fecha)XIC(Sensor_PortaFresa_Fechada)XIC(Robo_Em_Home_DO10_2)OTE(T8);
+        XIC(Circuito_Seguranca_OK)XIC(Timer_Morsa_Descarga)XIC(Robo_Handshake_DO10_1)OTE(T10_2);
+
         // ==============================================================================
-        // 3. RECURSOS COMPARTILHADOS E INTERTRAVAMENTOS DA CELULA (REDE DE PETRI)
+        // 2. RECURSOS COMPARTILHADOS E ROBÔ LIVRE/OPERANDO
         // ==============================================================================
         [XIC(T0),XIC(M0)]XIO(M4_1)OTE(M0);
-        [XIO(M4_1)XIO(M4_2)XIO(M4_3)XIO(M5)XIO(M6)XIO(M8_1)OTE(M3),XIO(M8_2)XIO(M8_3)XIO(M9)XIO(M10_1)XIO(M13_1)OTE(M7)];
-        [XIO(M13_1)XIO(M13_2)XIO(M13_3)XIO(M14)XIO(M15)XIO(M17_1)OTE(M12),XIO(M17_2)XIO(M17_3)XIO(M18)XIO(M19_1)XIO(M21_1)OTE(M16)];
+        [XIO(M4_1)XIO(M4_2)XIO(M4_3)XIO(M5)XIO(M6)XIO(M8_1)OTE(M3),XIO(M8_2)XIO(M8_3)XIO(M9)XIO(M10)XIO(M13_1)OTE(M7)];
+        [XIO(M13_1)XIO(M13_2)XIO(M13_3)XIO(M14)XIO(M15)XIO(M17_1)OTE(M12),XIO(M17_2)XIO(M17_3)XIO(M18)XIO(M19)XIO(M21)OTE(M16)];
         // Comutação do Robô: Operando M2 e Livre M1 (Invariante M1 + M2 = 1)
-        [XIC(M4_1),XIC(M4_2),XIC(M4_3),XIC(M8_1),XIC(M8_2),XIC(M8_3),XIC(M10_1),XIC(M10_2),XIC(M10_3),XIC(M13_1),XIC(M13_2),XIC(M13_3),XIC(M17_1),XIC(M17_2),XIC(M17_3),XIC(M19_1),XIC(M19_2),XIC(M19_3),XIC(M21_1),XIC(M21_2),XIC(M21_3)]OTE(M2);
+        [XIC(M4_1),XIC(M4_2),XIC(M4_3),XIC(M8_1),XIC(M8_2),XIC(M8_3),XIC(M10),XIC(M13_1),XIC(M13_2),XIC(M13_3),XIC(M17_1),XIC(M17_2),XIC(M17_3),XIC(M19),XIC(M21)]OTE(M2);
         XIO(M2)OTE(M1);
+
         // ==============================================================================
-        // 4. ETAPA 1: CARGA E USINAGEM DO TORNO MIRAC (METODO DO SELO)
+        // 3. ETAPA 1: CARGA E USINAGEM DO TORNO MIRAC (MÉTODO DO SELO)
         // ==============================================================================
         [XIC(M0)XIC(M1)XIC(M3)XIC(T0),XIC(M4_1)]XIO(M4_2)OTE(M4_1);
         [XIC(M4_1)XIC(T0_1),XIC(M4_2)]XIO(M4_3)OTE(M4_2);
-        [XIC(M4_2)XIC(T0_2),XIC(M4_3)]XIO(M5)OTE(M4_3);
+        [XIC(M4_2)XIC(Robo_Handshake_DO10_1),XIC(M4_3)]XIO(M5)OTE(M4_3);
         [XIC(M4_3)XIC(T1),XIC(M5)]XIO(M6)OTE(M5);
-        [XIC(M5)XIC(T2),XIC(M6)]XIO(M8_1)OTE(M6);
+        [XIC(M5)XIC(LinuxCNC_FimTorneamento_M30),XIC(M6)]XIO(M8_1)OTE(M6);
+
         // ==============================================================================
-        // 5. ETAPA 2: DESCARGA TORNO -> INSP 1 (LIBERA TORNO P3 NO PASSO M8_2)
+        // 4. ETAPA 2: DESCARGA TORNO -> VISÃO 1 (LIBERA TORNO P3 NO PASSO M8_2)
         // ==============================================================================
-        [XIC(M6)XIC(M1)XIC(M7)XIC(T3),XIC(M8_1)]XIO(M8_2)OTE(M8_1);
-        [XIC(M8_1)XIC(T3_1),XIC(M8_2)]XIO(M8_3)OTE(M8_2);
+        [XIC(M6)XIC(M1)XIC(M7)XIC(Sensor_PortaTorno_Aberta),XIC(M8_1)]XIO(M8_2)OTE(M8_1);
+        [XIC(M8_1)XIC(Robo_Handshake_DO10_1),XIC(M8_2)]XIO(M8_3)OTE(M8_2);
         [XIC(M8_2)XIC(T3_2),XIC(M8_3)]XIO(M9)OTE(M8_3);
-        [XIC(M8_3)XIC(T4),XIC(M9)]XIO(M10_1)XIO(M13_1)OTE(M9);
+        [XIC(M8_3)XIC(Robo_Em_Home_DO10_2),XIC(M9)]XIO(M10)XIO(M13_1)OTE(M9);
+
         // ==============================================================================
-        // 6. BIFURCACAO 1: REPROVADO NO TORNO -> SUCATA 1 (NOK 1)
+        // 5. BIFURCAÇÃO 1: REPROVADO NO TORNO -> SUCATA 1 (NOK 1 - ROTINA DIRETA)
         // ==============================================================================
-        [XIC(M9)XIC(M1)XIC(T5),XIC(M10_1)]XIO(M10_2)OTE(M10_1);
-        [XIC(M10_1)XIC(T5_1),XIC(M10_2)]XIO(M10_3)OTE(M10_2);
-        [XIC(M10_2)XIC(T5_2),XIC(M10_3)]XIO(M11)OTE(M10_3);
-        [XIC(M10_3)XIC(T6),XIC(M11)]OTE(M11);
+        [XIC(M9)XIC(M1)XIC(OpenCV_Torno_Reprovado_NOK1),XIC(M10)]XIO(M11)OTE(M10);
+        [XIC(M10)XIC(Robo_Handshake_DO10_1),XIC(M11)]OTE(M11);
+
         // ==============================================================================
-        // 7. ETAPA 3: APROVADO TORNO -> CARGA E USINAGEM FRESA TRIAC (OK 1)
+        // 6. ETAPA 3: APROVADO TORNO -> CARGA E USINAGEM FRESA TRIAC (OK 1)
         // ==============================================================================
-        [XIC(M9)XIC(M1)XIC(M12)XIC(T7),XIC(M13_1)]XIO(M13_2)OTE(M13_1);
+        [XIC(M9)XIC(M1)XIC(M12)XIC(OpenCV_Torno_Aprovado_OK1),XIC(M13_1)]XIO(M13_2)OTE(M13_1);
         [XIC(M13_1)XIC(T7_1),XIC(M13_2)]XIO(M13_3)OTE(M13_2);
-        [XIC(M13_2)XIC(T7_2),XIC(M13_3)]XIO(M14)OTE(M13_3);
+        [XIC(M13_2)XIC(Robo_Handshake_DO10_1),XIC(M13_3)]XIO(M14)OTE(M13_3);
         [XIC(M13_3)XIC(T8),XIC(M14)]XIO(M15)OTE(M14);
-        [XIC(M14)XIC(T9),XIC(M15)]XIO(M17_1)OTE(M15);
+        [XIC(M14)XIC(LinuxCNC_FimFresamento_M30),XIC(M15)]XIO(M17_1)OTE(M15);
+
         // ==============================================================================
-        // 8. ETAPA 4: DESCARGA FRESA -> INSP 2 (LIBERA FRESA P12 NO PASSO M17_2)
+        // 7. ETAPA 4: DESCARGA FRESA -> VISÃO 2 (LIBERA FRESA P12 NO PASSO M17_2)
         // ==============================================================================
-        [XIC(M15)XIC(M1)XIC(M16)XIC(T10),XIC(M17_1)]XIO(M17_2)OTE(M17_1);
-        [XIC(M17_1)XIC(T10_1),XIC(M17_2)]XIO(M17_3)OTE(M17_2);
+        [XIC(M15)XIC(M1)XIC(M16)XIC(Sensor_PortaFresa_Aberta),XIC(M17_1)]XIO(M17_2)OTE(M17_1);
+        [XIC(M17_1)XIC(Robo_Handshake_DO10_1),XIC(M17_2)]XIO(M17_3)OTE(M17_2);
         [XIC(M17_2)XIC(T10_2),XIC(M17_3)]XIO(M18)OTE(M17_3);
-        [XIC(M17_3)XIC(T11),XIC(M18)]XIO(M19_1)XIO(M21_1)OTE(M18);
+        [XIC(M17_3)XIC(Robo_Em_Home_DO10_2),XIC(M18)]XIO(M19)XIO(M21)OTE(M18);
+
         // ==============================================================================
-        // 9. BIFURCACAO 2: APROVADO FINAL -> PALETE DE PECAS BOAS (OK 2)
+        // 8. BIFURCAÇÃO 2: APROVADO FINAL -> PALETE DE PEÇAS BOAS (OK 2 - ROTINA DIRETA)
         // ==============================================================================
-        [XIC(M18)XIC(M1)XIC(T12),XIC(M19_1)]XIO(M19_2)OTE(M19_1);
-        [XIC(M19_1)XIC(T12_1),XIC(M19_2)]XIO(M19_3)OTE(M19_2);
-        [XIC(M19_2)XIC(T12_2),XIC(M19_3)]XIO(M20)OTE(M19_3);
-        [XIC(M19_3)XIC(T13),XIC(M20)]OTE(M20);
+        [XIC(M18)XIC(M1)XIC(OpenCV_Final_Aprovado_OK2),XIC(M19)]XIO(M20)OTE(M19);
+        [XIC(M19)XIC(Robo_Handshake_DO10_1),XIC(M20)]OTE(M20);
+
         // ==============================================================================
-        // 10. BIFURCACAO 2: REPROVADO NA FRESA -> SUCATA 2 (NOK 2)
+        // 9. BIFURCAÇÃO 2: REPROVADO NA FRESA -> SUCATA 2 (NOK 2 - ROTINA DIRETA)
         // ==============================================================================
-        [XIC(M18)XIC(M1)XIC(T14),XIC(M21_1)]XIO(M21_2)OTE(M21_1);
-        [XIC(M21_1)XIC(T14_1),XIC(M21_2)]XIO(M21_3)OTE(M21_2);
-        [XIC(M21_2)XIC(T14_2),XIC(M21_3)]XIO(M22)OTE(M21_3);
-        [XIC(M21_3)XIC(T15),XIC(M22)]OTE(M22);
+        [XIC(M18)XIC(M1)XIC(OpenCV_Final_Reprovado_NOK2),XIC(M21)]XIO(M22)OTE(M21);
+        [XIC(M21)XIC(Robo_Handshake_DO10_1),XIC(M22)]OTE(M22);
+
         // ==============================================================================
-        // 11. MAPEAMENTO DE SAIDAS FISICAS E ATUADORES REAIS DA CELULA
+        // 10. MAPEAMENTO DE SAÍDAS FÍSICAS E ATUADORES DA CÉLULA
         // ==============================================================================
-        // --- BLOCO A: ATUADORES DO TORNO CNC DENFORD MIRAC PC ---
+        // Atuadores do Torno CNC Denford Mirac PC
         [XIC(M4_1),XIC(M6)]OTE(Out_Torno_AbrePorta);
-        // A porta do Torno SÓ fecha com robo confirmado fora em Home (Intertravamento de Seguranca):
+        // Trava de segurança: porta só fecha se o robô estiver confirmado em Home
         [XIC(M4_3)XIC(Robo_Em_Home_DO10_2),XIC(M5)]OTE(Out_Torno_FechaPorta);
-        [XIC(M4_1),XIC(M8_1)]OTE(Out_Torno_AbreCastanha);
+        [XIC(M4_1),XIC(M8_2)]OTE(Out_Torno_AbreCastanha);
         [XIC(M4_3),XIC(M5)]OTE(Out_Torno_FechaCastanha);
-        [XIC(M5)XIC(Sensor_PortaTorno_Fechada)]OTE(Out_LinuxCNC_Torneamento_Start);
-        // --- BLOCO B: ATUADORES DA FRESADORA CNC DENFORD TRIAC ---
+        XIC(M5)XIC(Sensor_PortaTorno_Fechada)OTE(Out_LinuxCNC_Torneamento_Start);
+
+        // Atuadores da Fresadora CNC Denford Triac
         [XIC(M13_1),XIC(M15)]OTE(Out_Fresa_AbrePorta);
-        // A porta da Fresa SÓ fecha com robo confirmado fora em Home (Intertravamento de Seguranca):
+        // Trava de segurança: porta só fecha se o robô estiver confirmado em Home
         [XIC(M13_3)XIC(Robo_Em_Home_DO10_2),XIC(M14)]OTE(Out_Fresa_FechaPorta);
-        [XIC(M13_1),XIC(M17_1)]OTE(Out_Fresa_AbreMorsa);
+        [XIC(M13_1),XIC(M17_2)]OTE(Out_Fresa_AbreMorsa);
         [XIC(M13_3),XIC(M14)]OTE(Out_Fresa_FechaMorsa);
-        [XIC(M14)XIC(Sensor_PortaFresa_Fechada)]OTE(Out_LinuxCNC_Fresamento_Start);
-        // --- BLOCO C: IDENTIFICACAO MODULAR DE ROTINAS DO ROBO (DISPARO UNICO + PORTA ABERTA) ---
-        // Rotina 1: Carga Torno (Disparo unico condicionado a porta do Torno ABERTA)
-        [XIC(M4_2)XIC(Sensor_PortaTorno_Aberta)]OTE(Rotina1_Carga_Torno);
-        // Rotina 2: Descarga Torno p/ Visao 1 (Disparo unico condicionado a porta do Torno ABERTA)
-        [XIC(M8_2)XIC(Sensor_PortaTorno_Aberta)]OTE(Rotina2_Descarga_Torno);
-        // Rotina 3: Descarte Sucata 1 (Disparo unico fora das maquinas)
-        XIC(M10_2)OTE(Rotina3_Descarte_Sucata1);
-        // Rotina 4: Carga Fresa (Disparo unico condicionado a porta da Fresa ABERTA)
-        [XIC(M13_2)XIC(Sensor_PortaFresa_Aberta)]OTE(Rotina4_Carga_Fresa);
-        // Rotina 5: Descarga Fresa p/ Visao 2 (Disparo unico condicionado a porta da Fresa ABERTA)
-        [XIC(M17_2)XIC(Sensor_PortaFresa_Aberta)]OTE(Rotina5_Descarga_Fresa);
-        // Rotina 6: Entrega Palete OK (Disparo unico fora das maquinas)
-        XIC(M19_2)OTE(Rotina6_Entrega_Palete_OK);
-        // Rotina 7: Descarte Sucata 2 (Disparo unico fora das maquinas)
-        XIC(M21_2)OTE(Rotina7_Descarte_Sucata2);
-        // --- BLOCO D: ACIONAMENTO DOS 5 PINOS FISICOS DA PLACA DSQC 652 (%Q0.2 a %Q0.6) ---
-        // %Q0.2 (Bit 0): Rotinas com codigo binario impar (1, 3, 5 e 7)
+        XIC(M14)XIC(Sensor_PortaFresa_Fechada)OTE(Out_LinuxCNC_Fresamento_Start);
+
+        // Identificação das rotinas do robô (com porta aberta para segurança nas máquinas)
+        XIC(M4_2)XIC(Sensor_PortaTorno_Aberta)OTE(Rotina1_Carga_Torno);
+        [XIC(M8_1),XIC(M8_2)]XIC(Sensor_PortaTorno_Aberta)OTE(Rotina2_Descarga_Torno);
+        XIC(M10)OTE(Rotina3_Descarte_Sucata1);
+        XIC(M13_2)XIC(Sensor_PortaFresa_Aberta)OTE(Rotina4_Carga_Fresa);
+        [XIC(M17_1),XIC(M17_2)]XIC(Sensor_PortaFresa_Aberta)OTE(Rotina5_Descarga_Fresa);
+        XIC(M19)OTE(Rotina6_Entrega_Palete_OK);
+        XIC(M21)OTE(Rotina7_Descarte_Sucata2);
+
+        // Saídas físicas para a placa DSQC 652 do robô (%Q0.2 a %Q0.6)
         [XIC(Rotina1_Carga_Torno),XIC(Rotina3_Descarte_Sucata1),XIC(Rotina5_Descarga_Fresa),XIC(Rotina7_Descarte_Sucata2)]OTE(Out_Robo_Bit0_Q0_2);
-        // %Q0.3 (Bit 1): Rotinas 2, 3, 6 e 7
         [XIC(Rotina2_Descarga_Torno),XIC(Rotina3_Descarte_Sucata1),XIC(Rotina6_Entrega_Palete_OK),XIC(Rotina7_Descarte_Sucata2)]OTE(Out_Robo_Bit1_Q0_3);
-        // %Q0.4 (Bit 2): Rotinas 4, 5, 6 e 7
         [XIC(Rotina4_Carga_Fresa),XIC(Rotina5_Descarga_Fresa),XIC(Rotina6_Entrega_Palete_OK),XIC(Rotina7_Descarte_Sucata2)]OTE(Out_Robo_Bit2_Q0_4);
-        // %Q0.5 (Bit 3): Reservado
         XIO(EnableIn)OTE(Out_Robo_Bit3_Q0_5);
-        // %Q0.6 (Strobe / Start): Habilita o robo enquanto houver tarefa ativa
-        XIC(M2)OTE(Out_Robo_Start_Q0_6);
-        // --- BLOCO E: GATILHOS DAS ESTACOES DE VISAO COMPUTACIONAL OPENCV ---
-        [XIC(M9)XIC(Robo_Em_Home_DO10_2)]OTE(Out_OpenCV_Trigger_Insp1);
-        [XIC(M18)XIC(Robo_Em_Home_DO10_2)]OTE(Out_OpenCV_Trigger_Insp2);
-"""
+        [XIC(Rotina1_Carga_Torno),XIC(Rotina2_Descarga_Torno),XIC(Rotina3_Descarte_Sucata1),XIC(Rotina4_Carga_Fresa),XIC(Rotina5_Descarga_Fresa),XIC(Rotina6_Entrega_Palete_OK),XIC(Rotina7_Descarte_Sucata2)]OTE(Out_Robo_Start_Q0_6);
+
+        // Gatilhos das estações de visão OpenCV
+        XIC(M9)XIC(Robo_Em_Home_DO10_2)OTE(Out_OpenCV_Trigger_Insp1);
+        XIC(M18)XIC(Robo_Em_Home_DO10_2)OTE(Out_OpenCV_Trigger_Insp2);"""
 
 with open(output_path, 'w', encoding='utf-8') as f:
     f.write(ladder_content)
 
-print(f"Ladder salvo com sucesso em: {output_path}")
+print(f"Ladder gerado com sucesso em: {output_path}")
