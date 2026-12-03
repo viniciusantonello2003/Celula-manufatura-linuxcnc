@@ -43,10 +43,17 @@ Sempre que novas atividades, ensaios de bancada, diagnósticos de hardware, prog
   - Verifica e garante que o servidor local do simulador da Rede de Petri (`server_petri.py`) esteja ativo na porta 8085.
   - Deixa o assistente pronto para a sessão de trabalho.
 
-- **Palavra-chave "encerrar"** (ou "encerrar trabalho", "finalizar", "salvar e sair"):
-  - Sincroniza tudo com a pasta Antigravity do Google Drive (`powershell -ExecutionPolicy Bypass -File .\sync_drive.ps1 -Mode sync`), garantindo espelhamento total no Drive sem `.git` ou caches.
+- **Palavra-chave "iniciar celula"** (ou "iniciar célula", "inicar celula"):
+  - Conecta via SSH (após confirmação do usuário conforme a diretriz de segurança Linux) às duas máquinas LinuxCNC:
+    - **Torno Mirac (`mirac@172.16.145.141`)**: verifica e inicia o servidor Modbus TCP `linuxcnc_modbus_slave.py` (porta `1502`) se não estiver ativo.
+    - **Fresadora Triac (`cnc@172.16.145.201`)**: verifica e inicia o servidor Modbus TCP `/home/cnc/bridge_modbus_linuxcnc.py` (porta `5020`) se não estiver ativo.
+  - Verifica também a conectividade SSH com a **Máquina Mestre (`ChefeLab@172.16.144.187`)** e reporta o status completo da célula pronto para testes.
+
+- **Palavra-chave "encerrar"** (ou "encerrar trabalho", "encerrando por hoje", "finalizar", "salvar e sair"):
+  - **Backup Obrigatório do TIA Portal da Máquina Mestre**: Conecta-se à máquina mestre (`ChefeLab@172.16.144.187`), copia integralmente o código e os arquivos do projeto TIA Portal (`C:\TIA Projects\PI 9 Vinicius`, incluindo o `.ap15` mesmo com o TIA Portal aberto via `FileShare.ReadWrite`) para uma pasta datada com a data do dia (`documentacao\Tia portal\PI 9 Vinicius_AAAA-MM-DD\`).
+  - Sincroniza tudo com a pasta Antigravity do Google Drive (`powershell -ExecutionPolicy Bypass -File .\sync_drive.ps1 -Mode sync`), garantindo espelhamento total do backup e do projeto no Drive sem `.git` ou caches.
   - Mapeia todas as modificações realizadas.
-  - Confirma que o Google Drive e o repositório estão sincronizados, permitindo ao usuário desligar ou mudar de computador em total segurança.
+  - Confirma que o backup do TIA Portal, o Google Drive e o repositório estão sincronizados, permitindo ao usuário desligar ou mudar de computador em total segurança.
 
 ## Diretriz Estrita de Ajustes Finos: Modo de Planejamento (Plan Mode) Obrigatório para Máquina de Estados e Ladder
 Como o projeto atingiu a fase de maturação e ajustes finos:

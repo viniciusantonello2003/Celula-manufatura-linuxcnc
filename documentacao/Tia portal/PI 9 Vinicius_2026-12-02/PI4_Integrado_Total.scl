@@ -1,0 +1,338 @@
+// ==============================================================================
+// PROJETO INTEGRADOR 4 (PI 4) - IFSC CÂMPUS FLORIANÓPOLIS
+// CÉLULA DE MANUFATURA INTEGRADA (TORNO DENFORD MIRAC + ROBÔ ABB + LINUXCNC)
+// Arquivo Oficial de Integração TIA Portal (S7-1200 / S7-1500)
+// Integração: Bloco de Dados Modbus do Professor + Rede de Petri 1-Safe do Vinicius
+// ==============================================================================
+
+// ------------------------------------------------------------------------------
+// 1. DATA BLOCK GLOBAL MODBUS (Replicado do projeto base do Professor)
+// ------------------------------------------------------------------------------
+DATA_BLOCK "MB_DB"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR 
+      ABB_INPUTS : Array[0..8] of Bool;      // Entradas/Feedback do Robô ABB via Modbus
+      ABB_OUTPUTS : Array[0..15] of Bool;    // Comandos/Saídas para o Robô ABB via Modbus
+      HR_MIRAC : Array[0..11] of Int;        // Holding Registers lidos do Torno Mirac (LinuxCNC)
+      HR_MIRAC_WRITE : Array[0..8] of Int;   // Holding Registers escritos para o Torno Mirac (LinuxCNC)
+   END_VAR
+BEGIN
+END_DATA_BLOCK
+
+// ------------------------------------------------------------------------------
+// 2. FUNCTION BLOCK DE CONTROLE DA CÉLULA DE MANUFATURA (Rede de Petri 1-Safe)
+// ------------------------------------------------------------------------------
+FUNCTION_BLOCK "FB_Controle_Celula_Petri"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      EnableIn : Bool;
+      T_Start : Bool;                        // Botão de Partida / Início de Ciclo
+      Botao_Emergencia_NF : Bool;            // Botão Emergência NF (1 = Seguro, 0 = Emergência)
+      Botao_Reset_Rearme : Bool;             // Botão Reset / Rearme
+      Botao_Pausa : Bool;                    // Botão Pausa de Operação
+      Sensor_Tarugo_Entrada : Bool;          // Presença de peça no alimentador
+      Sensor_PortaTorno_Fechada : Bool;      // Fim de curso porta fechada Torno
+      LinuxCNC_FimTorneamento_M30 : Bool;    // Feedback LinuxCNC peça usinada M30
+      Robo_Handshake_DO10_1 : Bool;          // Confirmação movimento Robô ABB
+      Robo_Em_Home_DO10_2 : Bool;            // Robô em posição segura Home
+      Timer_Castanha_Abre : Bool;            // Confirmação placa Torno aberta
+      Timer_Castanha_Fecha : Bool;           // Confirmação placa Torno fechada
+   END_VAR
+
+   VAR_OUTPUT 
+      EnableOut : Bool;
+      Out_Sinalizacao_Emergencia : Bool;     // Torre luminosa alarme emergência
+      Out_Torno_AbrePorta : Bool;            // Abrir porta pneumática do Torno
+      Out_Torno_FechaPorta : Bool;           // Fechar porta pneumática do Torno
+      Out_Torno_AbreCastanha : Bool;         // Abrir placa pneumática
+      Out_Torno_FechaCastanha : Bool;        // Fechar placa pneumática
+      Out_Torno_CicloIniciar : Bool;         // Pulso início de ciclo G-code LinuxCNC
+      Out_Robo_Programa1_CarregarTorno : Bool;   // Comando Robô ABB Carregar Torno
+      Out_Robo_Programa3_DescarregarTorno : Bool;// Comando Robô ABB Descarregar Torno
+      Out_Robo_Garra_Fechar : Bool;          // Fechar garra pneumática do robô
+      Out_Robo_Garra_Abrir : Bool;           // Abrir garra pneumática do robô
+      Ciclo_Concluido_PecaPronta : Bool;     // Peça concluída e descarregada
+   END_VAR
+
+   VAR 
+      // Lugares da Rede de Petri (Método do Selo com Auto-Retenção)
+      M1_Robo_Livre : Bool := TRUE;          // Marcador inicial: Robô Livre
+      M2_Robo_Operando : Bool := FALSE;      // Robô Operando (M1 + M2 = 1)
+      M3_Alimentador_Avanco : Bool := FALSE; // Alimentador avançando peça
+      M4_Robo_Carrega_Torno : Bool := FALSE; // Robô posicionando tarugo na placa
+      M5_Torno_Fecha_Placa : Bool := FALSE;  // Placa fechando sobre o tarugo
+      M6_Robo_Recua_Espera : Bool := FALSE;  // Robô recuando para fora do torno
+      M7_Torno_Usinagem_CNC : Bool := FALSE; // Ciclo de torneamento CNC em execução
+      M8_1_Robo_Pega_Peca : Bool := FALSE;   // Robô segura peça pronta (Garra Fecha com Placa Fechada)
+      M8_2_Torno_Abre_Placa : Bool := FALSE; // Placa abre mantendo Garra Fechada (Trava Anti-Queda)
+      M9_Robo_Descarrega : Bool := FALSE;    // Robô descarrega peça na rampa de saída
+      M10_Peca_Finalizada : Bool := FALSE;   // Fim de ciclo com incremento
+
+      // Sinais de Intertravamento e Estado do Sistema
+      Circuito_Seguranca_OK : Bool := FALSE;
+      Sistema_Em_Pausa : Bool := FALSE;
+      Ciclo_Automatico_Ativo : Bool := FALSE;
+   END_VAR
+
+BEGIN
+   // ---------------------------------------------------------------------------
+   // RUNG 1: CIRCUITO DE SEGURANÇA E EMERGÊNCIA
+   // ---------------------------------------------------------------------------
+   IF NOT #Botao_Emergencia_NF THEN
+      #Circuito_Seguranca_OK := FALSE;
+      #Ciclo_Automatico_Ativo := FALSE;
+   ELSIF #Botao_Reset_Rearme AND #Botao_Emergencia_NF THEN
+      #Circuito_Seguranca_OK := TRUE;
+   END_IF;
+
+   #Out_Sinalizacao_Emergencia := NOT #Circuito_Seguranca_OK;
+
+   IF NOT #Circuito_Seguranca_OK THEN
+      // Reset de segurança de todas as etapas operacionais
+      #M2_Robo_Operando := FALSE;
+      #M3_Alimentador_Avanco := FALSE;
+      #M4_Robo_Carrega_Torno := FALSE;
+      #M5_Torno_Fecha_Placa := FALSE;
+      #M6_Robo_Recua_Espera := FALSE;
+      #M7_Torno_Usinagem_CNC := FALSE;
+      #M8_1_Robo_Pega_Peca := FALSE;
+      #M8_2_Torno_Abre_Placa := FALSE;
+      #M9_Robo_Descarrega := FALSE;
+      #M10_Peca_Finalizada := FALSE;
+      #M1_Robo_Livre := TRUE; // Retorna ao estado de repouso
+      RETURN;
+   END_IF;
+
+   // ---------------------------------------------------------------------------
+   // RUNG 2: GERENCIAMENTO DE START E PAUSA DE OPERAÇÃO
+   // ---------------------------------------------------------------------------
+   IF #Botao_Pausa THEN
+      #Sistema_Em_Pausa := TRUE;
+   END_IF;
+
+   IF #T_Start AND #Circuito_Seguranca_OK THEN
+      #Sistema_Em_Pausa := FALSE;
+      #Ciclo_Automatico_Ativo := TRUE;
+   END_IF;
+
+   // ---------------------------------------------------------------------------
+   // REDE DE PETRI: TRANSIÇÕES E DISPARO DE MARCADORES (1-SAFE)
+   // ---------------------------------------------------------------------------
+
+   // T1: Partida do Ciclo -> M3 (Alimentador Avança)
+   IF #Ciclo_Automatico_Ativo AND NOT #Sistema_Em_Pausa AND #M1_Robo_Livre 
+      AND #Sensor_Tarugo_Entrada AND NOT #M3_Alimentador_Avanco AND NOT #M4_Robo_Carrega_Torno THEN
+      #M3_Alimentador_Avanco := TRUE;
+   END_IF;
+
+   // T2: Tarugo Posicionado -> M4 (Robô Carrega Torno) & Comutação do Robô (M1 -> M2)
+   IF #M3_Alimentador_Avanco AND #M1_Robo_Livre THEN
+      #M3_Alimentador_Avanco := FALSE;
+      #M1_Robo_Livre := FALSE;
+      #M2_Robo_Operando := TRUE;
+      #M4_Robo_Carrega_Torno := TRUE;
+   END_IF;
+
+   // T3: Peça Posicionada na Placa -> M5 (Fecha Placa do Torno)
+   IF #M4_Robo_Carrega_Torno AND #Robo_Handshake_DO10_1 THEN
+      #M4_Robo_Carrega_Torno := FALSE;
+      #M5_Torno_Fecha_Placa := TRUE;
+   END_IF;
+
+   // T4: Placa Fechada -> M6 (Robô Recua para Espera com Garra Aberta)
+   IF #M5_Torno_Fecha_Placa AND #Timer_Castanha_Fecha THEN
+      #M5_Torno_Fecha_Placa := FALSE;
+      #M6_Robo_Recua_Espera := TRUE;
+   END_IF;
+
+   // T5: Robô Seguro em Home/Espera -> M7 (Usinagem CNC Torno) & Robô Livre (M2 -> M1)
+   IF #M6_Robo_Recua_Espera AND #Robo_Em_Home_DO10_2 THEN
+      #M6_Robo_Recua_Espera := FALSE;
+      #M2_Robo_Operando := FALSE;
+      #M1_Robo_Livre := TRUE; // Invariante de recurso: Robô liberado
+      #M7_Torno_Usinagem_CNC := TRUE;
+   END_IF;
+
+   // T6: Fim do Torneamento M30 -> M8_1 (Robô Pega Peça com Placa Ainda Fechada)
+   IF #M7_Torno_Usinagem_CNC AND #LinuxCNC_FimTorneamento_M30 AND #M1_Robo_Livre THEN
+      #M7_Torno_Usinagem_CNC := FALSE;
+      #M1_Robo_Livre := FALSE;
+      #M2_Robo_Operando := TRUE;
+      #M8_1_Robo_Pega_Peca := TRUE;
+   END_IF;
+
+   // T7_1: Garra do Robô Fechada -> M8_2 (Abre Placa mantendo Garra Fechada - Trava Anti-Queda)
+   IF #M8_1_Robo_Pega_Peca AND #Robo_Handshake_DO10_1 THEN
+      #M8_1_Robo_Pega_Peca := FALSE;
+      #M8_2_Torno_Abre_Placa := TRUE;
+   END_IF;
+
+   // T7_2: Placa Totalmente Aberta -> M9 (Robô Descarrega Peça na Rampa de Saída)
+   IF #M8_2_Torno_Abre_Placa AND #Timer_Castanha_Abre THEN
+      #M8_2_Torno_Abre_Placa := FALSE;
+      #M9_Robo_Descarrega := TRUE;
+   END_IF;
+
+   // T8: Peça Depositada na Rampa -> M10 (Peça Finalizada) & Robô Livre (M2 -> M1)
+   IF #M9_Robo_Descarrega AND #Robo_Handshake_DO10_1 THEN
+      #M9_Robo_Descarrega := FALSE;
+      #M2_Robo_Operando := FALSE;
+      #M1_Robo_Livre := TRUE;
+      #M10_Peca_Finalizada := TRUE;
+   END_IF;
+
+   // T9: Reset de Ciclo para Próxima Peça
+   IF #M10_Peca_Finalizada THEN
+      #Ciclo_Concluido_PecaPronta := TRUE;
+      #M10_Peca_Finalizada := FALSE;
+   ELSE
+      #Ciclo_Concluido_PecaPronta := FALSE;
+   END_IF;
+
+   // ---------------------------------------------------------------------------
+   // MAPEAMENTO DAS SAÍDAS DE CONTROLE FÍSICAS E MODBUS
+   // ---------------------------------------------------------------------------
+   #Out_Torno_AbrePorta := #M4_Robo_Carrega_Torno OR #M8_1_Robo_Pega_Peca;
+   #Out_Torno_FechaPorta := #M7_Torno_Usinagem_CNC;
+   #Out_Torno_FechaCastanha := #M5_Torno_Fecha_Placa OR #M6_Robo_Recua_Espera OR #M7_Torno_Usinagem_CNC OR #M8_1_Robo_Pega_Peca;
+   #Out_Torno_AbreCastanha := #M8_2_Torno_Abre_Placa;
+   #Out_Torno_CicloIniciar := #M7_Torno_Usinagem_CNC;
+
+   #Out_Robo_Programa1_CarregarTorno := #M4_Robo_Carrega_Torno;
+   #Out_Robo_Programa3_DescarregarTorno := #M8_1_Robo_Pega_Peca OR #M9_Robo_Descarrega;
+   #Out_Robo_Garra_Fechar := #M4_Robo_Carrega_Torno OR #M8_1_Robo_Pega_Peca OR #M8_2_Torno_Abre_Placa OR #M9_Robo_Descarrega;
+   #Out_Robo_Garra_Abrir := #M5_Torno_Fecha_Placa OR #M6_Robo_Recua_Espera OR #M10_Peca_Finalizada;
+
+   #EnableOut := #Circuito_Seguranca_OK;
+END_FUNCTION_BLOCK
+
+// ------------------------------------------------------------------------------
+// 3. ORGANIZATION BLOCK PRINCIPAL (Main [OB1])
+// Sequencia ciclicamente a comunicação Modbus TCP e executa a supervisão da célula
+// ------------------------------------------------------------------------------
+ORGANIZATION_BLOCK "Main"
+TITLE = "Controle Integrado Modbus e Supervisao da Celula IFSC"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      bClock_Pulse : Bool;
+   END_VAR
+
+BEGIN
+   // ===========================================================================
+   // NETWORK 1: Leitura Modbus TCP das Saídas/Status do Robô ABB
+   // ===========================================================================
+   "MB_CLIENT_DB"(
+      REQ := "Clock_2.5Hz",
+      DISCONNECT := FALSE,
+      MB_MODE := 0,
+      MB_DATA_ADDR := 1,
+      MB_DATA_LEN := 9,
+      MB_DATA_PTR := "MB_DB".ABB_INPUTS,
+      CONNECT_ID := 1,
+      IP_OCTET_1 := 172,
+      IP_OCTET_2 := 16,
+      IP_OCTET_3 := 145,
+      IP_OCTET_4 := 151,
+      IP_PORT := 502
+   );
+
+   // ===========================================================================
+   // NETWORK 2: Escrita Modbus TCP dos Comandos para o Robô ABB
+   // ===========================================================================
+   "MB_CLIENT_DB_1"(
+      REQ := "Clock_2.5Hz",
+      DISCONNECT := FALSE,
+      MB_MODE := 1,
+      MB_DATA_ADDR := 1,
+      MB_DATA_LEN := 16,
+      MB_DATA_PTR := "MB_DB".ABB_OUTPUTS,
+      CONNECT_ID := 1,
+      IP_OCTET_1 := 172,
+      IP_OCTET_2 := 16,
+      IP_OCTET_3 := 145,
+      IP_OCTET_4 := 151,
+      IP_PORT := 502
+   );
+
+   // ===========================================================================
+   // NETWORK 3: Leitura Modbus TCP dos Holding Registers do Torno Mirac (LinuxCNC)
+   // ===========================================================================
+   "MB_CLIENT_DB_2"(
+      REQ := "Clock_5Hz",
+      DISCONNECT := FALSE,
+      MB_MODE := 0,
+      MB_DATA_ADDR := 40001,
+      MB_DATA_LEN := 12,
+      MB_DATA_PTR := "MB_DB".HR_MIRAC,
+      CONNECT_ID := 2,
+      IP_OCTET_1 := 172,
+      IP_OCTET_2 := 16,
+      IP_OCTET_3 := 145,
+      IP_OCTET_4 := 151,
+      IP_PORT := 502
+   );
+
+   // ===========================================================================
+   // NETWORK 4: Escrita Modbus TCP de Comandos para o Torno Mirac (LinuxCNC)
+   // ===========================================================================
+   "MB_CLIENT_DB_3"(
+      REQ := "Clock_5Hz",
+      DISCONNECT := FALSE,
+      MB_MODE := 1,
+      MB_DATA_ADDR := 40001,
+      MB_DATA_LEN := 9,
+      MB_DATA_PTR := "MB_DB".HR_MIRAC_WRITE,
+      CONNECT_ID := 2,
+      IP_OCTET_1 := 172,
+      IP_OCTET_2 := 16,
+      IP_OCTET_3 := 145,
+      IP_OCTET_4 := 151,
+      IP_PORT := 502
+   );
+
+   // ===========================================================================
+   // NETWORK 5: Execução da Máquina de Estados e Supervisão da Célula de Manufatura
+   // ===========================================================================
+   "Inst_Controle_Celula_Petri"(
+      EnableIn := TRUE,
+      T_Start := "Tag_Start_Ciclo",
+      Botao_Emergencia_NF := "Tag_Emergencia_NF",
+      Botao_Reset_Rearme := "Tag_Reset_Rearme",
+      Botao_Pausa := "Tag_Pausa",
+      Sensor_Tarugo_Entrada := "Tag_Sensor_Tarugo",
+      Sensor_PortaTorno_Fechada := ("MB_DB".HR_MIRAC[1] = 1),
+      LinuxCNC_FimTorneamento_M30 := ("MB_DB".HR_MIRAC[5] = 1),
+      Robo_Handshake_DO10_1 := "MB_DB".ABB_INPUTS[1],
+      Robo_Em_Home_DO10_2 := "MB_DB".ABB_INPUTS[0],
+      Timer_Castanha_Abre := ("MB_DB".HR_MIRAC[1] = 0),
+      Timer_Castanha_Fecha := ("MB_DB".HR_MIRAC[1] = 1)
+   );
+
+   // Mapeamento dos Comandos da Célula para os Arrays de Comunicação Modbus
+   "MB_DB".ABB_OUTPUTS[1] := "Inst_Controle_Celula_Petri".Out_Robo_Programa1_CarregarTorno;
+   "MB_DB".ABB_OUTPUTS[3] := "Inst_Controle_Celula_Petri".Out_Robo_Programa3_DescarregarTorno;
+   "MB_DB".ABB_OUTPUTS[5] := "Inst_Controle_Celula_Petri".Out_Robo_Garra_Fechar;
+   "MB_DB".ABB_OUTPUTS[6] := "Inst_Controle_Celula_Petri".Out_Robo_Garra_Abrir;
+
+   // Comandos Torno Mirac / LinuxCNC via Holding Registers
+   IF "Inst_Controle_Celula_Petri".Out_Torno_CicloIniciar THEN
+      "MB_DB".HR_MIRAC_WRITE[0] := 1; // Iniciar Ciclo G-code
+   ELSIF "Inst_Controle_Celula_Petri".Out_Sinalizacao_Emergencia THEN
+      "MB_DB".HR_MIRAC_WRITE[0] := 2; // Abortar / E-Stop
+   ELSE
+      "MB_DB".HR_MIRAC_WRITE[0] := 0; // Idle
+   END_IF;
+
+   IF "Inst_Controle_Celula_Petri".Out_Torno_FechaCastanha THEN
+      "MB_DB".HR_MIRAC_WRITE[1] := 1; // Comando Fechar Placa
+   ELSIF "Inst_Controle_Celula_Petri".Out_Torno_AbreCastanha THEN
+      "MB_DB".HR_MIRAC_WRITE[1] := 2; // Comando Abrir Placa
+   ELSE
+      "MB_DB".HR_MIRAC_WRITE[1] := 0;
+   END_IF;
+
+END_ORGANIZATION_BLOCK
