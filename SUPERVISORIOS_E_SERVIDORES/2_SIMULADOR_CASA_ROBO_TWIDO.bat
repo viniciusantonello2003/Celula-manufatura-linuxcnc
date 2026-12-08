@@ -16,12 +16,12 @@ echo   INICIANDO SIMULADOR VIRTUAL TWIDO + SUPERVISORIO MESTRE
 echo =======================================================================
 echo.
 echo 1. Abrindo Servidor Modbus Virtual do Twido ^& Robo (Porta 1502)...
-start "Simulador Twido & Robo" cmd /k ""%PYTHON_EXE%" simulador_twido_virtual.py"
+start "Simulador Twido & Robo" cmd /k ""%PYTHON_EXE%" SUPERVISORIOS_E_SERVIDORES\simulador_twido_virtual.py"
 
 timeout /t 2 /nobreak >nul
 
 echo 2. Abrindo Supervisorio Mestre Web em: http://localhost:8089
 start "" "http://localhost:8089"
-"%PYTHON_EXE%" supervisorio_mestre_twido.py
+"%PYTHON_EXE%" SUPERVISORIOS_E_SERVIDORES\supervisorio_mestre_twido.py
 
 pause

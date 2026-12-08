@@ -21,6 +21,6 @@ echo [Para encerrar, basta fechar esta janela]
 echo.
 
 start "" "http://localhost:8089"
-"%PYTHON_EXE%" supervisorio_mestre_twido.py
+"%PYTHON_EXE%" SUPERVISORIOS_E_SERVIDORES\supervisorio_mestre_twido.py
 
 pause

@@ -16,12 +16,12 @@ echo   INICIANDO SIMULADOR VIRTUAL LINUXCNC + SUPERVISORIO MESTRE
 echo =======================================================================
 echo.
 echo 1. Abrindo Servidor Modbus Virtual do Torno Mirac (Porta 1502)...
-start "Simulador Modbus Torno Mirac" cmd /k ""%PYTHON_EXE%" simulador_linuxcnc_virtual.py"
+start "Simulador Modbus Torno Mirac" cmd /k ""%PYTHON_EXE%" SUPERVISORIOS_E_SERVIDORES\simulador_linuxcnc_virtual.py"
 
 timeout /t 2 /nobreak >nul
 
 echo 2. Abrindo Supervisorio Mestre Torno em: http://localhost:8088
 start "" "http://localhost:8088"
-"%PYTHON_EXE%" supervisorio_mestre.py
+"%PYTHON_EXE%" SUPERVISORIOS_E_SERVIDORES\supervisorio_mestre.py
 
 pause

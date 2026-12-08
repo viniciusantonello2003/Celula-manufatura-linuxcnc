@@ -1,0 +1,196 @@
+%
+; ============================================================================
+; PROGRAMA: FLANGE ATUALIZADA PI - DESBASTE EXTERNO NO TORNO MIRAC
+; REFERENCIA CAD: Flange_atualizada_PI.SLDPRT
+; MAQUINA:  Torno CNC Denford Mirac PC - Comando LinuxCNC / RS274NGC
+; MATERIAL: Aluminio - Tarugo D38.0 mm x L30.0 mm recomendado - L25.0 mm minimo
+; REGIME DE CORTE: A SECO - SEM FLUIDO DE CORTE
+;   - Apenas torneamento externo - todas as furacoes serao feitas na fresadora Triac
+;   - Profundidade de corte ap = 0.5 mm no raio = 1.0 mm no diametro por passe
+;   - Rotacao S600 RPM e avanco F40 mm/min reduzidos para primeiro teste seguro
+; GEOMETRIA TORNEADA NESTA OPERACAO:
+;   - Aba maior da flange: D38.0 mm - mantida no diametro do tarugo
+;   - Ressalto / degrau cilindrico: D14.0 mm - comprimento 12.0 mm - Z0.0 ate Z-12.0
+; ZERO PECA: G54 -> X0 no centro da placa, Z0 na face frontal
+; ============================================================================
+
+; --- 1. BLOCO DE SEGURANCA E INICIALIZACAO MODAL ---
+G18                 ; Plano de trabalho XZ obrigatorio para torno
+G21                 ; Unidades em milimetros
+G7                  ; Modo DIAMETRO no eixo X - ex: X37.0 significa diametro 37 mm
+G90                 ; Coordenadas absolutas em relacao ao zero peca G54
+G94                 ; Avanco em mm/min - respeita o limite de 300 mm/min do .ini
+G40                 ; Cancela compensacao de raio da ponta da ferramenta
+G49                 ; Cancela qualquer corretor de ferramenta ativo anteriormente
+G80                 ; Cancela ciclos fixos anteriores
+G54                 ; Ativa o sistema de coordenadas de trabalho G54
+
+; --- 2. RECUO DE SEGURANCA E CARREGAMENTO DA FERRAMENTA T1 ---
+M5                  ; Garante o fuso parado antes de girar o revolver
+G0 X45.0 Z20.0      ; Posicao segura bem afastada do bruto D38 antes da troca
+T1 M6               ; Seleciona a ferramenta T1 de torneamento externo e executa a troca
+G43                 ; Aplica os corretores X e Z da T1 gravados na tool.tbl
+
+; --- 3. APROXIMACAO E ACIONAMENTO DO FUSO - REGIME CONSERVADOR A SECO ---
+G0 X40.0 Z2.0       ; Aproxima rapidamente para folga de 2 mm no diametro e 2 mm na face
+M3 S600             ; Liga fuso horario a 600 RPM - rotacao reduzida para corte a seco
+G4 P2.0             ; Aguarda 2 segundos para estabilizacao do inversor KEB
+
+; --- 4. OPERACAO 1: FACEAMENTO FRONTAL DE LIMPEZA EM Z0.0 ---
+G0 Z0.0             ; Posiciona na face Z0.0 fora do diametro externo
+G1 X-1.0 F35        ; Faceia lentamente a 35 mm/min ate X-1.0 mm para nao deixar pino central
+G0 Z1.5             ; Afasta a ferramenta da face frontal
+G0 X40.0            ; Retorna o eixo X para diametro livre de colisao
+
+; --- 5. OPERACAO 2: DESBASTE LEVE ESCALONADO - D38 PARA D14 ATE Z-12.0 ---
+; Em modo G7 - diametro - cada decremento de 1.0 mm em X equivale a ap = 0.5 mm no raio
+; Total de 24 passes a 40 mm/min - aprox 0.067 mm/rotacao a 600 RPM
+
+; Passe 1: D37.0 mm - ap 0.5 mm
+G0 X37.0 Z1.5       ; Posiciona no diametro 37.0 mm
+G1 Z-12.0 F40       ; Desbasta ate Z-12.0 mm a 40 mm/min
+G1 X38.0 F40        ; Alivio de 0.5 mm no raio para nao riscar a parede no retorno
+G0 Z1.5             ; Retorno rapido para Z+1.5 mm
+
+; Passe 2: D36.0 mm
+G0 X36.0
+G1 Z-12.0 F40
+G1 X37.0 F40
+G0 Z1.5
+
+; Passe 3: D35.0 mm
+G0 X35.0
+G1 Z-12.0 F40
+G1 X36.0 F40
+G0 Z1.5
+
+; Passe 4: D34.0 mm
+G0 X34.0
+G1 Z-12.0 F40
+G1 X35.0 F40
+G0 Z1.5
+
+; Passe 5: D33.0 mm
+G0 X33.0
+G1 Z-12.0 F40
+G1 X34.0 F40
+G0 Z1.5
+
+; Passe 6: D32.0 mm
+G0 X32.0
+G1 Z-12.0 F40
+G1 X33.0 F40
+G0 Z1.5
+
+; Passe 7: D31.0 mm
+G0 X31.0
+G1 Z-12.0 F40
+G1 X32.0 F40
+G0 Z1.5
+
+; Passe 8: D30.0 mm
+G0 X30.0
+G1 Z-12.0 F40
+G1 X31.0 F40
+G0 Z1.5
+
+; Passe 9: D29.0 mm
+G0 X29.0
+G1 Z-12.0 F40
+G1 X30.0 F40
+G0 Z1.5
+
+; Passe 10: D28.0 mm
+G0 X28.0
+G1 Z-12.0 F40
+G1 X29.0 F40
+G0 Z1.5
+
+; Passe 11: D27.0 mm
+G0 X27.0
+G1 Z-12.0 F40
+G1 X28.0 F40
+G0 Z1.5
+
+; Passe 12: D26.0 mm
+G0 X26.0
+G1 Z-12.0 F40
+G1 X27.0 F40
+G0 Z1.5
+
+; Passe 13: D25.0 mm
+G0 X25.0
+G1 Z-12.0 F40
+G1 X26.0 F40
+G0 Z1.5
+
+; Passe 14: D24.0 mm
+G0 X24.0
+G1 Z-12.0 F40
+G1 X25.0 F40
+G0 Z1.5
+
+; Passe 15: D23.0 mm
+G0 X23.0
+G1 Z-12.0 F40
+G1 X24.0 F40
+G0 Z1.5
+
+; Passe 16: D22.0 mm
+G0 X22.0
+G1 Z-12.0 F40
+G1 X23.0 F40
+G0 Z1.5
+
+; Passe 17: D21.0 mm
+G0 X21.0
+G1 Z-12.0 F40
+G1 X22.0 F40
+G0 Z1.5
+
+; Passe 18: D20.0 mm
+G0 X20.0
+G1 Z-12.0 F40
+G1 X21.0 F40
+G0 Z1.5
+
+; Passe 19: D19.0 mm
+G0 X19.0
+G1 Z-12.0 F40
+G1 X20.0 F40
+G0 Z1.5
+
+; Passe 20: D18.0 mm
+G0 X18.0
+G1 Z-12.0 F40
+G1 X19.0 F40
+G0 Z1.5
+
+; Passe 21: D17.0 mm
+G0 X17.0
+G1 Z-12.0 F40
+G1 X18.0 F40
+G0 Z1.5
+
+; Passe 22: D16.0 mm
+G0 X16.0
+G1 Z-12.0 F40
+G1 X17.0 F40
+G0 Z1.5
+
+; Passe 23: D15.0 mm
+G0 X15.0
+G1 Z-12.0 F40
+G1 X16.0 F40
+G0 Z1.5
+
+; Passe 24: D14.0 mm - Cota final do ressalto e limpeza do encosto
+G0 X14.0            ; Posiciona no diametro final 14.0 mm
+G1 Z-12.0 F40       ; Desbasta ate Z-12.0 mm
+G1 X39.0 F40        ; Limpa a face do encosto da flange saindo fora do bruto D38
+G0 X45.0 Z20.0      ; Recuo seguro para afastamento final
+
+; --- 6. ENCERRAMENTO ---
+M5                  ; Desliga o fuso
+M30                 ; Encerra o programa e retorna ao inicio
+%

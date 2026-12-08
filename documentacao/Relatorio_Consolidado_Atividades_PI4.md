@@ -274,6 +274,41 @@ A infraestrutura de redes e comunicação sob minha configuração e teste compr
 
 ---
 
+### 3.21. Marco 21 (01 de Dezembro de 2026): Comissionamento de Bancada do Torno Mirac no TIA Portal, Correção de Timer Duplicado e Selo de Execução
+* **Código G de Teste Seguro (Sem Movimentação):**
+  - Criei e carreguei remotamente via SSH na interface Axis do Torno Mirac o programa `teste_spindle_30s.ngc` (`M3 S300`, `G4 P30.0`, `M5`, `M30`), sem nenhuma movimentação dos eixos X/Z para evitar risco de colisão durante a validação do Ladder.
+* **Correção de Instância Duplicada (`%DB12`):**
+  - Diagnostiquei e eliminei o travamento do temporizador `IEC_Timer_abre_Castanha` (`T#0MS` contínuo em `M4_1`) causado pela reutilização da mesma instância `%DB12` em outro ponto do código, criando uma instância exclusiva e destravando o avanço para `M4_2`.
+* **Selo de Execução e Corte de Cycle Start em `M5`:**
+  - Identifiquei que o estado `M5` avançava para `M6` em 1 ms antes da partida real do LinuxCNC porque `LinuxCNC_FimTorneamento_M30` (`%M11.1`) avaliava `NOT HR_MIRAC[0].%X1` enquanto o torno ainda estava ocioso.
+  - Implementei o selo de confirmação `Torno_em_execucao` (`%M21.3`), o intertravamento com `NOT HR_MIRAC[0].%X2` (`spindle-on = 0`) e o corte/pulso em `Out_LinuxCNC_Torneamento_Start` (`%M13.6`), eliminando o loop infinito de Cycle Start e a alternância Play/Stop (`EMC_TRAJ_SET_TELEOP_ENABLE`).
+* **Handshake ABB e Visão Computacional:**
+  - Validei em bancada o mapeamento dos retornos físicos do robô ABB (`DO10_9` para Handshake e `DO10_10` para Home) nos índices de `MB_DB.ABB_INPUTS` e disparei remotamente a interface do sistema de visão (`main.py`) na máquina mestre para validação do retorno `OK1` (`M9` $\rightarrow$ `M13_1`).
+
+---
+
+### 3.22. Marco 22 (03 de Dezembro de 2026): Comissionamento da Fresadora Triac, Correção da Network 10 e Padronização do Fluxo `iniciar celula`
+* **G-Code de Teste da Triac e Servidores Modbus:**
+  - Desenvolvi e carreguei remotamente via SSH (`paramiko`) na Fresadora Denford Triac o programa `teste_triac_spindle_30s.ngc` (`G17 G94`, `M3 S300`, `G4 P30.0`, `M5`, `M30`) sem movimentação de eixos, e validei a subida coordenada dos servidores Modbus TCP da célula (`1502` na Mirac e `5020` na Triac).
+* **Correção da Network 10 na Triac:**
+  - Diagnostiquei nos logs da Triac (`/home/cnc/bridge.log`) que o comando `AUTO_RUN` (`Addr=5, Val=256`) chegava corretamente pelo CLP, mas o interpretador recusava a partida por falha de referenciamento (homing), fazendo o Ladder pular `M14` $\rightarrow$ `M15` $\rightarrow$ `M17_1` instantaneamente.
+  - Estruturei na Network 10 o selo `Fresadora_Em_Execucao` (`%M21.6`) com `HR_TRIAC[0].%X12` (`prog_running`) aberto no ramo de selo e `NOT HR_TRIAC[3].%X0` (`spindle_on`) na confirmação de `M30`.
+* **Padronização do Gatilho `iniciar celula`:**
+  - Formalizei no `GEMINI.md` a diretriz operacional `iniciar celula` para conexão SSH coordenada e inicialização automática dos servidores Modbus das duas máquinas LinuxCNC e da máquina mestre.
+
+---
+
+### 3.23. Marco 23 (07 de Dezembro de 2026): Diagnóstico Físico da Triac, Eliminação de Acionamento Cruzado e Operação Integral da Célula
+* **Diagnóstico Físico dos Eixos da Triac via HAL:**
+  - Ao investigar via SSH o travamento do homing da Triac (`joint.0.home-state = 7`), comprovei no HAL que o `stepgen` gerava centenas de milhares de pulsos e habilitava `xenable`/`yenable`/`zenable` na porta paralela `0x378`, porém sem movimento físico nos eixos nem comutação das chaves `home-x/y/z` (falha física nos drivers/interface de potência sob responsabilidade do outro grupo). Mantive uma tag de teste em paralelo a `M30` da Triac para validar integralmente a sequência do Ladder.
+* **Recuperação do Daemon Modbus após Reinício do LinuxCNC:**
+  - Identifiquei que o reinício manual do LinuxCNC na Triac derrubava o vínculo HAL do `bridge_modbus_linuxcnc.py`, exigindo o reinício do daemon para restabelecer a abertura da porta e morsa em `M13_1`.
+* **Correção Final do Ladder e Validação Integral:**
+  - Diagnostiquei e corrigi dois defeitos finais no Ladder do TIA Portal: (1) acionamento indevido do bit `256` da Triac durante o torneamento (`M5`), que provocava disparo simultâneo na fresadora, e (2) reenvio contínuo do pulso de *Cycle Start* na Triac, resolvido com temporizador de pulso `TP` análogo ao do torno.
+  - Com os ajustes, a célula completa operou integralmente sem falhas e o projeto atualizado foi arquivado de forma datada (`PI 9 Vinicius_2026-12-07`) e sincronizado no Google Drive.
+
+---
+
 ## 4. Catálogo de Softwares, Scripts e Modelos Desenvolvidos por Mim
 
 | Nome do Arquivo / Artefato | Linguagem / Tipo | Caminho no Projeto | Função no Ecossistema |
@@ -286,6 +321,8 @@ A infraestrutura de redes e comunicação sob minha configuração e teste compr
 | `simulador_linuxcnc_virtual.py` | Python 3 / pyModbus | Raiz do projeto | Emulador dos pinos HAL e registradores de processo do torno. |
 | `teste_usinagem_vazio.ngc` | Código G (RS274NGC) | `Denford_Mirac_PC/gcode/` | Programa G-code limpo para teste de movimentação dos eixos X e Z. |
 | `teste_desbaste_furacao_vazio.ngc` | Código G (RS274NGC) | `Denford_Mirac_PC/gcode/` | Rotina explícita G1/G0 de torneamento e furação com quebra de cavaco. |
+| `teste_spindle_30s.ngc` | Código G (RS274NGC) | `Denford_Mirac_PC/gcode/` | Programa de comissionamento do Torno Mirac (`M3 S300` por 30s, `M5`, `M30`) sem movimento de eixos. |
+| `teste_triac_spindle_30s.ngc` | Código G (RS274NGC) | `Denford_Mirac_PC/gcode/` | Programa de comissionamento da Fresadora Triac (`G17 G94`, `M3 S300` por 30s, `M5`, `M30`) sem movimento de eixos. |
 | `sync_drive.ps1` | PowerShell | Raiz do projeto | Rotina de sincronização bidirecional em nuvem com o Google Drive. |
 | `0_INICIAR_TUDO_CELULA_COMPLETA.bat` | Batch Script | `SUPERVISORIOS_E_SERVIDORES/` | Script central de acionamento coordenado de todos os módulos. |
 | `GUIA_TESTE_BANCADA_TWIDO_ROBO.md` | Markdown / Manual | `documentacao/` | Instruções passo a passo para execução de ensaios reais no IFSC. |
@@ -377,12 +414,15 @@ Em 18 de novembro de 2026, realizei a integração direta do programa de automa�
 | **Robô ABB / CLP Twido** | Sinais de retorno `DO10_1` e `DO10_2` não comutavam as entradas do CLP Twido. | Chicote físico de 24V conectado no segundo bloco de saídas da placa DSQC 652 (`DO10_9` em diante). | Mapeamento de `DO10_10` para Handshake (`%I0.1`) e `DO10_11` para Home Seguro (`%I0.2`), preservando 100% o Ladder e TIA Portal (**COMISSIONAMENTO DE LEITURA E ESCRITA CONCLUÍDO COM ÊXITO**). |
 | **Comunicação TIA / Triac** | Status `16#0000` no CLP mas morsa não atuava e atraso massivo nos comandos. | Conflito de `CONNECT_ID` (3/4), offset Modbus (40005 vs 40006) e acúmulo de 7.698 threads no script Python por disparo contínuo do clock. | Reconfiguração dos IDs para 7/8, ajuste do endereço para `40006`, refatoração do Python com trava não-bloqueante (`acquire(False)`) e teste da morsa (**COMISSIONAMENTO FÍSICO COM ÊXITO**). |
 | **Intertravamento Garra / Máquinas** | Risco de queda de peça na carga e colisão mecânica por sobretorque na descarga. | Falta de sensores de fim de curso nas castanhas/morsa e necessidade de sincronismo causal estrito entre tempo de curso pneumático e movimentação do robô. | Parametrização de timers `TON` para validação de pressurização, mapeamento de `%Q0.5` (`DI10_12`) como strobe de permissão e inclusão de `WaitDI DI10_12, 1` nas rotinas RAPID (**SEGURANÇA MECÂNICA E LÓGICA CONCLUÍDA COM ÊXITO**). |
+| **TIA Portal (Timers IEC)** | Temporizador `TON` em `T0_1` travado em `T#0MS` mesmo com `IN = TRUE`. | Reutilização da mesma instância `%DB12` em mais de uma Network, zerando `ET` a cada scan. | Criação de DB de instância exclusivo para o `TON` da transição `T0_1` (**TESTE EXECUTADO COM SUCESSO**). |
+| **TIA Portal / Torno e Fresa** | `M5` $\rightarrow$ `M6` e `M14` $\rightarrow$ `M15` disparavam em 1 ms e *Cycle Start* gerava loop infinito de Play/Stop. | `M30` avaliava `NOT prog_running` antes da partida real e *Cycle Start* ficava em `1` continuamente. | Selo de execução (`%M21.3` / `%M21.6`), bloqueio por `spindle-on` e pulso `TP` / corte no *Cycle Start* (**COMISSIONAMENTO CONCLUÍDO COM ÊXITO**). |
+| **TIA Portal / Triac** | Acionamento cruzado do bit `256` da Triac durante `M5` e perda de conexão após reinício do LinuxCNC. | Bit `256` da Triac acionado na etapa de torneamento e `bridge_modbus_linuxcnc.py` vinculado à sessão HAL anterior. | Remoção do bit `256` em `M5`, pulso `TP` no *Cycle Start* da Triac e reinício limpo do daemon Modbus (**CÉLULA OPERANDO INTEGRALMENTE**). |
 
 ---
 
 ## 7. Conclusões Pessoais e Roteiro para Redação do PI 4
 
-A execução destas atividades no período de setembro a novembro de 2026 permitiu transformar um conjunto heterogêneo de equipamentos industriais em uma célula de manufatura totalmente integrada, robusta e aderente aos requisitos formais de controle de sistemas a eventos discretos (SED).
+A execução destas atividades no período de setembro a dezembro de 2026 permitiu transformar um conjunto heterogêneo de equipamentos industriais em uma célula de manufatura totalmente integrada, robusta e aderente aos requisitos formais de controle de sistemas a eventos discretos (SED).
 
 A confirmação experimental de que os primeiros testes de Código G no torno, os testes do código de movimentação do Robô ABB e os testes de comunicação Modbus TCP e I/O digital (`%Q0.2` a `%Q0.6` e `%I0.1`) obtiveram êxito em bancada física fornece sustentação técnica e empírica incontestável para a redação da minha contribuição no relatório final de PI 4 e para a defesa perante a banca examinadora do IFSC.
 

@@ -22,11 +22,11 @@ start "Servidor Petri" cmd /k ""%PYTHON_EXE%" "Denford_Mirac_PC\PetriNet\server_
 timeout /t 1 /nobreak >nul
 
 echo [2/3] Iniciando Supervisorio Torno Mirac / LinuxCNC (Porta 8088)...
-start "Supervisorio Torno Mirac" cmd /k ""%PYTHON_EXE%" supervisorio_mestre.py"
+start "Supervisorio Torno Mirac" cmd /k ""%PYTHON_EXE%" SUPERVISORIOS_E_SERVIDORES\supervisorio_mestre.py"
 timeout /t 1 /nobreak >nul
 
 echo [3/3] Iniciando Supervisorio Twido ^& Robo ABB (Porta 8089)...
-start "Supervisorio Twido Robo" cmd /k ""%PYTHON_EXE%" supervisorio_mestre_twido.py"
+start "Supervisorio Twido Robo" cmd /k ""%PYTHON_EXE%" SUPERVISORIOS_E_SERVIDORES\supervisorio_mestre_twido.py"
 timeout /t 2 /nobreak >nul
 
 echo.

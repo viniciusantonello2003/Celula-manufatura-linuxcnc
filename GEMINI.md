@@ -31,9 +31,24 @@ Sempre que novas atividades, ensaios de bancada, diagnósticos de hardware, prog
 
 ### Regra Obrigatória: Sincronização Imediata de Novos Arquivos no Google Drive
 - **Toda vez que o assistente criar ou modificar um arquivo na pasta local do projeto**:
-  - Replicar e atualizar **imediatamente** o arquivo na pasta correspondente dentro do Google Drive (`D:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\`).
+  - Replicar e atualizar **imediatamente** o arquivo na pasta correspondente dentro do Google Drive (`D:\Meu Drive\Mecatrônica 1.0\10°Semestre\PI 4\PI da automação da manufatura\Antigravity\` ou `G:\...` conforme a unidade detectada).
   - Manter a mesma estrutura de subpastas (ex: `Denford_Mirac_PC\PetriNet\`, `documentacao\`).
   - Isso assegura que o Drive esteja sempre 100% organizado e atualizado em tempo real.
+
+### Regra Estrita de Permissões no Google Drive (`PI da automação da manufatura`)
+- **Acesso de Leitura (Toda a Pasta)**: O assistente tem permissão apenas de **leitura** para consultar qualquer arquivo ou subpasta dentro de `PI da automação da manufatura` (incluindo `Antigravity`, `Compras`, `Inspeção visual`, `MIRAC-PC`, `Miscelânias`, `Peça`, `Artigo_PI_MIRAC` e `Diagrama`), seja pelo Drive montado localmente (`G:\...` / `D:\...`) ou via plugin `gdrive`.
+- **Criação e Edição Restritas (`Antigravity` exclusivamente)**: O assistente tem permissão para **criar e editar arquivos/textos exclusivamente dentro da pasta `Antigravity`** (`...\PI da automação da manufatura\Antigravity\`), que é a pasta sincronizada com o projeto local da máquina. É **estritamente proibido** criar, modificar, mover ou excluir qualquer arquivo nas demais subpastas ou documentos fora de `Antigravity`.
+
+### Regra Obrigatória: Organização de Arquivos em Pastas
+- **Nunca deixar arquivos soltos na raiz do projeto** (a raiz deve conter apenas `GEMINI.md`, `README.md`, `.gitignore` e os scripts principais de sessão/sincronização: `iniciar.bat`, `encerrar.bat`, `sincronizar_drive.bat`, `sync_drive.ps1`, `atualizar_do_github.bat`, `upload_github.bat`).
+- **Todo novo arquivo criado deve ser salvo diretamente na pasta temática correspondente**:
+  - `SUPERVISORIOS_E_SERVIDORES/`: Supervisórios Python, simuladores virtuais e atalhos `.bat` de operação.
+  - `controlador_mestre/`: Controladores locais da máquina mestre (`main_controller_local.py`, `flow_model_local.py`, `modbus_controller_local.py`, etc.).
+  - `Denford_Mirac_PC/`: Códigos do torno Mirac, programas G-code e Rede de Petri (`PetriNet/`).
+  - `documentacao/`: Relatórios, manuais, guias, backups do TIA Portal (`Tia portal/`), arquivos Ladder (`Ladder/`) e notas do projeto (`projeto/`).
+  - `scripts/`: Scripts auxiliares organizados por tema (`tia_openness/`, `ladder/`, `relatorios/`, `linux_bash/`).
+  - `Encoder/`: Capturas e ensaios do encoder/osciloscópio.
+  - `backups/`: Backups datados e arquivos temporários (`temp/`).
 
 ## Comandos Rápidos de Fluxo de Trabalho (Gatilhos do Chat):
 - **Palavra-chave "iniciar"** (ou "iniciar trabalho", "começar"):

@@ -1,0 +1,723 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V15" />
+  <SW.Tags.PlcTagTable ID="0">
+    <AttributeList>
+      <Name>Tags_PI4_Celula</Name>
+    </AttributeList>
+    <ObjectList>
+      <SW.Tags.PlcTag ID="1" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M10.0</LogicalAddress>
+          <Name>EnableIn</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Enable Input - System Defined Parameter</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="2" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M10.1</LogicalAddress>
+          <Name>EnableOut</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Enable Output - System Defined Parameter</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="3" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M10.2</LogicalAddress>
+          <Name>T_Start</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Botao de Partida / Start do Ciclo</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="4" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M10.3</LogicalAddress>
+          <Name>Botao_Emergencia_NF</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Botao de Parada de Emergencia Cogumelo (Contato NF - Normal Fechado, 1 = Seguro, 0 = Acionado)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="5" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M10.4</LogicalAddress>
+          <Name>Botao_Reset_Rearme</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Botao de Rearme / Reset do Circuito de Seguranca (Contato NA - Normal Aberto)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="6" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M10.5</LogicalAddress>
+          <Name>Botao_Pausa</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Botao de Pausa de Ciclo Operacional (Contato NA - Normal Aberto)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="7" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M10.6</LogicalAddress>
+          <Name>Sensor_Tarugo_Entrada</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Sensor optico de peca presente na bancada de entrada</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="8" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M10.7</LogicalAddress>
+          <Name>Sensor_PortaTorno_Aberta</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Fim de curso indutivo da porta aberta do Torno Mirac</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="9" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M11.0</LogicalAddress>
+          <Name>Sensor_PortaTorno_Fechada</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Fim de curso indutivo da porta fechada do Torno Mirac</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="10" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M11.1</LogicalAddress>
+          <Name>LinuxCNC_FimTorneamento_M30</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Retorno LinuxCNC fim de torneamento M30 (halui.program.is-idle)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="11" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M11.2</LogicalAddress>
+          <Name>Sensor_PortaFresa_Aberta</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Fim de curso indutivo da porta aberta da Fresadora Triac</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="12" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M11.3</LogicalAddress>
+          <Name>Sensor_PortaFresa_Fechada</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Fim de curso indutivo da porta fechada da Fresadora Triac</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="13" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M11.4</LogicalAddress>
+          <Name>LinuxCNC_FimFresamento_M30</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Retorno LinuxCNC fim de furacao M30 (halui.program.is-idle)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="14" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M11.5</LogicalAddress>
+          <Name>Robo_Handshake_DO10_1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Retorno fisico DO10_1 do Robo ABB (entrada %I0.1 do CLP) confirmando fim da movimentacao programada</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="15" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M11.6</LogicalAddress>
+          <Name>Robo_Em_Home_DO10_2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Retorno fisico DO10_2 do Robo ABB (entrada %I0.2 do CLP) confirmando robo em posicao segura Home</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="16" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M11.7</LogicalAddress>
+          <Name>OpenCV_Torno_Aprovado_OK1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag OpenCV Inspecao 1 Aprovada (diametros e tolerancias OK)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="17" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M12.0</LogicalAddress>
+          <Name>OpenCV_Torno_Reprovado_NOK1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag OpenCV Inspecao 1 Reprovada (fora de cota -> Sucata 1)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="18" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M12.1</LogicalAddress>
+          <Name>OpenCV_Final_Aprovado_OK2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag OpenCV Inspecao 2 Aprovada (4 furos conformes -> Palete OK)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="19" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M12.2</LogicalAddress>
+          <Name>OpenCV_Final_Reprovado_NOK2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag OpenCV Inspecao 2 Reprovada (defeito furacao -> Sucata 2)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="20" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M12.3</LogicalAddress>
+          <Name>Timer_Castanha_Abre</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Confirmacao manual / Fim de curso placa do Torno Aberta</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="21" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M12.4</LogicalAddress>
+          <Name>Timer_Castanha_Fecha</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Confirmacao manual / Fim de curso placa do Torno Fechada</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="22" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M12.5</LogicalAddress>
+          <Name>Timer_Castanha_Descarga</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Confirmacao manual / Fim de curso placa do Torno Aberta na Descarga</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="23" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M12.6</LogicalAddress>
+          <Name>Timer_Morsa_Abre</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Confirmacao manual / Fim de curso morsa da Fresa Aberta</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="24" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M12.7</LogicalAddress>
+          <Name>Timer_Morsa_Fecha</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Confirmacao manual / Fim de curso morsa da Fresa Fechada</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="25" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M13.0</LogicalAddress>
+          <Name>Timer_Morsa_Descarga</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Confirmacao manual / Fim de curso morsa da Fresa Aberta na Descarga</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="26" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M13.1</LogicalAddress>
+          <Name>Out_Sinalizacao_Emergencia</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Saida fisica de alarme / torre luminosa indicando Parada de Emergencia ativa</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="27" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M13.2</LogicalAddress>
+          <Name>Out_Torno_AbrePorta</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Comando eletrovalvula pneumatica para abrir porta do Torno Mirac</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="28" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M13.3</LogicalAddress>
+          <Name>Out_Torno_FechaPorta</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Comando eletrovalvula pneumatica para fechar porta do Torno Mirac (Intertravado com Robo em Home)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="29" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M13.4</LogicalAddress>
+          <Name>Out_Torno_AbreCastanha</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Comando eletrovalvula pneumatica para abrir placa de castanhas</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="30" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M13.5</LogicalAddress>
+          <Name>Out_Torno_FechaCastanha</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Comando eletrovalvula pneumatica para fechar e travar castanhas</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="31" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M13.6</LogicalAddress>
+          <Name>Out_LinuxCNC_Torneamento_Start</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Disparo de inicio de usinagem G-code no LinuxCNC do Torno</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="32" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M13.7</LogicalAddress>
+          <Name>Out_Fresa_AbrePorta</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Comando eletrovalvula pneumatica para abrir porta da Fresadora</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="33" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M14.0</LogicalAddress>
+          <Name>Out_Fresa_FechaPorta</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Comando eletrovalvula pneumatica para fechar porta da Fresadora (Intertravado com Robo em Home)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="34" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M14.1</LogicalAddress>
+          <Name>Out_Fresa_AbreMorsa</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Comando eletrovalvula pneumatica para abrir morsa da Fresadora</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="35" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M14.2</LogicalAddress>
+          <Name>Out_Fresa_FechaMorsa</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Comando eletrovalvula pneumatica para travar morsa da Fresadora</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="36" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M14.3</LogicalAddress>
+          <Name>Out_LinuxCNC_Fresamento_Start</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Disparo de inicio de furacao G-code no LinuxCNC da Fresadora</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="37" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M14.4</LogicalAddress>
+          <Name>Out_Robo_Bit0_Q0_2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Saida fisica %Q0.2 (DI10_9 no Robo) - Bit 0 de selecao de rotina</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="38" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M14.5</LogicalAddress>
+          <Name>Out_Robo_Bit1_Q0_3</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Saida fisica %Q0.3 (DI10_10 no Robo) - Bit 1 de selecao de rotina</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="39" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M14.6</LogicalAddress>
+          <Name>Out_Robo_Bit2_Q0_4</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Saida fisica %Q0.4 (DI10_11 no Robo) - Bit 2 de selecao de rotina</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="40" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M14.7</LogicalAddress>
+          <Name>Out_Robo_Bit3_Q0_5</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Saida fisica %Q0.5 (DI10_12 no Robo) - Bit 3 de selecao de rotina</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="41" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M15.0</LogicalAddress>
+          <Name>Out_Robo_Start_Q0_6</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Saida fisica %Q0.6 (DI10_13 no Robo) - Habilitacao / Start de Rotina</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="42" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M15.1</LogicalAddress>
+          <Name>Out_OpenCV_Trigger_Insp1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Gatilho de disparo de captura e analise na Estacao de Visao 1</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="43" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M15.2</LogicalAddress>
+          <Name>Out_OpenCV_Trigger_Insp2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Gatilho de disparo de captura e analise na Cabine de Visao 2</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="44" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M15.3</LogicalAddress>
+          <Name>M0</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P0 (Peca Detectada na Entrada)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="45" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M15.4</LogicalAddress>
+          <Name>M1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P1 (Robo ABB Livre / Standby em Home)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="46" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M15.5</LogicalAddress>
+          <Name>M2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P2 (Robo ABB Operando / Em Movimento)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="47" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M15.6</LogicalAddress>
+          <Name>M3</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P3 (Torno Mirac Livre / Aguardando Carga)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="48" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M15.7</LogicalAddress>
+          <Name>M5</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P5 (Torneamento em Andamento no LinuxCNC)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="49" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M16.0</LogicalAddress>
+          <Name>M6</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P6 (Torneamento Concluido / Aguarda Descarga)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="50" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M16.1</LogicalAddress>
+          <Name>M7</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P7 (Estacao Inspecao 1 Livre)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="51" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M16.2</LogicalAddress>
+          <Name>M9</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P9 (Inspecao Dimensional 1 OpenCV em Andamento)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="52" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M16.3</LogicalAddress>
+          <Name>M11</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P11 (Caixa de Sucata 1 do Torno)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="53" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M16.4</LogicalAddress>
+          <Name>M12</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P12 (Fresadora Triac Livre / Aguardando Carga)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="54" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M16.5</LogicalAddress>
+          <Name>M14</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P14 (Fresamento dos 4 Furos em Andamento)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="55" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M16.6</LogicalAddress>
+          <Name>M15</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P15 (Fresamento Concluido / Aguarda Descarga)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="56" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M16.7</LogicalAddress>
+          <Name>M16</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P16 (Cabine Inspecao 2 Livre)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="57" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M17.0</LogicalAddress>
+          <Name>M18</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P18 (Inspecao Final 2 OpenCV em Andamento)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="58" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M17.1</LogicalAddress>
+          <Name>M20</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P20 (Palete de Pecas Aprovadas Conformes)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="59" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M17.2</LogicalAddress>
+          <Name>M22</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P22 (Caixa de Sucata 2 da Fresa)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="60" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M17.3</LogicalAddress>
+          <Name>Circuito_Seguranca_OK</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag interna de seguranca armada e ciclo autorizado (NR-12 / IEC 60204-1)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="61" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M17.4</LogicalAddress>
+          <Name>T0</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Transicao T0 (Partida de ciclo com peca na entrada)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="62" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M17.5</LogicalAddress>
+          <Name>T0_1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Transicao T0_1 (Porta Torno aberta + Castanha aberta via Timer 2s)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="63" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M17.6</LogicalAddress>
+          <Name>T1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Transicao T1 (Castanha fechada via Timer 2s + Porta fechada + Robo Home DO10_2)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="64" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M17.7</LogicalAddress>
+          <Name>T3_2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Transicao T3_2 (Placa aberta via Timer 2s + Robo posicionou na Visao 1 via DO10_1)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="65" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M18.0</LogicalAddress>
+          <Name>T7_1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Transicao T7_1 (Morsa Fresa aberta via Timer 2s + Porta Fresa aberta)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="66" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M18.1</LogicalAddress>
+          <Name>T8</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Transicao T8 (Morsa travada via Timer 2s + Porta Fresa fechada + Robo Home DO10_2)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="67" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M18.2</LogicalAddress>
+          <Name>T10_2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Transicao T10_2 (Morsa aberta via Timer 2s + Robo posicionou na Visao 2 via DO10_1)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="68" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M18.3</LogicalAddress>
+          <Name>Rotina1_Carga_Torno</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag ativa durante a tarefa de carga do Torno Mirac</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="69" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M18.4</LogicalAddress>
+          <Name>Rotina2_Descarga_Torno</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag ativa durante a tarefa de descarregamento do Torno p/ Visao 1</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="70" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M18.5</LogicalAddress>
+          <Name>Rotina3_Descarte_Sucata1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag ativa durante o descarte de peca reprovada na Sucata 1</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="71" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M18.6</LogicalAddress>
+          <Name>Rotina4_Carga_Fresa</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag ativa durante a tarefa de carga da Fresadora Triac</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="72" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M18.7</LogicalAddress>
+          <Name>Rotina5_Descarga_Fresa</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag ativa durante o descarregamento da Fresa p/ Visao 2</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="73" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M19.0</LogicalAddress>
+          <Name>Rotina6_Entrega_Palete_OK</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag ativa durante a entrega no Palete de Pecas Aprovadas</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="74" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M19.1</LogicalAddress>
+          <Name>Rotina7_Descarte_Sucata2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Flag ativa durante o descarte de peca defeituosa na Sucata 2</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="75" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M19.2</LogicalAddress>
+          <Name>M4_1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P4_1 (Torno - Abre Porta e Castanha)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="76" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M19.3</LogicalAddress>
+          <Name>M4_2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P4_2 (Torno - Robo Alimenta Peca)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="77" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M19.4</LogicalAddress>
+          <Name>M4_3</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P4_3 (Torno - Fecha Castanha e Porta)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="78" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M19.5</LogicalAddress>
+          <Name>M8_1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P8_1 (Torno - Robo Engata Garra na Peca)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="79" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M19.6</LogicalAddress>
+          <Name>M8_2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P8_2 (Descarga Torno - Placa Abre e Leva p/ Insp 1)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="80" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M19.7</LogicalAddress>
+          <Name>M8_3</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P8_3 (Descarga Torno - Solta no Berco e Home)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="81" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M20.0</LogicalAddress>
+          <Name>M10</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P10 (Sucata 1 - Robo Descarta Refugo do Torno)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="82" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M20.1</LogicalAddress>
+          <Name>M13_1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P13_1 (Fresa - Abre Porta e Morsa)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="83" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M20.2</LogicalAddress>
+          <Name>M13_2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P13_2 (Fresa - Robo Alimenta Peca)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="84" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M20.3</LogicalAddress>
+          <Name>M13_3</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P13_3 (Fresa - Fecha Morsa e Porta)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="85" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M20.4</LogicalAddress>
+          <Name>M17_1</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P17_1 (Fresa - Robo Engata Garra na Peca)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="86" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M20.5</LogicalAddress>
+          <Name>M17_2</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P17_2 (Descarga Fresa - Morsa Abre e Leva p/ Insp 2)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="87" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M20.6</LogicalAddress>
+          <Name>M17_3</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P17_3 (Descarga Fresa - Solta na Mesa e Home)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="88" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M20.7</LogicalAddress>
+          <Name>M19</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P19 (Palete OK - Robo Paletiza Peca Aprovada)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+      <SW.Tags.PlcTag ID="89" CompositionName="Tags">
+        <AttributeList>
+          <DataTypeName>BOOL</DataTypeName>
+          <LogicalAddress>%M21.0</LogicalAddress>
+          <Name>M21</Name>
+          <Comment><MultiLanguageText Lang="pt-BR">Memoria P21 (Sucata 2 - Robo Descarta Refugo da Fresa)</MultiLanguageText></Comment>
+        </AttributeList>
+      </SW.Tags.PlcTag>
+    </ObjectList>
+  </SW.Tags.PlcTagTable>
+</Document>

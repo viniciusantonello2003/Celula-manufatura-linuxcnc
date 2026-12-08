@@ -23,6 +23,6 @@ echo =======================================================================
 echo.
 
 start "" "http://localhost:8088"
-"%PYTHON_EXE%" supervisorio_mestre.py
+"%PYTHON_EXE%" SUPERVISORIOS_E_SERVIDORES\supervisorio_mestre.py
 
 pause
